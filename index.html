@@ -225,6 +225,44 @@
   .foot .inner .btn.skip{margin-left:0;min-width:0;background:#fff;color:#777;box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
   .tmsg{color:var(--red-d);font-weight:800;font-size:.9rem;margin-top:8px;min-height:1em}
   .tin.shake{animation:shake .3s}
+  /* ===== v9 · percorso più vivace: pallini grandi e lucidi, sezioni a sfumatura ===== */
+  body{background:#f7fbff radial-gradient(circle,#e8eef5 1.2px,transparent 1.3px) 0 0/22px 22px}
+  .top,.nav{background:rgba(255,255,255,.94);backdrop-filter:blur(6px)}
+  .sec{position:relative;overflow:hidden;margin:28px 14px 6px;padding:18px 20px;border-radius:22px;
+    background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12))!important;
+    box-shadow:0 6px 0 rgba(0,0,0,.14),0 12px 24px rgba(0,0,0,.08)}
+  .sec:before,.sec:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
+  .sec:before{width:150px;height:150px;right:-40px;top:-60px}
+  .sec:after{width:90px;height:90px;right:70px;bottom:-55px;background:rgba(255,255,255,.1)}
+  .sec b{font-size:1.3rem;letter-spacing:-.2px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .sec small{font-size:.74rem}
+  .path{gap:46px;padding:40px 0 14px}
+  .top,.nav{z-index:15}
+  .disc.green{--c:var(--green);--dk:var(--green-d)} .disc.blue{--c:var(--blue);--dk:var(--blue-d)}
+  .disc.teal{--c:var(--teal);--dk:var(--teal-d)} .disc.orange{--c:var(--orange);--dk:var(--orange-d)}
+  .disc.purple{--c:var(--purple);--dk:var(--purple-d)} .disc.gold{--c:var(--gold);--dk:var(--gold-d)}
+  .disc.pink{--c:var(--pink);--dk:var(--pink-d)} .disc.navy{--c:var(--navy);--dk:var(--navy-d)}
+  .disc.brown{--c:var(--brown);--dk:var(--brown-d)} .disc.lime{--c:var(--lime);--dk:var(--lime-d)}
+  .disc.cyan{--c:var(--cyan);--dk:var(--cyan-d)} .disc.rose{--c:var(--rose);--dk:var(--rose-d)}
+  .disc.lock{--c:#e9edf1;--dk:#cfd6dd}
+  .path .disc{width:88px;height:88px;font-size:2.5rem;
+    background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),var(--c);
+    box-shadow:inset 0 0 0 5px rgba(255,255,255,.3),inset 0 -7px 0 rgba(0,0,0,.1),0 9px 0 var(--dk),0 16px 22px rgba(0,0,0,.13);
+    transition:transform .12s ease,box-shadow .12s ease}
+  .path .node:not(.locked):hover .disc{transform:translateY(-3px) scale(1.04)}
+  .path .node:active .disc{transform:translateY(6px);box-shadow:inset 0 0 0 5px rgba(255,255,255,.3),0 3px 0 var(--dk)}
+  .disc .ic{filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+  .disc.lock .ic{filter:grayscale(1);opacity:.45}
+  .disc .lk{position:absolute;right:-2px;bottom:0;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.9rem;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .disc.gold{box-shadow:inset 0 0 0 5px rgba(255,255,255,.4),inset 0 -7px 0 rgba(0,0,0,.08),0 9px 0 var(--dk),0 0 0 6px rgba(255,200,0,.18),0 16px 22px rgba(229,166,0,.25)}
+  .ck{width:32px;height:32px;right:-4px;bottom:0;font-size:1rem;font-weight:900;background:var(--green);color:#fff;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+  .ring{inset:-10px;border-width:5px;opacity:.5}
+  .bubble{top:-40px;padding:7px 14px;font-size:.78rem;letter-spacing:.06em;color:#fff;background:var(--green);border:0;border-radius:14px;box-shadow:0 4px 0 var(--green-d);animation:bobx 2.2s ease-in-out infinite}
+  @keyframes bobx{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+  .bubble:after{border-top-color:var(--green)}
+  .lab{background:#fff;padding:5px 12px;border-radius:12px;box-shadow:0 2px 0 var(--line),0 4px 10px rgba(0,0,0,.05);max-width:170px;font-size:.82rem;margin-top:4px}
+  .node.locked .lab{background:rgba(255,255,255,.7);box-shadow:none}
+  @media (max-width:420px){.path .disc{width:78px;height:78px;font-size:2.2rem}}
 
 </style>
 </head>
@@ -8236,7 +8274,7 @@ function sndDone(){if(S.mute)return;try{audio();const t=AC.currentTime+.02;[523.
 function soundBtn(){const b=$("sound");if(!b)return;b.textContent=S.mute?"🔇":"🔊";b.setAttribute("aria-label",S.mute?"Attiva suoni":"Disattiva suoni");}
 
 /* ---------- percorso ---------- */
-const WAVE=[0,58,84,58,0,-58,-84,-58];
+const WAVE=[0,62,92,62,0,-62,-92,-62];
 function bkLine(bk){if(!bk)return"";return Object.entries(bk).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ")}
 function renderPath(){
   const cur=currentIdx();let html=`<div class="acts"><button class="btn blue" id="practice">💪 Allenamento</button><button class="btn ghost" id="gosyll">📚 Programma</button></div>`;let gi=0;
@@ -8248,7 +8286,7 @@ function renderPath(){
       const col=done?"gold":(locked?"lock":sec.color);
       html+=`<button class="node ${locked?'locked':''}" data-i="${idx}" style="transform:translateX(${WAVE[idx%WAVE.length]}px);color:var(--${sec.color})">
         ${isCur?'<span class="bubble">INIZIA</span>':''}
-        <span class="disc ${col}">${isCur?'<span class="ring"></span>':''}${locked&&!done?'🔒':u.icon}${done?'<span class="ck">✓</span>':''}</span>
+        <span class="disc ${col}">${isCur?'<span class="ring"></span>':''}<span class="ic">${u.icon}</span>${locked&&!done?'<span class="lk">🔒</span>':''}${done?'<span class="ck">✓</span>':''}</span>
         <span class="lab">${u.title}</span></button>`;
     });
     html+=`</div>`;
@@ -8272,7 +8310,7 @@ function drawConn(){
     const pr=p.getBoundingClientRect();
     const pts=discs.map(d=>{const r=d.getBoundingClientRect();return[r.left-pr.left+r.width/2,r.top-pr.top+r.height/2,d.classList.contains("gold")]});
     let seg="";for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];const my=(a[1]+b[1])/2;const d=`M${a[0]} ${a[1]} C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`;
-      seg+=`<path d="${d}" stroke="${a[2]&&b[2]?"#ffc800":"#e5e5e5"}" stroke-width="10" fill="none" stroke-linecap="round" ${a[2]&&b[2]?"":'stroke-dasharray="2 16"'}/>`;}
+      seg+=`<path d="${d}" stroke="${a[2]&&b[2]?"#ffc800":"#d5dde5"}" stroke-width="12" fill="none" stroke-linecap="round" ${a[2]&&b[2]?"":'stroke-dasharray="2 16"'}/>`;}
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","conn");svg.setAttribute("width",pr.width);svg.setAttribute("height",pr.height);svg.innerHTML=seg;p.prepend(svg);
   });
 }
