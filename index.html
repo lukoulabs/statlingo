@@ -263,6 +263,12 @@
   .lab{background:#fff;padding:5px 12px;border-radius:12px;box-shadow:0 2px 0 var(--line),0 4px 10px rgba(0,0,0,.05);max-width:170px;font-size:.82rem;margin-top:4px}
   .node.locked .lab{background:rgba(255,255,255,.7);box-shadow:none}
   @media (max-width:420px){.path .disc{width:78px;height:78px;font-size:2.2rem}}
+  /* ===== v9.1 · ripasso cumulativo di fine sezione ===== */
+  .path .disc.ckd{width:100px;height:100px;border-radius:32px;font-size:2.8rem}
+  .path .disc.ckd .ic{transform:rotate(-6deg)}
+  .node.ckpt .lab{font-weight:900;border:2px solid currentColor;color:inherit}
+  .node.ckpt.locked .lab{border-color:var(--line);color:var(--mut)}
+  .node.ckpt{margin-top:8px}
 
 </style>
 </head>
@@ -8216,6 +8222,11 @@ const $=id=>document.getElementById(id);
 function hud(){regen();$("streak").textContent=S.streak;$("xp").textContent=S.xp;$("hearts").textContent=S.hearts;$("hearts2").textContent=S.hearts;}
 function doneCount(){return FLAT.filter(f=>S.done[f.u.id]).length}
 function currentIdx(){for(let i=0;i<FLAT.length;i++){if(!S.done[FLAT[i].u.id])return i;}return FLAT.length;}
+/* ripasso di fine sezione (cumulativo): 12 esercizi, 8 della sezione e 4 delle sezioni precedenti, soglia 70% */
+const CKN=12,CKOLD=4,CKPASS=.7;
+const ckId=si=>"_ck"+si;
+function secDone(si){return SECTIONS[si].units.every(u=>S.done[u.id])}
+function ckOpen(si){if(si<=0)return true;if(S.done[ckId(si-1)])return true;return SECTIONS[si].units.some(u=>S.done[u.id]);}
 const nEx=u=>u.steps.filter(s=>s.t!=="teach").length;
 
 
@@ -8282,19 +8293,26 @@ function renderPath(){
     const parts=sec.name.split(" · ");const nd=sec.units.filter(u=>S.done[u.id]).length;
     html+=`<div class="sec" style="background:var(--${sec.color})"><small>${parts[0]} · ${nd}/${sec.units.length}</small><b>${parts[1]||sec.name}</b>${sec.books?`<div class="books">📖 ${sec.books}</div>`:""}</div><div class="path">`;
     sec.units.forEach(u=>{
-      const idx=gi++;const done=!!S.done[u.id];const locked=idx>cur&&!done;const isCur=idx===cur;
+      const idx=gi++;const done=!!S.done[u.id];const gate=!ckOpen(si);const locked=(idx>cur||gate)&&!done;const isCur=idx===cur&&!gate;
       const col=done?"gold":(locked?"lock":sec.color);
       html+=`<button class="node ${locked?'locked':''}" data-i="${idx}" style="transform:translateX(${WAVE[idx%WAVE.length]}px);color:var(--${sec.color})">
         ${isCur?'<span class="bubble">INIZIA</span>':''}
         <span class="disc ${col}">${isCur?'<span class="ring"></span>':''}<span class="ic">${u.icon}</span>${locked&&!done?'<span class="lk">🔒</span>':''}${done?'<span class="ck">✓</span>':''}</span>
         <span class="lab">${u.title}</span></button>`;
     });
+    const ckd=!!S.done[ckId(si)],cko=secDone(si),ckc=cko&&!ckd&&(si===SECTIONS.length-1||!ckOpen(si+1));
+    html+=`<button class="node ckpt ${cko?"":"locked"}" data-ck="${si}" style="color:var(--${sec.color})">
+        ${ckc?'<span class="bubble">RIPASSO</span>':''}
+        <span class="disc ckd ${ckd?"gold":(cko?sec.color:"lock")}">${ckc?'<span class="ring"></span>':''}<span class="ic">${ckd?"🏆":"🎯"}</span>${cko?"":'<span class="lk">🔒</span>'}${ckd?'<span class="ck">✓</span>':''}</span>
+        <span class="lab">Ripasso: ${parts[1]||sec.name}${S.best[ckId(si)]!=null?` · ${Math.round(100*S.best[ckId(si)])}%`:""}</span></button>`;
     html+=`</div>`;
   });
   html+=`<div class="path"><div class="mascot bob">${masc(doneCount()===FLAT.length?"happy":"think")}</div><p class="sub" style="text-align:center">${doneCount()===FLAT.length?"Hai completato tutto il programma! 🏆":"Il traguardo ti aspetta qui."}</p></div>`;
   $("path").innerHTML=html;
   $("path").querySelectorAll(".node").forEach(n=>n.onclick=()=>{
+    if(n.dataset.ck!=null){const si=+n.dataset.ck;if(!secDone(si)){toast("Il ripasso si apre quando hai completato tutte le tappe della sezione.");return;}startCheckpoint(si);return;}
     const i=+n.dataset.i;
+    if(!ckOpen(FLAT[i].si)&&!S.done[FLAT[i].u.id]){toast("Supera prima il ripasso della sezione precedente (🎯 in fondo alla sezione).");return;}
     if(i>cur&&!S.done[FLAT[i].u.id]){toast("Completa prima le tappe precedenti.");return;}
     if(S.hearts<=0){toast("Vite finite ❤️ — si ricaricano (1 ogni 20 min) oppure fai un Allenamento per recuperarne una.");return;}
     startUnit(i);
@@ -8324,6 +8342,17 @@ function startPractice(){
   if(pool.length<4){toast("L'allenamento usa gli esercizi delle tappe già completate: completane almeno una!");return;}
   C={i:-1,id:"_practice",title:"Allenamento",steps:shuffle(pool).slice(0,8),s:0,correct:0,quiz:0,practice:true};show("lesson");renderStep();
 }
+function exOf(u){return u.steps.filter(st=>st.t!=="teach")}
+function startCheckpoint(si){
+  const mine=SECTIONS[si].units.filter(u=>exOf(u).length),prev=FLAT.filter(f=>f.si<si&&S.done[f.u.id]&&exOf(f.u).length).map(f=>f.u);
+  const nOld=Math.min(CKOLD,prev.length),nNew=CKN-nOld,pick1=u=>({st:shuffle(exOf(u))[0],u,old:false});
+  let fresh=shuffle(mine).map(pick1);
+  if(fresh.length>nNew)fresh=fresh.slice(0,nNew);
+  else{const used=new Set(fresh.map(x=>x.st));const rest=shuffle(mine.flatMap(u=>exOf(u).map(st=>({st,u,old:false})))).filter(x=>!used.has(x.st));fresh=fresh.concat(rest.slice(0,nNew-fresh.length));}
+  const old=shuffle(prev).slice(0,nOld).map(u=>({st:shuffle(exOf(u))[0],u,old:true}));
+  const all=shuffle(fresh.concat(old));
+  C={i:-1,id:ckId(si),title:"Ripasso",steps:all.map(x=>x.st),from:all.map(x=>(x.old?"🔁 ":"")+x.u.title),s:0,correct:0,quiz:0,practice:false,ck:si};show("lesson");renderStep();
+}
 function header(kick,col){return `<div class="kick" style="color:var(--${col||"blue"})">${kick}</div>`}
 function renderStep(){
   hud();$("pbar").style.width=(100*C.s/C.steps.length)+"%";
@@ -8334,7 +8363,7 @@ function renderStep(){
     setFoot(`<button class="btn" id="go">Continua</button>`);
     $("go").onclick=()=>{C.s++;adv();};return;
   }
-  const typeKick={quiz:"Mettiti alla prova",match:"Abbina le coppie",order:"Metti in ordine",fill:"Completa il codice",type:"Scrivi la risposta"}[st.t];
+  const typeKick={quiz:"Mettiti alla prova",match:"Abbina le coppie",order:"Metti in ordine",fill:"Completa il codice",type:"Scrivi la risposta"}[st.t]+(C.from&&C.from[C.s]?` · <span style="color:#999">${C.from[C.s]}</span>`:"");
   if(st.t==="quiz"){
     const perm=st.fixed?st.opts.map((_,k)=>k):shuffle(st.opts.map((_,k)=>k));
     const opts=perm.map((ok,j)=>`<button class="opt ${/<figure/.test(st.opts[ok])?"has-fig":""}" data-k="${ok}"><span class="k">${String.fromCharCode(65+j)}</span>${st.opts[ok]}</button>`).join("");
@@ -8422,19 +8451,22 @@ function numCands(raw,st){let s=String(raw).trim().replace(/[−–—]/g,"-").r
 function fmtNum(n){return String(n).replace(".",",");}
 function finish(ok,st,extra="",silent=false){
   if(!silent)snd(ok);if(ok)sndWin(silent?.15:.38);
-  C.quiz++;if(ok)C.correct++;else if(!C.practice){S.hearts=Math.max(0,S.hearts-1);save();hud();}
+  C.quiz++;if(ok)C.correct++;else if(!C.practice&&C.ck==null){S.hearts=Math.max(0,S.hearts-1);save();hud();}
   showSheet(ok,st,extra);
 }
 function adv(){if(C.s<C.steps.length)renderStep();else endUnit(true);}
 function endUnit(done){
   $("pbar").style.width="100%";hideSheet();const stage=$("stage");
   const tot=C.quiz,got=C.correct,perfect=tot>0&&got===tot;let earned=0,msg="";
-  if(done&&C.practice){earned=got*5+5;S.xp+=earned;const h=S.hearts;S.hearts=Math.min(5,S.hearts+1);msg=S.hearts>h?" · +1 ❤️":"";bump();save();}
+  let ckOk=false;
+  if(done&&C.ck!=null){const need=Math.ceil(tot*CKPASS);ckOk=got>=need;earned=got*10+(ckOk?30:0)+(perfect?20:0);S.xp+=earned;if(ckOk)S.done[C.id]=true;S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);bump();save();
+    msg=ckOk?"":` · servono ${need}/${tot}`;}
+  else if(done&&C.practice){earned=got*5+5;S.xp+=earned;const h=S.hearts;S.hearts=Math.min(5,S.hearts+1);msg=S.hearts>h?" · +1 ❤️":"";bump();save();}
   else if(done){earned=got*10+(perfect?20:0)+15;S.xp+=earned;if(tot===0||got>=Math.ceil(tot*.6)){S.done[C.id]=true;bump();}S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);save();}
-  const passed=done&&(C.practice||S.done[C.id]);
+  const passed=done&&(C.ck!=null?ckOk:(C.practice||S.done[C.id]));
   if(passed)setTimeout(sndDone,150);
   stage.innerHTML=`<div class="center"><div class="mascot bob" style="display:flex;justify-content:center">${masc(passed?"happy":"sad")}</div>
-    <h1>${!done?"Vite finite":C.practice?"Allenamento finito!":perfect?"Tappa perfetta! 🏆":passed?"Tappa completata 🎉":"Quasi! Serve il 60%"}</h1>
+    <h1>${!done?"Vite finite":C.ck!=null?(ckOk?(perfect?"Ripasso perfetto! 🏆":"Ripasso superato! 🏅"):"Quasi! Serve il 70%"):C.practice?"Allenamento finito!":perfect?"Tappa perfetta! 🏆":passed?"Tappa completata 🎉":"Quasi! Serve il 60%"}</h1>
     <p class="sub">${done?`${got}/${tot} corretti · +${earned} XP${msg}`:"Riprova quando recuperi le vite"}</p></div>`;
   setFoot(`<button class="btn blue" id="back">Torna al percorso</button>`);
   $("back").onclick=()=>{setTab("home");show("home");renderPath();hud();};
@@ -8450,7 +8482,7 @@ function showSheet(ok,st,extra){let sh=$("sheet");if(!sh){sh=document.createElem
     <button class="btn" id="cont">Continua</button></div>`;
   requestAnimationFrame(()=>{sh.classList.add("show");setTimeout(fitSheet,280);});
   $("peek").onclick=()=>{sh.classList.toggle("mini");$("peek").textContent=sh.classList.contains("mini")?"▴ mostra la spiegazione":"▾ vedi la domanda";fitSheet();};
-  $("cont").onclick=()=>{hideSheet();if(S.hearts<=0&&!C.practice){endUnit(false);return;}C.s++;adv();};
+  $("cont").onclick=()=>{hideSheet();if(S.hearts<=0&&!C.practice&&C.ck==null){endUnit(false);return;}C.s++;adv();};
 }
 /* lascia spazio sotto il contenuto e porta in vista le risposte colorate sopra il riquadro */
 function fitSheet(){const sh=$("sheet"),stage=$("stage");if(!sh||!sh.classList.contains("show"))return;
@@ -8465,7 +8497,8 @@ function hideSheet(){const sh=$("sheet");if(sh)sh.classList.remove("show","mini"
 function renderSyll(){
   let h=`<h1>Programma completo</h1><p class="sub">${APP.syllIntro||""}</p>`;
   SECTIONS.forEach(sec=>{h+=`<div class="sy-sec"><h3 style="background:var(--${sec.color})">${sec.name}${sec.books?`<br><small style="font-weight:800;opacity:.9">📖 ${sec.books}</small>`:""}</h3>`;
-    sec.units.forEach(u=>h+=`<div class="sy-u ${S.done[u.id]?"dn":""}"><span>${u.icon}</span><div><span class="tt">${u.title}</span><span class="bk">${bkLine(u.bk)||""} · ${nEx(u)} esercizi</span></div></div>`);h+=`</div>`});
+    sec.units.forEach(u=>h+=`<div class="sy-u ${S.done[u.id]?"dn":""}"><span>${u.icon}</span><div><span class="tt">${u.title}</span><span class="bk">${bkLine(u.bk)||""} · ${nEx(u)} esercizi</span></div></div>`);
+    const si=SECTIONS.indexOf(sec);h+=`<div class="sy-u ${S.done[ckId(si)]?"dn":""}"><span>🎯</span><div><span class="tt">Ripasso della sezione</span><span class="bk">${CKN} esercizi misti, anche dalle sezioni precedenti · si supera con il ${Math.round(CKPASS*100)}% e sblocca la sezione successiva</span></div></div>`;h+=`</div>`});
   $("syll").innerHTML=h;
 }
 function renderProfile(){
