@@ -1296,13 +1296,14 @@ vegan::specnumber(X)   <span class="cm"># richness</span></pre>
 
 /* ===== CONFIG StatLingo v5 ===== */
 const APP={key:"statlingo_v5",oldKey:"statlingo_v4",mascot:"seed",refIcon:"📖",
- syllIntro:"Un unico percorso di statistica che integra i cinque libri di riferimento: ogni tappa indica dove approfondire (sezioni/capitoli). Il codice R compare solo come riquadro facoltativo nelle schede: si impara scrivendolo, e oggi può scriverlo anche l'AI. Si parte dall'esplorazione dei dati, si passa per inferenza, ANOVA, regressione, GLM e modelli misti, fino all'apprendimento statistico, alla multivariata e alle omiche.",
+ syllIntro:"Un unico percorso di statistica che integra i sei libri di riferimento: ogni tappa indica dove approfondire (sezioni/capitoli). Il codice R compare solo come riquadro facoltativo nelle schede: si impara scrivendolo, e oggi può scriverlo anche l'AI. Si parte dall'esplorazione dei dati, si passa per inferenza, ANOVA, regressione, GLM e modelli misti, fino all'apprendimento statistico, alla multivariata e alle omiche.",
  books:[
   {id:"ISLR2",short:"Intro to Statistical Learning",full:"<i>An Introduction to Statistical Learning with Applications in R</i>, 2ª ed. (James, Witten, Hastie, Tibshirani 2021/2023). Libro principale per regressione, classificazione, resampling, regolarizzazione, alberi, SVM, deep learning, survival, non supervisionato e test multipli.",note:"PDF: <code>~/refs/stats_books/James_2023_ISLR2_…pdf</code> (pagina stampata = PDF − 11) · gratis su <a href='https://www.statlearning.com' target='_blank'>statlearning.com</a>"},
   {id:"PDSwR",short:"Practical Data Science with R",full:"<i>Practical Data Science with R</i>, 2ª ed. (Zumel &amp; Mount 2019). Il ciclo di un progetto di dati: caricare, esplorare, pulire, trasformare, valutare modelli, documentare e presentare.",note:"PDF: <code>~/refs/stats_books/Practical_Data_Science_with_R.pdf</code> (stampata = PDF − 30)"},
   {id:"MLR",short:"ML with R, tidyverse & mlr",full:"<i>Machine Learning with R, the tidyverse, and mlr</i> (Rhys 2020). Tidyverse, classificazione (kNN, logistica, LDA, naive Bayes, SVM, alberi, RF, XGBoost), regressione, GAM, regolarizzazione, PCA, t-SNE/UMAP, clustering (k-means, gerarchico, DBSCAN, misture).",note:"PDF: <code>~/refs/stats_books/machine-learning-with-r-tidyverse-and-mlr.pdf</code> (stampata = PDF − 24)"},
   {id:"MSMB",short:"Modern Statistics for Modern Biology",full:"<i>Modern Statistics for Modern Biology</i> (Holmes &amp; Huber 2019). Il più vicino alla bioinformatica: modelli generativi, misture, clustering, test multipli, PCA, conteggi RNA-seq, dati eterogenei, reti e alberi, disegno degli esperimenti.",note:"Offline: <code>~/refs/stats_books/MSMB_offline/book/index.html</code> · online <a href='https://www.huber.embl.de/msmb/' target='_blank'>huber.embl.de/msmb</a>"},
   {id:"Field",short:"Discovering Statistics Using R",full:"<i>Discovering Statistics Using R</i> (Field, Miles &amp; Field 2012). Statistica inferenziale classica: assunzioni, correlazione, regressione, t-test, ANOVA/ANCOVA, fattoriale, misure ripetute, non parametrici, MANOVA, analisi fattoriale, dati categoriali, modelli multilivello.",note:"PDF: <code>~/refs/stats_books/Field_Discovering_Statistics_Using_R.pdf</code> (indice per pagina PDF)"},
+  {id:"ModernDive",short:"ModernDive: Statistical Inference via Data Science",full:"<i>Statistical Inference via Data Science: A ModernDive into R and the Tidyverse</i>, 2ª ed. (Ismay, Kim &amp; Valdivia 2025), libro gratuito online. Inferenza basata sulla simulazione con il tidyverse e il pacchetto <code>infer</code>: ggplot2, dplyr, dati tidy, regressione semplice e multipla, distribuzione campionaria e TLC, bootstrap e intervalli di confidenza, test d'ipotesi per permutazione, inferenza per la regressione.",note:"Offline: <code>~/refs/stats_books/ModernDive_v2_offline/index.html</code> · online <a href='https://moderndive.com/v2/' target='_blank'>moderndive.com/v2</a> (indice in <code>coverage/toc_ModernDive.tsv</code>)"},
   {id:"vegan",short:"vegan / ecologia (OMA)",full:"Pacchetto <code>vegan</code> + libro OMA (Orchestrating Microbiome Analysis): distanze, PERMANOVA (<code>adonis2</code>), <code>betadisper</code>, NMDS, RDA/dbRDA, indici di diversità.",note:"<code>~/refs/stats_books/R_ecology_vegan/</code> · <a href='https://microbiome.github.io/OMA/' target='_blank'>OMA online</a>"},
   {id:"FPP3",short:"Hyndman, Forecasting: Principles and Practice",full:"<i>Forecasting: Principles and Practice</i>, 3ª ed. (Hyndman &amp; Athanasopoulos), libro gratuito online in R (tsibble, feasts, fable): grafici delle serie, autocorrelazione, decomposizione, ETS, ARIMA, regressione con serie temporali.",note:"<a href='https://otexts.com/fpp3/' target='_blank'>otexts.com/fpp3</a>"},
   {id:"Krispin",short:"Krispin, Hands-On Time Series Analysis with R",full:"Rami Krispin, <i>Hands-On Time Series Analysis with R</i> (Packt 2019): oggetti ts/zoo/xts, decomposizione, stagionalità, analisi di correlazione (ACF), previsione con regressione, exponential smoothing, ARIMA e machine learning, con il pacchetto TSstudio dell'autore.",note:"Libro a pagamento (Packt), non presente in <code>~/refs</code>: se ne metti una copia lì posso indicizzare le pagine come per gli altri."},
@@ -5091,6 +5092,180 @@ O("capstone_traits",2,"Dentro i blocchi",["Dentro i blocchi","Liberamente fra tu
  ]);
 })();
 
+/* ===== v8.1 (14/12): sesto libro fondativo, ModernDive (Ismay, Kim & Valdivia, 2ª ed. 2025).
+   1) Riferimenti per capitolo/sezione alle tappe che il libro tratta (indice in coverage/toc_ModernDive.tsv).
+   2) Tappe e schede per i temi che ModernDive tratta e StatLingo non aveva (analisi in coverage/analisi_6_libri.md):
+      intervalli bootstrap (percentile e SE), schema unico dei test per simulazione e dualità IC-test,
+      inferenza sulla pendenza per teoria e per simulazione, campionamento casuale vs assegnazione casuale,
+      test F fra modelli annidati.
+   Gira dopo s20 e prima di zz_refs (che costruisce i riquadri 📖 dai bk). Copia offline: ~/refs/stats_books/ModernDive_v2_offline/ ===== */
+(function(){
+ /* ---------- 1. riferimenti ModernDive sulle tappe esistenti ---------- */
+ const MD={
+  popcamp:"§7.2, §7.6.2", vars:"§1.4.4", center:"app.A.1", spread:"app.A.1.3–A.1.4",
+  ggplot:"cap.2", eda:"§5.1.1, §6.1.1, §11.2", missing_data:"app.C.1.1", measurement_transforms:"app.A.4",
+  distros:"app.A.2–A.3", simulation:"§7.1.3, §7.4.3", clt:"cap.7",
+  doe:"§7.6.2", se_ci:"§8.1", hypothesis_tests:"§9.1–9.3", test_errors:"§9.5",
+  analysis_choices:"§9.7.3", ttest:"§9.1.1, §9.7.1, app.B.5", paired:"app.B.6", permutation:"§9.2–9.4",
+  proportions:"§8.4, app.B.3–B.4",
+  correlation:"§5.1.1, app.B.7", linreg:"cap.5, §10.1–10.2", multreg:"cap.6, §10.4–10.5", dummy_inter:"§5.2, §6.1",
+  diagnostics:"§10.2.6, §10.5.5", modelsel:"§10.5.4", resampling:"§8.2–8.3", presenting:"cap.11"
+ };
+ Object.entries(MD).forEach(([id,ref])=>EXT(id,{bk:{ModernDive:ref}}));
+
+ /* ---------- 2a. Sezione 4 · Intervalli bootstrap ---------- */
+ const BOOT_CI={id:"bootstrap_ci",icon:"🥾",title:"Intervalli bootstrap: percentile ed errore standard",
+  bk:{ModernDive:"cap.8 (§8.1.5, §8.2–8.3)",ISLR2:"§5.2",MSMB:"§4.3",Field:"§7.10"},steps:[
+  {t:"teach",kick:"Concetto",h:"Il campione fa da popolazione",body:`
+   <p>Della distribuzione campionaria vediamo un solo punto: la media del nostro campione. Il <b>bootstrap</b> la imita: estrae dal campione <b>n unità con reinserimento</b>, ricalcola la statistica e ripete migliaia di volte. Le statistiche ricalcolate formano la <b>distribuzione bootstrap</b>.</p>
+   ${F.bootstrap()}
+   <ul><li>La sua dispersione stima l'<b>errore standard</b> della statistica, anche dove non c'è una formula (mediana, rapporto, correlazione)</li>
+   <li>È centrata (per la media esattamente, per altre statistiche circa) sulla <b>stima del campione</b>, non sul valore vero: il bootstrap misura l'incertezza della stima, non la corregge</li>
+   <li>Funziona se il campione rappresenta la popolazione e se si ricampionano le <b>unità indipendenti</b> (la pianta, non la foglia)</li></ul>
+   ${REF("<b>ModernDive</b> §8.2.1 (campioni bootstrap), §8.3 (perché il bootstrap funziona) · <b>ISLR2</b> §5.2 · <b>MSMB</b> §4.3.")}`},
+  {t:"teach",kick:"Due metodi",h:"IC percentile e IC con l'errore standard",body:`
+   <ul><li><b>Metodo percentile</b>: l'IC 95% va dal 2,5° al 97,5° percentile della distribuzione bootstrap. Non richiede simmetria</li>
+   <li><b>Metodo dell'errore standard</b>: stima ± 1,96 × SE<sub>boot</sub>, dove SE<sub>boot</sub> è la deviazione standard della distribuzione bootstrap. Va bene solo se quella distribuzione è simmetrica e a campana</li>
+   <li>Se i due metodi danno limiti simili, bene. Se la distribuzione bootstrap è asimmetrica, preferisci il percentile (o il BCa, che corregge anche la distorsione)</li>
+   <li>Più repliche bootstrap rendono i limiti più <b>stabili</b>, non l'intervallo più stretto: la larghezza dipende da n e dalla variabilità dei dati</li></ul>
+   <pre class="code">library(infer)
+boot &lt;- piante %&gt;%
+  specify(response = peso) %&gt;%
+  generate(reps = 1000, type = "bootstrap") %&gt;%
+  calculate(stat = "mean")
+get_ci(boot, level = 0.95, type = "percentile")
+get_ci(boot, level = 0.95, type = "se", point_estimate = mean(piante$peso))</pre>
+   ${REF("<b>ModernDive</b> §8.2.2–8.2.4 (metodo percentile e metodo SE, con infer) · <b>Field</b> §7.10 (IC BCa con boot).")}`},
+  {t:"teach",kick:"Interpretare",h:"La rete e il pesce",body:`
+   <p>Il parametro è un pesce fermo, l'IC è la rete che lanciamo. Il 95% è il <b>tasso di successo del metodo</b>: su molti campioni, circa 95 reti su 100 catturano il pesce. Una rete già lanciata lo ha preso oppure no.</p>
+   ${F.ci()}
+   <ul><li>Lettura corretta: «siamo fiduciosi al 95% che l'intervallo da 4,1 a 5,3 contenga la media vera», dove la fiducia riguarda il metodo</li>
+   <li>Livello più alto (99%) → intervallo più largo. n più grande → intervallo più stretto, circa come 1/√n</li></ul>
+   ${REF("<b>ModernDive</b> §8.1.5 (interpretare gli IC, ampiezza) · <b>Field</b> §2.5.2.")}`},
+  {t:"quiz",q:"Su che cosa è centrata la distribuzione bootstrap della media?",opts:["Sulla media del campione osservato","Sulla media vera della popolazione","Sullo zero, come una distribuzione nulla","Sulla mediana della popolazione"],a:0,
+   why:"Ogni campione bootstrap viene dal campione osservato, quindi le medie bootstrap ruotano intorno alla sua media. Per questo il bootstrap stima l'incertezza ma non avvicina la stima al valore vero.",ref:"ModernDive §8.3 · MSMB §4.3."},
+  {t:"type",q:"Hai 1000 medie bootstrap ordinate dalla più piccola alla più grande. In quale posizione (circa) si trova il limite inferiore dell'IC percentile al 95%?",num:25,tol:1,hint:"Il 2,5% di 1000.",
+   why:"Il 2,5° percentile di 1000 valori è intorno al 25° valore ordinato, il 97,5° intorno al 975°. In mezzo resta il 95% delle medie bootstrap.",ref:"ModernDive §8.2.2 (metodo percentile)."},
+  {t:"type",q:"Media del campione 12,6, deviazione standard della distribuzione bootstrap 0,4. Con il metodo dell'errore standard, quanto vale il limite superiore dell'IC 95%? (due decimali)",num:13.38,tol:.01,hint:"stima + 1,96 × SE",
+   why:"12,6 + 1,96 × 0,4 = 12,6 + 0,784 ≈ 13,38. Il limite inferiore è 11,82. Il metodo è adatto se la distribuzione bootstrap è simmetrica e a campana.",ref:"ModernDive §8.2.4 (metodo SE)."},
+  {t:"quiz",q:"Hai ottenuto un IC 95% per l'altezza media da 4,1 a 5,3 cm. Quale lettura è corretta?",opts:["Il metodo cattura la media vera in circa il 95% dei campioni","C'è il 95% di probabilità che la media vera sia proprio qui","Il 95% delle piante è alto fra 4,1 e 5,3 cm","Il 95% delle medie future cadrà fra 4,1 e 5,3 cm"],a:0,
+   why:"La media vera è fissa: un intervallo già calcolato la contiene oppure no. Il 95% descrive quante volte il procedimento funziona su campioni ripetuti. L'IC riguarda la media, non le singole piante.",ref:"ModernDive §8.1.5 · Field §2.5.2."},
+  {t:"match",q:"Abbina la modifica all'effetto sull'intervallo bootstrap.",pairs:[["livello 99% invece di 95%","più largo a parità di dati"],["n quattro volte più grande","larghezza circa dimezzata"],["10.000 repliche invece di 1.000","limiti più stabili, larghezza quasi uguale"],["distribuzione bootstrap asimmetrica","meglio il metodo percentile"]],
+   why:"Livello e n cambiano la larghezza. Il numero di repliche riduce solo il rumore della simulazione. L'asimmetria rende inadatto il metodo stima ± 1,96 × SE.",ref:"ModernDive §8.1.5, §8.3.2."}
+ ]};
+
+ /* ---------- 2b. Sezione 4 · Un solo test ---------- */
+ const ONE_TEST={id:"one_test",icon:"🧭",title:"Un solo test: lo schema dell'inferenza per simulazione",
+  bk:{ModernDive:"§9.1.2, §9.4, app.B",MSMB:"cap.6",ISLR2:"§13.5"},steps:[
+  {t:"teach",kick:"Concetto",h:"Tutti i test hanno la stessa struttura",body:`
+   <p>Allen Downey la riassume così: <b>c'è un solo test</b>. Cambiano la statistica e il modello del nulla, lo schema resta uguale:</p>
+   <ol><li>Calcola la <b>statistica osservata</b> (differenza di medie, di proporzioni, pendenza…)</li>
+   <li>Scrivi il <b>modello di H₀</b> (per esempio: il trattamento non conta, le etichette sono scambiabili)</li>
+   <li><b>Simula</b> molti dati sotto H₀ e ricalcola la statistica: è la <b>distribuzione nulla</b></li>
+   <li>p-value = quota di statistiche simulate estreme almeno quanto quella osservata</li></ol>
+   ${F.perm()}
+   <p>Il pacchetto <code>infer</code> usa gli stessi verbi per ogni caso:</p>
+   <pre class="code">library(infer)
+nulla &lt;- piante %&gt;%
+  specify(peso ~ trattamento) %&gt;%                <span class="cm"># variabili</span>
+  hypothesize(null = "independence") %&gt;%         <span class="cm"># H₀</span>
+  generate(reps = 1000, type = "permute") %&gt;%     <span class="cm"># simula sotto H₀</span>
+  calculate(stat = "diff in means", order = c("trattato", "controllo"))
+get_p_value(nulla, obs_stat = diff_oss, direction = "two-sided")</pre>
+   ${REF("<b>ModernDive</b> §9.3 (capire i test), §9.4.1 (workflow infer), §9.4.3 (there is only one test), app.B (lo stesso schema per medie, proporzioni, regressione) · <b>MSMB</b> cap.6.")}`},
+  {t:"teach",kick:"IC e test",h:"Due facce della stessa inferenza",body:`
+   <ul><li>Con il metodo t, un IC 95% per la differenza che <b>esclude lo 0</b> equivale a un test bilaterale con α = 0,05 che rifiuta H₀: differenza = 0. Se l'IC contiene lo 0, il test non rifiuta. Con la simulazione l'equivalenza è approssimata</li>
+   <li>L'IC dice di più del p-value: quanto è grande l'effetto e con quale incertezza</li>
+   <li>Il test per simulazione e il t-test di Welch danno di solito risultati vicini. Se divergono, guarda forma dei dati e n</li>
+   <li>Significativo non vuol dire importante: una differenza di 0,1 g può essere «significativa» con migliaia di piante e irrilevante in pratica</li></ul>
+   ${REF("<b>ModernDive</b> §9.1.2 e §9.4.2 (test e IC), §9.7.1 (approccio teorico), §9.7.2 (quando l'inferenza non serve) · <b>ISLR2</b> §13.5 (p-value per ricampionamento).")}`},
+  {t:"order",q:"Ordina i verbi di infer per un test fra due gruppi.",lines:["specify(peso ~ trattamento)","hypothesize(null = \"independence\")","generate(reps = 1000, type = \"permute\")","calculate(stat = \"diff in means\")","get_p_value(obs_stat = diff_oss, direction = \"two-sided\")"],txt:true,
+   why:"Variabili, ipotesi nulla, simulazione sotto H₀, statistica su ogni replica, confronto con l'osservato. Per un IC si salta hypothesize e si usa type = \"bootstrap\".",ref:"ModernDive §9.4.1."},
+  {t:"match",q:"Abbina il passo di infer a che cosa fa.",pairs:[["generate(type = \"permute\")","test fra gruppi: rimescola le etichette"],["generate(type = \"bootstrap\")","IC: ricampiona con reinserimento"],["generate(type = \"draw\")","test su una proporzione: estrae dal valore nullo"],["calculate()","calcola la statistica su ogni replica"]],
+   why:"Lo schema è sempre lo stesso: cambia come si generano i dati simulati, a seconda che serva una distribuzione nulla o la variabilità della stima.",ref:"ModernDive §8.2.3, §9.4.1, app.B.3."},
+  {t:"quiz",q:"IC 95% della differenza di resa (trattato − controllo) calcolato con il metodo t: da 0,3 a 1,9 t/ha. Che cosa dà il t-test bilaterale di H₀: differenza = 0?",opts:["p < 0,05, perché lo 0 è fuori dall'intervallo","p > 0,05, perché l'intervallo è largo","Non si può dire senza rifare il test","p = 0,05 esatto, per costruzione"],a:0,
+   why:"Con lo stesso metodo t, l'IC 95% contiene esattamente i valori che il test bilaterale con α = 0,05 non rifiuta. Lo 0 è fuori, quindi p < 0,05.",ref:"ModernDive §9.1.2 · Field §2.6."},
+  {t:"quiz",q:"Un altro esperimento dà un IC 95% della differenza da −0,4 a 2,2 t/ha. Che cosa concludi?",opts:["I dati sono compatibili sia con nessun effetto sia con un effetto grande","Il trattamento non ha effetto sulla resa","Il trattamento aumenta la resa di 0,9 t/ha","L'esperimento ha dimostrato l'ipotesi nulla"],a:0,
+   why:"Lo 0 è dentro l'intervallo, quindi non si rifiuta H₀, ma anche +2,2 t/ha è plausibile. Non rifiutare H₀ non vuol dire dimostrarla: spesso servono più repliche.",ref:"ModernDive §9.5.1 · Field §2.6."},
+  {t:"type",q:"Test bilaterale con 1000 permutazioni: 18 differenze sono ≥ di quella osservata (+0,9) e 22 sono ≤ −0,9. Quanto vale il p-value se conti le differenze estreme in valore assoluto (|differenza| ≥ 0,9)? (tre decimali)",num:0.04,tol:.0005,hint:"(18 + 22) / 1000",
+   why:"(18 + 22) / 1000 = 0,040. get_p_value(direction = \"two-sided\") di infer usa invece il doppio della coda più piccola: 2 × 18 / 1000 = 0,036. Con la correzione +1 della tappa sui test di permutazione, (40 + 1) / (1000 + 1) ≈ 0,041. Con molte permutazioni le tre definizioni sono vicine: conta dichiarare quale usi.",ref:"ModernDive §9.4.1 · MSMB cap.6."},
+  {t:"quiz",q:"Che cosa vuol dire «c'è un solo test»?",opts:["Ogni test segue lo stesso schema: statistica, nulla, simulazione, p","Il t-test va bene per qualunque tipo di dati","Per ogni domanda si dovrebbe fare un solo test","I test per simulazione sostituiscono la teoria"],a:0,
+   why:"Cambiano la statistica e il modo di simulare H₀, non la logica. I test classici (t, χ²) sono scorciatoie teoriche per la stessa distribuzione nulla.",ref:"ModernDive §9.4.3."}
+ ]};
+
+ /* ---------- 2c. Sezione 7 · Inferenza sulla pendenza ---------- */
+ const SLOPE_SIM={id:"slope_sim",icon:"📐",title:"Inferenza sulla pendenza: teoria e simulazione",
+  bk:{ModernDive:"§10.2–10.3, §10.6",ISLR2:"§3.1.2, lab §5.3.4",Field:"§7.2.4, §7.5.2, §7.10"},steps:[
+  {t:"teach",kick:"Teoria",h:"Leggere la riga della pendenza",body:`
+   <p>Nella tabella di <code>lm(resa ~ azoto)</code> la riga di <code>azoto</code> dice:</p>
+   <ul><li><b>stima</b> b₁: di quanto cambia in media la resa per un'unità di azoto in più</li>
+   <li><b>SE</b>: quanto varierebbe b₁ da un campione all'altro</li>
+   <li><b>t = b₁ / SE</b> e il suo <b>p</b>, per H₀: pendenza vera = 0</li>
+   <li><b>IC 95%</b> = b₁ ± t<sub>0,975; n−2</sub> × SE (<code>confint()</code>)</li></ul>
+   <p>Valgono se tengono le condizioni <b>LINE</b>: relazione <b>L</b>ineare, residui <b>I</b>ndipendenti, residui circa <b>N</b>ormali, varianza dei residui uguale (<b>E</b>qual) lungo x.</p>
+   ${REF("<b>ModernDive</b> §10.2 (inferenza teorica per la regressione), §10.2.6 (condizioni LINE) · <b>ISLR2</b> §3.1.2 · <b>Field</b> §7.2.4, §7.5.2.")}`},
+  {t:"teach",kick:"Simulazione",h:"Permutare per il test, ricampionare per l'IC",body:`
+   <ul><li><b>Test</b>: rimescola le y rispetto agli x. Si ottiene un mondo dove x non dice nulla su y: le pendenze così ottenute sono la distribuzione nulla</li>
+   <li><b>IC</b>: bootstrap delle <b>righe</b>, cioè delle coppie (x, y) insieme. La distribuzione delle pendenze bootstrap dà l'IC (percentile o SE)</li>
+   <li>Il bootstrap delle coppie regge meglio della formula se la varianza dei residui non è costante, ma le unità devono restare indipendenti</li>
+   <li>Con più predittori, <code>fit()</code> di infer stima tutte le pendenze parziali. Attenzione all'ipotesi nulla: rimescolare tutta y simula «nessun predittore conta», non «l'azoto non conta a parità di irrigazione». Per una sola pendenza parziale si rimescola solo quel predittore (<code>generate(..., variables = azoto)</code>), che è un'approssimazione</li></ul>
+   <pre class="code">library(infer)
+nulla &lt;- campo %&gt;%
+  specify(resa ~ azoto) %&gt;%
+  hypothesize(null = "independence") %&gt;%
+  generate(reps = 1000, type = "permute") %&gt;%
+  calculate(stat = "slope")
+boot &lt;- campo %&gt;%
+  specify(resa ~ azoto) %&gt;%
+  generate(reps = 1000, type = "bootstrap") %&gt;%
+  calculate(stat = "slope")
+get_ci(boot, type = "percentile")</pre>
+   ${REF("<b>ModernDive</b> §10.3 (pendenza con infer), §10.6 (pendenze parziali con fit) · <b>ISLR2</b> lab §5.3.4 (bootstrap dei coefficienti) · <b>Field</b> §7.10.")}`},
+  {t:"type",q:"Nella tabella di lm la pendenza dell'azoto è 0,8 con SE 0,25. Quanto vale la statistica t?",num:3.2,tol:.01,hint:"t = stima / SE",
+   why:"0,8 / 0,25 = 3,2: la stima è più di tre errori standard lontana da zero, quindi p è piccolo.",ref:"ModernDive §10.2.4 · ISLR2 §3.1.2."},
+  {t:"type",q:"Stessa pendenza 0,8 con SE 0,25, n = 50 parcelle, t critico (48 gradi di libertà) = 2,01. Quanto vale il limite inferiore dell'IC 95%? (due decimali)",num:0.3,tol:.01,hint:"b₁ − t × SE",
+   why:"0,8 − 2,01 × 0,25 = 0,8 − 0,5025 ≈ 0,30. L'IC va circa da 0,30 a 1,30 e non contiene lo 0, coerente con il t-test.",ref:"ModernDive §10.2.3."},
+  {t:"quiz",q:"Per l'IC bootstrap della pendenza, che cosa ricampioni?",opts:["Le righe intere: ogni coppia (x, y) resta unita","Gli x e le y in modo separato e indipendente","Solo le y, rimescolandole senza reinserimento","Solo gli x, lasciando le y nell'ordine originale"],a:0,
+   why:"Il bootstrap delle coppie conserva il legame fra x e y di ogni unità. Rimescolare le y senza reinserimento è il test di permutazione: rompe apposta quel legame.",ref:"ModernDive §10.3.1 · ISLR2 lab §5.3.4."},
+  {t:"quiz",q:"Che cosa simula il rimescolamento delle y rispetto agli x?",opts:["Un mondo in cui x non dice nulla su y","Un nuovo campione dalla stessa popolazione","L'errore di misura dello strumento","La variabilità della pendenza stimata"],a:0,
+   why:"Rimescolando, ogni y finisce accanto a un x qualsiasi: è l'ipotesi nulla di indipendenza. La variabilità della stima si ottiene invece con il bootstrap.",ref:"ModernDive §10.3.2."},
+  {t:"match",q:"Abbina ogni lettera di LINE alla condizione.",pairs:[["L","nessuna curva nel grafico dei residui"],["I","niente misure ripetute non modellate"],["N","residui circa a campana"],["E","dispersione dei residui costante lungo x"]],
+   why:"L'indipendenza conta più di tutte: con misure ripetute sulla stessa pianta servono modelli misti. La normalità conta poco con n grande. Varianza non costante: bootstrap delle coppie o errori robusti.",ref:"ModernDive §10.2.6 · ISLR2 §3.3.3."}
+ ]};
+
+ /* ---------- 2d. schede nelle tappe esistenti ---------- */
+ EXT("popcamp",{teach:[{t:"teach",kick:"Due casualità",h:"Campionare a caso o assegnare a caso?",body:`
+   <table class="mini"><tr><th></th><th>trattamento assegnato a caso</th><th>non assegnato a caso</th></tr>
+   <tr><th>campione casuale</th><td>causa ✔ · generalizzi ✔</td><td>causa ✘ · generalizzi ✔</td></tr>
+   <tr><th>campione non casuale</th><td>causa ✔ · generalizzi ✘</td><td>causa ✘ · generalizzi ✘</td></tr></table>
+   <ul><li>Il <b>campionamento casuale</b> permette di estendere i risultati alla popolazione da cui hai estratto</li>
+   <li>L'<b>assegnazione casuale</b> dei trattamenti permette conclusioni causali</li>
+   <li>Una prova varietale in un solo campo con parcelle randomizzate dà effetti causali, ma validi per quel campo e quell'annata</li></ul>
+   ${REF("<b>ModernDive</b> §7.6.2 (random sampling vs random assignment) · <b>Field</b> §1.6.3 · <b>MSMB</b> §13.4.1.")}`}],
+  add:[{t:"quiz",q:"Fai un'indagine su 200 aziende scelte a caso: chi usa il biostimolante ha rese più alte. Che cosa puoi concludere?",opts:["Che l'associazione vale per le aziende della zona, non che sia causale","Che il biostimolante causa rese più alte in tutte le aziende","Niente, perché il campione non è casuale","Che il biostimolante funziona solo nelle aziende del campione"],a:0,
+   why:"Il campione casuale permette di generalizzare, ma il biostimolante non è stato assegnato a caso: chi lo usa può differire per suolo, irrigazione, esperienza.",ref:"ModernDive §7.6.2 · PDSwR app.B.3."}]});
+
+ EXT("modelsel",{teach:[{t:"teach",kick:"Modelli annidati",h:"Il test F fra un modello ridotto e uno completo",body:`
+   <p>Un modello è <b>annidato</b> in un altro se si ottiene togliendo alcuni predittori. Per chiedersi se quei q predittori servono si confrontano le somme dei quadrati dei residui (RSS):</p>
+   <p>F = [(RSS<sub>ridotto</sub> − RSS<sub>completo</sub>) / q] / [RSS<sub>completo</sub> / gl<sub>completo</sub>]</p>
+   <p>q è il numero di <b>coefficienti</b> aggiunti, non di variabili: un fattore con k livelli ne aggiunge k − 1. gl<sub>completo</sub> sono i gradi di libertà residui del modello completo (n meno tutti i suoi coefficienti, intercetta compresa). F grande → i termini aggiunti spiegano più di quanto farebbe il caso.</p>
+   <pre class="code">m0 &lt;- lm(resa ~ azoto, data = campo)
+m1 &lt;- lm(resa ~ azoto + irrigazione + varieta, data = campo)
+anova(m0, m1)   <span class="cm"># test F: irrigazione (1 coefficiente) e varieta a 3 livelli (2) → q = 3</span></pre>
+   <p>Funziona solo fra modelli annidati e stimati sugli stessi dati. Per modelli non annidati si usano AIC o la cross-validation.</p>
+   ${REF("<b>ModernDive</b> §10.5.4 (test per il confronto fra modelli) · <b>ISLR2</b> §3.2.2 · <b>Field</b> §7.8.4.")}`}],
+  add:[{t:"type",q:"Modello ridotto: RSS = 120. Il modello completo aggiunge 2 coefficienti: RSS = 90, con 30 gradi di libertà residui. Quanto vale F?",num:5,tol:.01,hint:"[(120 − 90) / 2] / (90 / 30)",
+   why:"(30 / 2) / (90 / 30) = 15 / 3 = 5. Con 2 e 30 gradi di libertà, F = 5 dà p ≈ 0,013: i termini aggiunti migliorano il modello.",ref:"ModernDive §10.5.4 · ISLR2 §3.2.2."}]});
+
+ /* ---------- 3. inserimento e libri delle sezioni ---------- */
+ INS("Sezione 4","se_ci",BOOT_CI);
+ INS("Sezione 4","permutation",ONE_TEST);
+ INS("Sezione 7","diagnostics",SLOPE_SIM);
+ const SEC_MD={"Sezione 1":"ModernDive cap.1, 7, app.A","Sezione 2":"ModernDive cap.2–4","Sezione 3":"ModernDive cap.7, app.A",
+  "Sezione 4":"ModernDive cap.8–9, app.B","Sezione 6":"ModernDive §8.4, app.B","Sezione 7":"ModernDive cap.5–6, 10","Sezione 11":"ModernDive cap.11"};
+ SECTIONS.forEach(s=>Object.entries(SEC_MD).forEach(([k,v])=>{if(s.name.startsWith(k+" ·"))s.books=(s.books?s.books+" · ":"")+v;}));
+})();
+
 /* ===== Garanzia riferimenti StatLingo ===== */
 (function(){const ids=APP.books.map(b=>b.id);
  SECTIONS.forEach(sec=>sec.units.forEach(u=>{const bl=Object.entries(u.bk||{}).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ");
@@ -5202,7 +5377,7 @@ function renderPath(){
     const parts=sec.name.split(" · ");const nd=sec.units.filter(u=>S.done[u.id]).length;
     html+=`<div class="sec" style="background:var(--${sec.color})"><small>${parts[0]} · ${nd}/${sec.units.length}</small><b>${parts[1]||sec.name}</b>${sec.books?`<div class="books">📖 ${sec.books}</div>`:""}</div><div class="path">`;
     sec.units.forEach(u=>{
-      const idx=gi++;const done=!!S.done[u.id];const locked=idx>cur;const isCur=idx===cur;
+      const idx=gi++;const done=!!S.done[u.id];const locked=idx>cur&&!done;const isCur=idx===cur;
       const col=done?"gold":(locked?"lock":sec.color);
       html+=`<button class="node ${locked?'locked':''}" data-i="${idx}" style="transform:translateX(${WAVE[idx%WAVE.length]}px);color:var(--${sec.color})">
         ${isCur?'<span class="bubble">INIZIA</span>':''}
@@ -5215,7 +5390,7 @@ function renderPath(){
   $("path").innerHTML=html;
   $("path").querySelectorAll(".node").forEach(n=>n.onclick=()=>{
     const i=+n.dataset.i;
-    if(i>cur){toast("Completa prima le tappe precedenti.");return;}
+    if(i>cur&&!S.done[FLAT[i].u.id]){toast("Completa prima le tappe precedenti.");return;}
     if(S.hearts<=0){toast("Vite finite ❤️ — si ricaricano (1 ogni 20 min) oppure fai un Allenamento per recuperarne una.");return;}
     startUnit(i);
   });
