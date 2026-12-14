@@ -289,6 +289,17 @@
 .aisay{color:var(--head);font-size:.95rem;line-height:1.45}
 .aibox pre.code{margin:8px 0 0}
 .aibox pre.rout{margin:8px 0 0;background:#1f2330;color:#e8e8e8;border-radius:10px;padding:10px 12px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+/* v9.4 risposte aperte */
+.oarea{min-height:110px;resize:vertical;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.4;text-align:left}
+.omodel{background:#eafbe0;border:2px solid #c8efb0;border-radius:16px;padding:10px 14px;margin:14px 0 10px}
+.omh{font-weight:800;color:var(--head);margin-bottom:4px}
+.omodel p{margin:4px 0 0}
+.ochk{background:#fff;border:2px solid var(--line,#e5e5e5);border-radius:16px;padding:10px 14px;margin:0 0 12px}
+.oci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f0f0f0;cursor:pointer}
+.oci:first-of-type{border-top:0}
+.oci input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--green)}
+.prevans{background:#fff8e6;border:2px solid #f6e3b0;border-radius:16px;padding:8px 14px;margin:0 0 10px}
+.prevans summary{font-weight:800;cursor:pointer}
 
 </style>
 </head>
@@ -1360,7 +1371,7 @@ vegan::specnumber(X)   <span class="cm"># richness</span></pre>
 
 /* ===== CONFIG StatLingo v5 ===== */
 const APP={key:"statlingo_v5",oldKey:"statlingo_v4",mascot:"seed",refIcon:"📖",
- syllIntro:"Un unico percorso di statistica che integra i sei libri di riferimento. Ogni tappa ha almeno tre schede e sette esercizi (calcoli, abbinamenti, casi biologici e trappole tipiche) e indica dove approfondire (sezioni/capitoli). In più, ogni tappa ha due esercizi 🤖 <b>Guida l'AI</b>: un assistente propone un piano, un codice R o un output, e tu devi giudicarlo, interpretarlo e reindirizzarlo, come farà chi guida l'AI nelle analisi vere. Il codice R compare solo come riquadro facoltativo nelle schede: si impara scrivendolo, e oggi può scriverlo anche l'AI. Si parte dall'esplorazione dei dati, si passa per inferenza, ANOVA, regressione, GLM e modelli misti, fino all'apprendimento statistico, alla multivariata e alle omiche.",
+ syllIntro:"Un unico percorso di statistica che integra i sei libri di riferimento. Ogni tappa ha almeno tre schede e sette esercizi (calcoli, abbinamenti, casi biologici e trappole tipiche) e indica dove approfondire (sezioni/capitoli). In più, ogni tappa ha due esercizi 🤖 <b>Guida l'AI</b>: un assistente propone un piano, un codice R o un output, e tu devi giudicarlo, interpretarlo e reindirizzarlo, come farà chi guida l'AI nelle analisi vere. Il codice R compare solo come riquadro facoltativo nelle schede: si impara scrivendolo, e oggi può scriverlo anche l'AI. Si parte dall'esplorazione dei dati, si passa per inferenza, ANOVA, regressione, GLM e modelli misti, fino all'apprendimento statistico, alla multivariata e alle omiche. Ogni sezione finisce con due 🔬 <b>casi di studio</b>: un problema intero, dal piano al report, e un secondo caso con dati che nascondono una sorpresa da scoprire. Nei casi trovi anche esercizi ✍️ <b>con parole tue</b>: scrivi la richiesta all'AI o la frase del report, poi la confronti con una risposta modello e spunti i punti che hai coperto.",
  books:[
   {id:"ISLR2",short:"Intro to Statistical Learning",full:"<i>An Introduction to Statistical Learning with Applications in R</i>, 2ª ed. (James, Witten, Hastie, Tibshirani 2021/2023). Libro principale per regressione, classificazione, resampling, regolarizzazione, alberi, SVM, deep learning, survival, non supervisionato e test multipli.",note:"PDF: <code>~/refs/stats_books/James_2023_ISLR2_…pdf</code> (pagina stampata = PDF − 11) · gratis su <a href='https://www.statlearning.com' target='_blank'>statlearning.com</a>"},
   {id:"PDSwR",short:"Practical Data Science with R",full:"<i>Practical Data Science with R</i>, 2ª ed. (Zumel &amp; Mount 2019). Il ciclo di un progetto di dati: caricare, esplorare, pulire, trasformare, valutare modelli, documentare e presentare.",note:"PDF: <code>~/refs/stats_books/Practical_Data_Science_with_R.pdf</code> (stampata = PDF − 30)"},
@@ -10491,6 +10502,507 @@ PILDECOY({
 "case_rnaseq:6":"357 geni causano la tolleranza del genotipo T, e quelli a conteggi bassi non sono coinvolti nella siccità"
 });
 
+/* ===== v12 · Risposte aperte nei casi di studio =====
+   Esercizio "open": scrivi con parole tue, poi confronta con la risposta modello e spunta i punti della lista che hai coperto.
+   CASEADD aggiunge passi in fondo a un caso già creato con CASE e rinumera i passi. */
+const CASEADD=(id,steps)=>{const by={};SECTIONS.forEach(s=>s.units.forEach(x=>by[x.id]=x));const u=by[id];if(!u)throw new Error("CASEADD "+id);
+  const line=k=>{if(!by[k])throw new Error("CASEADD rif "+k);return Object.entries(by[k].bk||{}).map(([a,b])=>a+" "+b).join(" · ")+".";};
+  steps.forEach(s=>{if(s.r){s.ref=line(s.r);delete s.r;}u.steps.push(s);});
+  const ex=u.steps.filter(s=>s.t!=="teach");ex.forEach((s,k)=>{s.caso=(k+1)+"/"+ex.length;});};
+
+CASEADD("case_describe",[
+ {t:"open",r:"spread",ai:{say:"Passo 8. Dimmi tu che cosa devo calcolare per la tabella del report."},
+  q:"Scrivi all'AI la richiesta per la tabella del report, con parole tue.",
+  model:"Usa i dati con 412 corretto in 41,2 e annota la correzione. Per ogni serra calcola n, mediana e quartili, media e deviazione standard dello SPAD, e aggiungi un boxplot per serra, così si vede che C è più bassa e più variabile.",
+  check:["dico di usare i dati corretti (412 → 41,2) e di documentare la correzione","chiedo i risultati separati per serra","chiedo un valore tipico e una misura di dispersione","chiedo n per gruppo o un grafico che mostri la distribuzione"],
+  why:"Una buona richiesta all'AI dice quali dati usare, a che livello riassumere e quali statistiche servono. Se la richiesta è vaga, l'AI sceglie al posto tuo."}
+]);
+
+CASEADD("case_explore",[
+ {t:"open",r:"eda",ai:{say:"Passo 8. Il collega ti scrive: «Allora, quale varietà rende di più?». Rispondigli tu."},
+  q:"Scrivi la risposta al collega in 2–3 frasi.",
+  model:"Non posso ancora dire quale varietà rende di più. Le due annate sono molto diverse e vanno analizzate insieme, con l'annata come fattore. Nel 2023 la varietà C ha solo 2 parcelle per la grandine, quindi il suo confronto in quell'anno è debole. Ti mando il modello con varietà e annata, e le medie per annata con i loro intervalli.",
+  check:["non do una risposta secca basata sulla media complessiva","dico che l'annata va messa nel modello","segnalo il problema delle parcelle mancanti di C nel 2023","propongo il passo successivo (modello, medie per annata, intervalli)"],
+  why:"Una risposta utile dice che cosa i dati permettono di concludere e che cosa no, e propone come andare avanti."}
+]);
+
+CASEADD("case_probability",[
+ {t:"open",r:"mle",ai:{say:"Passo 8. Il cliente vuole una nota breve da allegare al certificato."},
+  q:"Scrivi la nota per il cliente (germinabilità e virus).",
+  model:"Germinabilità stimata 87,7% (526 semi germinati su 600, in 12 piastre). Le piastre variano più del previsto, quindi l'incertezza è maggiore di quella binomiale semplice: l'intervallo va calcolato con un modello che ne tenga conto. Un seme è risultato positivo al virus, ma con questa prevalenza un positivo è vero solo circa una volta su due: lo confermiamo con un test indipendente prima di decidere sul lotto.",
+  check:["riporto la stima con i numeri da cui viene (526 su 600)","dico che la variabilità fra piastre allarga l'incertezza","spiego che un solo positivo ha circa il 50% di probabilità di essere vero","propongo un test di conferma prima di scartare il lotto"],
+  why:"Per un cliente servono stima, incertezza e decisione, in parole semplici. Il VPP di circa 0,49 è il punto che cambia la decisione."}
+]);
+
+CASEADD("case_inference",[
+ {t:"open",r:"effect",ai:{say:"Passo 8. Il revisore vuole il paragrafo dei risultati. Scrivilo tu, io controllo i numeri."},
+  q:"Scrivi il paragrafo dei risultati (2–3 frasi).",
+  model:"Il sale ha ridotto la lunghezza media della radice di 3,3 mm (IC 95% da 0,9 a 5,7 mm), con il test di Welch sulle medie di 12 vasi per gruppo (t = 2,89, gl = 17,9, p = 0,010). L'effetto è grande (d di Cohen = 1,18). Il vaso è l'unità sperimentale e i banconi erano bilanciati fra i trattamenti.",
+  check:["riporto la differenza in mm con il suo intervallo","dico che l'analisi usa le medie per vaso (12 per gruppo)","riporto test e p-value come informazione di contorno, non come unico risultato","aggiungo una misura di grandezza dell'effetto o il disegno (banconi bilanciati)"],
+  why:"Il risultato principale è la differenza con il suo intervallo. Il p-value da solo non dice quanto è grande l'effetto, e l'unità sperimentale dice quanto pesano i dati."}
+]);
+
+CASEADD("case_anova",[
+ {t:"open",r:"anova2",ai:{say:"Passo 8. Un'azienda con poca acqua chiede quale varietà seminare. Rispondi tu."},
+  q:"Scrivi il consiglio all'azienda, con i numeri che servono.",
+  model:"Con irrigazione ridotta conviene B: rende 9,9 t/ha e perde solo 0,9 t/ha rispetto all'irrigazione piena. Anche D perde poco (0,9 t/ha) ma rende meno (8,6). A e C perdono circa 3 t/ha. L'interazione varietà × irrigazione è significativa (p = 0,009, modello split-plot), quindi il consiglio vale per il regime ridotto. Prima di darlo come definitivo lo confermiamo con i confronti fra varietà dentro il regime ridotto.",
+  check:["indico B come scelta per poca acqua","uso le medie con irrigazione ridotta, non le medie generali","dico quanto perdono le varietà passando al regime ridotto","collego il consiglio all'interazione (l'effetto della varietà dipende dall'acqua)"],
+  why:"Con un'interazione il consiglio va dato dentro il regime che interessa all'azienda. Le medie generali mescolano due situazioni diverse."}
+]);
+
+CASEADD("case_categorical",[
+ {t:"open",r:"fisher_or",ai:{say:"Passo 8. Il consorzio ti chiede una mail breve: la varietà R funziona o no?"},
+  q:"Scrivi la mail al consorzio.",
+  model:"Il dato complessivo (R si ammala di più) è fuorviante: R è stata coltivata soprattutto nell'azienda umida, dove la malattia è più frequente. A parità di azienda R sembra ammalarsi un po' meno (odds ratio 0,81), ma l'intervallo va da 0,44 a 1,47, quindi non c'è una prova chiara. Per decidere serve una prova con R e S affiancate nelle stesse aziende.",
+  check:["spiego perché il dato complessivo inganna (R concentrata nell'azienda umida)","riporto la stima aggiustata per azienda","dico che l'intervallo comprende 1, quindi nessuna prova chiara","propongo una prova con le varietà affiancate"],
+  why:"Il paradosso di Simpson si spiega con il confondente. Poi conta la stima aggiustata, con la sua incertezza, e il disegno che risolverebbe il dubbio."}
+]);
+
+CASEADD("case_regression",[
+ {t:"open",r:"nonlinear",ai:{say:"Passo 8. Scrivi tu il consiglio finale per l'azienda."},
+  q:"Scrivi il consiglio sulla dose di azoto (2–3 frasi).",
+  model:"La resa cresce con l'azoto e si appiattisce intorno a 160 kg/ha, dove il modello quadratico ha il massimo. Conviene fermarsi un po' prima, alla dose economica, dove l'ultimo kg di azoto paga ancora il suo costo. Non diamo previsioni oltre 240 kg/ha, la dose più alta provata. Una parcella a 80 kg/ha pesa molto sulla curva: la controlliamo sul quaderno di campo e mostriamo il modello con e senza di lei.",
+  check:["dico che la risposta è curva e dove ha il massimo","consiglio la dose economica, sotto il massimo","avverto di non estrapolare oltre le dosi provate","dico come tratto la parcella influente (controllo, analisi con e senza)"],
+  why:"Un consiglio agronomico unisce forma della curva, economia e limiti dei dati."}
+]);
+
+CASEADD("case_glmm",[
+ {t:"open",r:"glmm",ai:{say:"Passo 8. Un collega deve rifare l'analisi su un'altra prova. Scrivigli tu la richiesta da passare all'AI."},
+  q:"Scrivi all'AI la richiesta per l'analisi completa.",
+  model:"Stima un modello per conteggi con binomiale negativa (glmmTMB, nbinom2) sul numero di afidi, con offset(log(n_foglie)), trattamento come effetto fisso ed effetto casuale della parcella. Controlla la dispersione e i residui. Riporta il rapporto fra i tassi del neem e del controllo con l'IC 95%.",
+  check:["chiedo un modello per conteggi con sovradispersione (binomiale negativa)","includo l'offset del numero di foglie","metto la parcella come effetto casuale","chiedo di riportare il rapporto fra tassi con l'intervallo"],
+  why:"Ogni elemento corrisponde a una decisione del caso: tipo di dato, esposizione, unità sperimentale, scala dell'effetto."}
+]);
+
+CASEADD("case_ml",[
+ {t:"open",r:"evaluation",ai:{say:"Passo 8. Il committente chiede perché nella nuova serra il modello va peggio. Rispondi tu."},
+  q:"Scrivi la risposta al committente.",
+  model:"Il modello ha imparato da spettri presi con un'altra telecamera e in un'altra serra: nelle nuove condizioni i dati sono diversi, e la sensibilità scende da 0,78 a 0,55. Non è un difetto da correggere con una soglia: servono spettri etichettati della nuova serra e della nuova telecamera, per ricalibrare o riaddestrare il modello. Poi la prestazione va riportata separatamente per ogni sito.",
+  check:["spiego che i dati nuovi sono diversi da quelli di addestramento (telecamera, serra)","dico che servono dati etichettati delle nuove condizioni","propongo di ricalibrare o riaddestrare","chiedo di valutare la prestazione per sito"],
+  why:"Un modello vale nelle condizioni in cui è stato validato. Un cambio di strumento o di ambiente va trattato come un nuovo dominio."}
+]);
+
+CASEADD("case_multivariate",[
+ {t:"open",r:"permanova",ai:{say:"Passo 8. Scrivi tu il paragrafo dei risultati per l'articolo."},
+  q:"Scrivi il paragrafo dei risultati (3–4 frasi).",
+  model:"La concimazione ha cambiato la composizione della comunità batterica della rizosfera (PERMANOVA su Bray-Curtis, R² = 0,26, p = 0,001). Non ci sono prove di dispersioni diverse fra i gruppi (betadisper, p = 0,68). Nei confronti a coppie con correzione di Holm l'organico differisce sia dal controllo sia dal minerale, mentre minerale e controllo non si distinguono (p = 0,41). L'NMDS (stress 0,12) mostra la stessa separazione. La ricchezza è stata confrontata a parità di profondità.",
+  check:["riporto la PERMANOVA con R² e la distanza usata","cito il controllo della dispersione","dico dove sta la differenza, dai confronti a coppie corretti","menziono l'ordinazione o il confronto a parità di profondità"],
+  why:"Il paragrafo segue la logica dell'analisi: test globale, assunzione controllata, dove sta l'effetto, grafico di supporto."}
+]);
+
+CASEADD("case_rnaseq",[
+ {t:"open",r:"capstone_rna",ai:{say:"Passo 8. Mancano i metodi statistici. Scrivili tu in 3–4 frasi."},
+  q:"Scrivi i metodi statistici dell'analisi RNA-seq.",
+  model:"Le 12 librerie sono state preparate in due giorni, bilanciando genotipi e condizioni fra i giorni. L'espressione differenziale è stata stimata con DESeq2 con il disegno ~ giorno + genotipo + condizione + genotipo:condizione, testando l'interazione. I geni sono stati considerati significativi con FDR < 10% (Benjamini-Hochberg, con il filtro indipendente di DESeq2). L'arricchimento GO ha usato come universo i geni con padj calcolato.",
+  check:["descrivo il bilanciamento del giorno di preparazione","riporto il disegno con il giorno e l'interazione","dico quale correzione per test multipli e quale soglia","indico l'universo usato per il GO"],
+  why:"I metodi devono permettere a un altro di rifare l'analisi: disegno, modello, test, soglia e scelte che cambiano i risultati."}
+]);
+
+/* ===== v12 · Secondi casi di studio, Sezioni 1–6: dati con una sorpresa da scoprire =====
+   Numeri generati e verificati in R (script in scratchpad: c2a.R, c2b2.R). */
+
+/* ---------- Sezione 1 · righe duplicate ---------- */
+CASE(0,{id:"case2_describe",title:"Caso di studio 2: il peso delle mele",from:["popcamp","vars","center","spread"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Un consorzio vuole il <b>peso tipico delle mele</b> in tre frutteti (A, B, C). Il tecnico ha pesato <b>20 mele per frutteto</b> e ha unito tre fogli Excel in un solo file, con le colonne id (numero della mela), frutteto e peso in grammi.</p>
+  <p>L'AI fa i calcoli. Tu controlli che i dati siano quelli giusti prima di riassumerli.</p>`},
+ {t:"quiz",r:"vars",ai:{say:"Passo 1. Ho letto il file.",code:`nrow(d)
+mean(d$peso)`,out:`[1] 75
+[1] 176.8933`},
+  q:"Che cosa ti insospettisce?",opts:["Le righe sono 75, ma il protocollo prevede 60 mele: va capito perché prima di riassumere","Niente: 75 mele danno una media più precisa delle 60 previste, quindi è meglio così per il consorzio","La media di 176,9 g è troppo alta per una mela, c'è un errore di unità","Il peso va arrotondato al grammo prima di calcolare la media"],a:0,
+  why:"Un numero di righe diverso dal disegno è il primo segnale di un problema nell'importazione o nell'unione dei file. Il conteggio si controlla prima di ogni statistica."},
+ {t:"quiz",r:"vars",ai:{say:"Passo 2. Ho controllato gli id.",code:`d %>% count(id) %>% filter(n > 1) %>% nrow()
+d %>% count(frutteto)`,out:`[1] 15
+  frutteto  n
+1        A 20
+2        B 35
+3        C 20`},
+  q:"Che cosa chiedi all'AI?",opts:["Di verificare che le 15 righe doppie di B siano copie identiche e, se sì, di tenerne una sola, annotandolo","Di tenerle: sono mele in più di B, e più dati rendono la sua stima più precisa e più stabile per il report","Di togliere tutto il frutteto B, perché il suo foglio è chiaramente sbagliato e non affidabile","Di fare la media delle righe doppie, così il peso di ogni mela risulta misurato meglio"],a:0,
+  why:"Le righe doppie vengono quasi sempre da un copia-incolla durante l'unione dei fogli. Se sono copie identiche si tolgono, se differiscono vanno capite. Contarle due volte dà a B un peso doppio nelle medie complessive."},
+ {t:"type",r:"center",ai:{say:"Passo 3. Media complessiva con le righe doppie: 176,9 g. Senza: 180,4 g."},
+  q:"Di quanti grammi le righe doppie abbassavano la media complessiva? (un decimale)",num:3.5,tol:0.05,
+  why:"180,4 − 176,9 = 3,5 g. Le 15 copie venivano tutte da B, il frutteto con le mele più leggere, e spostavano la media verso il basso."},
+ {t:"quiz",r:"spread",ai:{say:"Passo 4. Riassunto per frutteto, senza doppioni.",out:`  frutteto  n mediana    q1    q3 media   ds
+1        A 20   168.5 161.8 175.0 170.1 11.8
+2        B 20   164.5 158.8 168.3 164.7  8.6
+3        C 20   208.5 188.8 235.8 206.6 37.7`},
+  q:"Che cosa noti in C?",opts:["Mele più pesanti e molto più variabili (DS 37,7 g contro 9–12): va capito perché","C ha un errore di misura: una DS tre volte più alta vuol dire una bilancia starata","C e A sono simili, perché le mediane differiscono di soli 40 g su circa 200","Media e mediana di C sono vicine, quindi C non ha niente di particolare"],a:0,
+  why:"La DS di C è tre volte quella degli altri frutteti e l'IQR (47 g) è più del doppio. Prima di riassumere con un solo numero bisogna capire perché un frutteto è così eterogeneo: età delle piante, carico di frutti, posizione."},
+ {t:"quiz",r:"popcamp",ai:{say:"Passo 5. Il tecnico precisa: le mele sono state raccolte nei filari vicini alla strada, più comodi da raggiungere."},
+  q:"Che cosa cambia per il consorzio?",opts:["Il campione può non rappresentare il frutteto: va detto, e la prossima volta si campiona a caso fra i filari","Niente: 20 mele per frutteto bastano, da qualunque filare vengano, perché la media si stabilizza","I pesi vanno corretti con un fattore per i filari esterni, stimato dalla media del frutteto","Basta raddoppiare il numero di mele, sempre nei filari esterni, perché con n grande la distorsione si annulla"],a:0,
+  why:"Un campione di comodo può essere diverso dalla popolazione in modo sistematico: i filari esterni hanno luce e carico diversi. Aumentare n riduce il rumore, non la distorsione."},
+ {t:"open",r:"spread",ai:{say:"Passo 6. Scrivimi tu che cosa calcolare e mostrare per il report."},
+  q:"Scrivi all'AI la richiesta per il riassunto finale.",
+  model:"Togli le 15 righe duplicate di B dopo aver verificato che siano copie identiche, e annotalo. Per ogni frutteto calcola n, mediana con quartili, media e DS del peso. Fai un boxplot del peso per frutteto con i singoli punti sovrapposti.",
+  check:["chiedo di togliere i doppioni dopo averli verificati, annotandolo","chiedo le statistiche per frutteto, non solo complessive","chiedo un valore tipico e una misura di dispersione","chiedo un grafico che mostri la distribuzione (boxplot o punti)"],
+  why:"Una richiesta precisa dice quali dati usare, a che livello riassumere e che cosa mostrare. Il resto lo sceglierebbe l'AI al posto tuo."},
+ {t:"open",r:"center",ai:{say:"Passo 7. Scrivi tu le 2–3 frasi per il consorzio."},
+  q:"Scrivi il riassunto per il consorzio.",
+  model:"Su 60 mele (20 per frutteto, dopo aver tolto 15 righe duplicate) il peso mediano è 168,5 g in A, 164,5 g in B e 208,5 g in C. C ha mele più pesanti ma molto più variabili (DS 37,7 g contro 9–12 g). Le mele sono state raccolte nei filari vicini alla strada, quindi i valori potrebbero non rappresentare l'intero frutteto.",
+  check:["riporto un valore tipico per frutteto con i numeri","segnalo che C è molto più variabile","dico che i doppioni sono stati tolti","avverto che il campione di comodo limita la generalizzazione"],
+  why:"Il riassunto dà valori tipici e dispersione per gruppo, e dichiara i limiti dei dati: duplicati tolti e campione non casuale."}
+]});
+
+/* ---------- Sezione 2 · operatore confuso con la varietà ---------- */
+CASE(1,{id:"case2_explore",title:"Caso di studio 2: due operatori e due varietà",from:["ggplot","eda","missing_data","measurement_transforms"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Si confrontano due varietà di fagiolo (V1 e V2) per l'<b>altezza a 40 giorni</b>. Il piano prevedeva 36 piante per varietà, ne sono state misurate 30. Hanno misurato <b>due operatori</b>, A e B, secondo i loro turni.</p>
+  <p>Il file ha le colonne pianta, varieta, operatore, bancone e altezza (cm). L'AI fa i conti, tu guidi l'esplorazione.</p>`},
+ {t:"quiz",r:"eda",ai:{say:"Passo 1. V2 è più alta di V1 di 1,1 cm.",out:`mean V1 = 43.80   mean V2 = 44.91
+Welch: t = -1.41, df = 50.0, p-value = 0.164`},
+  q:"Prima di commentare la differenza, che cosa chiedi?",opts:["Un grafico dell'altezza per varietà colorato per operatore, e quante piante ha misurato ognuno","Di aumentare il campione, perché p = 0,16 vuol dire solo che servono più piante per vedere la differenza","Di fare un test unilaterale, visto che V2 sembra più alta già dai dati","Di togliere le piante sotto i 38 cm, che abbassano la media di V1"],a:0,
+  why:"Chi misura, quando e dove sono variabili del disegno. Prima di interpretare un confronto si guarda se si sovrappongono ai gruppi."},
+ {t:"quiz",r:"eda",ai:{say:"Passo 2. Conteggi e medie per operatore.",out:`          V1 V2
+  A       24  6
+  B        6 24
+operatore A: media 43.34   operatore B: media 45.37`},
+  q:"Che cosa vedi?",opts:["B ha misurato quasi tutto V2 e trova valori più alti: operatore e varietà sono quasi confusi","Va bene: ogni operatore ha misurato entrambe le varietà, quindi il confronto è già equilibrato così","La differenza fra operatori è normale variabilità di misura, da ignorare nell'analisi","B è più preciso di A, quindi conviene tenere solo le sue misure per il confronto"],a:0,
+  why:"24 piante su 30 di V2 le ha misurate B. Se B misura sistematicamente più alto, la differenza fra varietà è in parte una differenza fra operatori."},
+ {t:"quiz",r:"measurement_transforms",ai:{say:"Passo 3. I due operatori hanno rimisurato insieme 20 piante. Differenza B − A sulle stesse piante: media 3,2 cm, DS 0,4 cm. B misurava dal bordo del vaso, A dal terriccio."},
+  q:"Che cosa proponi?",opts:["Correggere le misure di B togliendo 3,2 cm, documentarlo e rifare il confronto","Fare la media fra le misure di A e di B, così gli errori dei due operatori si compensano a vicenda","Tenere le misure come sono: 3,2 cm su 44 cm è un errore piccolo e trascurabile","Scartare tutte le misure di B e analizzare solo le piante misurate da A"],a:0,
+  why:"Uno scarto costante, misurato sulle stesse piante, si corregge. La DS piccola (0,4 cm) dice che lo scarto è stabile. Poi la regola di misura va unificata nel protocollo."},
+ {t:"type",r:"measurement_transforms",ai:{say:"Passo 4. Medie dopo la correzione: V1 43,16 cm, V2 42,35 cm."},
+  q:"Quanto vale ora la differenza V2 − V1 in cm? (due decimali, con il segno)",num:-0.81,tol:0.005,
+  why:"42,35 − 43,16 = −0,81 cm. Prima della correzione V2 sembrava più alta di 1,1 cm: la differenza veniva dall'operatore, non dalla varietà."},
+ {t:"quiz",r:"missing_data",ai:{say:"Passo 5. Le 12 piante mancanti (6 per varietà) sono morte prima della misura. Erano tutte sul bancone vicino alla porta."},
+  q:"Che cosa fai con le piante morte?",opts:["Le dichiari con il motivo e controlli se quel bancone ha influito anche sulle piante vive","Niente: le piante morte non hanno un'altezza e quindi non c'entrano con l'analisi","Le sostituisci con la media della loro varietà, così ogni gruppo torna a 36 piante come nel piano","Togli dall'analisi tutto il bancone vicino alla porta, comprese le piante vive"],a:0,
+  why:"Le piante morte non mancano a caso: si concentrano in una posizione. Vanno dichiarate, e la posizione può aver influito anche sulle piante sopravvissute."},
+ {t:"open",r:"ggplot",ai:{say:"Passo 6. Dimmi tu quale grafico fare per il report."},
+  q:"Scrivi all'AI la richiesta per il grafico finale.",
+  model:"Fai un grafico dell'altezza per varietà con le misure di B già corrette di 3,2 cm, con i singoli punti colorati per operatore e la media con il suo intervallo per varietà. In didascalia scrivi la correzione e quante piante ha misurato ciascun operatore.",
+  check:["uso le misure corrette e lo dico","mostro i singoli punti, non solo le medie","rendo visibile l'operatore (colore o pannelli)","chiedo di documentare la correzione o i conteggi per operatore"],
+  why:"Il grafico del report deve mostrare i dati e il problema che hai risolto, così chi legge può controllare."},
+ {t:"open",r:"eda",ai:{say:"Passo 7. Scrivi tu il messaggio per il responsabile della prova."},
+  q:"Scrivi il messaggio (2–3 frasi).",
+  model:"La differenza iniziale a favore di V2 (1,1 cm) dipendeva dagli operatori: B misurava dal bordo del vaso, 3,2 cm più di A, e ha misurato quasi tutte le piante di V2. Dopo la correzione la differenza è piccola e incerta (0,8 cm a favore di V1, p = 0,30, sulle piante sopravvissute): non c'è prova di una differenza. Per le prossime prove servono un protocollo di misura unico e operatori assegnati a caso alle piante.",
+  check:["spiego da dove veniva la differenza iniziale","riporto il risultato dopo la correzione","non dichiaro un vincitore senza prove","propongo un protocollo unico e operatori assegnati a caso"],
+  why:"Il messaggio racconta il problema, la correzione e il risultato, e propone come evitarlo."}
+]});
+
+/* ---------- Sezione 3 · troppi zeri ---------- */
+CASE(2,{id:"case2_probability",title:"Caso di studio 2: le spore sui dischi fogliari",from:["distros","mixture","simulation","bayes"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Per valutare un fungicida conti al microscopio le <b>spore di oidio</b> su 200 dischi fogliari. Il numero di spore per disco serve a stimare la pressione della malattia.</p>
+  <p>L'AI propone i modelli, tu li controlli sui dati.</p>`},
+ {t:"quiz",r:"distros",ai:{say:"Passo 1. Sono conteggi, quindi uso una Poisson con media 3,1 spore per disco.",out:`n = 200   media = 3.10   varianza = 9.81   dischi con 0 spore = 78`},
+  q:"Che cosa controlli prima di accettare la Poisson?",opts:["Varianza e zeri: nella Poisson la varianza è uguale alla media","Che la media sia maggiore di 1, condizione perché la Poisson valga","Niente: la Poisson è il modello giusto per qualunque conteggio","Che i conteggi siano interi e che i dischi siano più di 30"],a:0,
+  why:"La Poisson ha una proprietà da verificare subito: varianza uguale alla media. Qui la varianza è circa tre volte la media."},
+ {t:"type",r:"distros",ai:{say:"Passo 2. Con una Poisson di media 3,1 la probabilità di zero spore è e^(−3,1) = 0,045."},
+  q:"Quanti dischi con zero spore ti aspetteresti su 200? (un decimale)",num:9,tol:0.1,
+  why:"200 × 0,045 = 9,0 dischi. Ne hai osservati 78: quasi nove volte tanti."},
+ {t:"quiz",r:"mixture",ai:{say:"Passo 3. Gli zeri osservati sono 78 contro 9 attesi."},
+  q:"Che spiegazione proponi?",opts:["Due tipi di dischi: non infetti, sempre a zero, e infetti con conteggi variabili. Una miscela, da verificare","Gli zeri vanno tolti: un disco senza spore non dà nessuna informazione sulla malattia","La media vera è più bassa di 3,1, e con una media bassa tanti zeri sarebbero del tutto normali in una Poisson","È il caso: su 200 dischi capita spesso di trovare molti più zeri del previsto"],a:0,
+  why:"Un eccesso di zeri così grande suggerisce due processi: se il disco viene infettato e quante spore produce. Un modello a inflazione di zeri li separa."},
+ {t:"type",r:"mixture",ai:{say:"Passo 4. Modello a inflazione di zeri: circa il 38% dei dischi non è infetto, gli infetti seguono una Poisson di media λ."},
+  q:"Quale λ dà la media complessiva osservata di 3,1? (un decimale)",num:5,tol:0.05,
+  why:"Media complessiva = (1 − 0,38) × λ, quindi λ = 3,1 / 0,62 = 5,0 spore per disco infetto."},
+ {t:"quiz",r:"simulation",ai:{say:"Passo 5. Controllo il modello con i valori che prevede.",code:`p0 <- 0.38; lambda <- 5
+p0 + (1 - p0) * exp(-lambda)          # quota di zeri
+(1 - p0) * lambda * (1 + p0 * lambda) # varianza`,out:`[1] 0.3841775
+[1] 8.99`},
+  q:"Come lo leggi?",opts:["Riproduce bene gli zeri (38,4% contro 39%) e abbastanza la varianza (9,0 contro 9,8)","È sbagliato, perché la varianza prevista non coincide al decimale con quella osservata","È perfetto e dimostra che il 38% dei dischi era sano già prima della prova","Non si può controllare, perché i dischi non infetti non si distinguono dagli altri"],a:0,
+  why:"Un modello si controlla confrontando ciò che prevede con i dati: 78 zeri su 200 sono il 39%. Il confronto non dimostra la causa, ma il modello descrive i dati molto meglio della Poisson."},
+ {t:"type",r:"bayes",ai:{say:"Passo 6. Un disco ha zero spore. Dal modello: P(non infetto) = 0,38 e P(zero | infetto) = e^(−5) = 0,0067."},
+  q:"Qual è la probabilità che quel disco sia non infetto? (due decimali)",num:0.99,tol:0.006,
+  why:"0,38 / (0,38 + 0,62 × 0,0067) = 0,38 / 0,3842 = 0,99. Quasi tutti gli zeri sono dischi non infetti."},
+ {t:"open",r:"mixture",ai:{say:"Passo 7. L'agronomo legge «3,1 spore per disco» e pensa a un'infezione leggera e uniforme. Spiegagli tu."},
+  q:"Scrivi la spiegazione per l'agronomo.",
+  model:"La media di 3,1 spore per disco mescola due situazioni. Circa il 38% dei dischi non è infetto e ha zero spore, mentre i dischi infetti hanno in media 5 spore. Per valutare il fungicida conviene guardare due cose: quanti dischi si infettano e quanto si infettano.",
+  check:["dico che la media mescola dischi sani e infetti","riporto la quota di dischi non infetti (circa 38%)","riporto la media fra i dischi infetti (circa 5)","propongo di valutare separatamente frequenza e intensità dell'infezione"],
+  why:"Con una miscela una media unica nasconde la struttura dei dati. Le due parti del modello rispondono a due domande agronomiche diverse."}
+]});
+
+/* ---------- Sezione 4 · pseudoreplicazione ---------- */
+CASE(3,{id:"case2_inference",title:"Caso di studio 2: il biostimolante in serra",from:["experimental_unit","doe","ttest","power"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Un'azienda dichiara che il suo <b>biostimolante</b> aumenta il peso delle piantine di lattuga. La prova è stata fatta in due scompartimenti di una serra: nello scompartimento 1 tutte le <b>40 piantine</b> hanno ricevuto il biostimolante, nello scompartimento 2 le 40 piantine fanno da controllo.</p>
+  <p>Risposta: peso fresco in g. L'AI fa i test, tu controlli che cosa possono dire.</p>`},
+ {t:"quiz",r:"ttest",ai:{say:"Passo 1. t-test sulle 80 piantine.",out:`t = 3.787, df = 78, p-value = 0.0002981
+95 percent confidence interval:
+ 1.21 3.89
+mean biostimolante = 24.01   mean controllo = 21.46`},
+  q:"Che cosa chiedi prima di commentare?",opts:["Come è stato assegnato il trattamento: a singole piantine o a interi scompartimenti?","Di rifare il test con Welch, che non assume varianze uguali nei due gruppi ed è più robusto","Di aggiungere un test di normalità sui pesi delle 80 piantine","Di calcolare la potenza, per sapere se 40 piantine per gruppo bastano"],a:0,
+  why:"Il p-value dipende da quante unità indipendenti hanno ricevuto il trattamento. Prima di tutto si chiede come è stato assegnato."},
+ {t:"quiz",r:"experimental_unit",ai:{say:"Passo 2. Il trattamento è stato dato a tutto lo scompartimento 1."},
+  q:"Qual è l'unità sperimentale e che cosa ne segue?",opts:["Lo scompartimento: una sola unità per trattamento, e l'effetto non si separa dallo scompartimento","La piantina: ogni piantina cresce nel suo vaso e per conto suo, quindi ci sono 40 repliche per gruppo","Il vassoio: le piantine stanno in vassoi, quindi n è il numero di vassoi per gruppo","La serra: c'è una sola serra, quindi la prova non ha nessuna unità sperimentale"],a:0,
+  why:"L'unità sperimentale è ciò a cui il trattamento è assegnato in modo indipendente. Le 40 piantine dello stesso scompartimento condividono luce, temperatura e irrigazione: sono pseudorepliche."},
+ {t:"quiz",r:"experimental_unit",ai:{say:"Passo 3. L'anno scorso, senza alcun trattamento, le piantine dello scompartimento 1 pesavano in media 1,8 g più di quelle dello scompartimento 2."},
+  q:"Che cosa ne ricavi?",opts:["La differenza di 2,5 g è simile a quella fra scompartimenti senza trattamento: la prova non separa i due effetti","Basta togliere 1,8 g alla differenza osservata: l'effetto vero del biostimolante è quindi di circa 0,7 g, ancora positivo","Il dato dell'anno scorso non conta, perché le condizioni cambiano ogni anno","Lo scompartimento 1 è migliore, quindi il biostimolante funziona meglio lì"],a:0,
+  why:"La differenza fra scompartimenti cambia da un anno all'altro e non si può sottrarre come una costante. Con un solo scompartimento per trattamento l'effetto è confuso con lo scompartimento."},
+ {t:"quiz",r:"doe",ai:{say:"Passo 4. Rifacciamo la prova: ci sono 4 scompartimenti con 6 bancali ciascuno. Proponi il disegno."},
+  q:"Quale disegno scegli?",opts:["In ogni scompartimento 3 bancali trattati e 3 di controllo, a caso: lo scompartimento è il blocco","2 scompartimenti trattati e 2 di controllo, con 6 bancali ciascuno, per comodità di irrigazione","Tutti i 24 bancali nello stesso scompartimento, metà trattati, per togliere l'effetto scompartimento","4 scompartimenti trattati e nessun controllo, confrontando con i dati dell'anno scorso"],a:0,
+  why:"Randomizzando dentro ogni scompartimento il confronto avviene a parità di ambiente, con 12 bancali per trattamento come unità sperimentali."},
+ {t:"type",r:"power",ai:{say:"Passo 5. Dai dati vecchi la DS fra medie di bancali dello stesso scompartimento è circa 1,5 g. Con 12 bancali per gruppo l'errore standard della differenza è 1,5 × √(2/12)."},
+  q:"Quanto vale l'errore standard della differenza in g? (due decimali)",num:0.61,tol:0.006,
+  why:"1,5 × √(2/12) = 1,5 × 0,408 = 0,61 g. Una differenza di circa 2 g sarebbe più di 3 errori standard: il nuovo disegno può vederla."},
+ {t:"quiz",r:"ttest",ai:{say:"Passo 6. Come analizzo la nuova prova?"},
+  q:"Quale analisi chiedi?",opts:["Trattamento fisso e scompartimento come blocco, sulle medie di bancale o con il bancale casuale","Un t-test su tutte le piantine dei bancali, che usa tutta l'informazione raccolta e dà più potenza","Un test di Wilcoxon sulle medie dei 4 scompartimenti, perché sono pochi","Una ANOVA a due vie scompartimento × piantina, con tutte le piantine"],a:0,
+  why:"L'analisi rispecchia il disegno: il bancale riceve il trattamento e lo scompartimento è il blocco. Le piantine dello stesso bancale si riassumono o si modellano con un effetto casuale."},
+ {t:"open",r:"experimental_unit",ai:{say:"Passo 7. L'azienda insiste: «p = 0,0003, l'effetto è dimostrato». Rispondi tu."},
+  q:"Scrivi la risposta all'azienda (3–4 frasi).",
+  model:"Il p-value tratta le 80 piantine come indipendenti, ma il trattamento è stato dato a uno scompartimento intero: c'è una sola unità sperimentale per gruppo. L'anno scorso, senza trattamento, gli scompartimenti differivano già di 1,8 g, quindi la differenza di 2,5 g può venire dallo scompartimento. Proponiamo una prova con i 4 scompartimenti come blocchi e il trattamento assegnato a caso ai bancali dentro ognuno.",
+  check:["spiego che l'unità sperimentale è lo scompartimento, una per gruppo","dico che le piantine non sono repliche indipendenti","uso il dato dell'anno scorso per mostrare il confondimento","propongo un disegno con blocchi e randomizzazione dei bancali"],
+  why:"La pseudoreplicazione rende il p-value piccolo senza che i dati possano distinguere il trattamento dall'ambiente. La risposta spiega il problema e propone il disegno che lo risolve."}
+]});
+
+/* ---------- Sezione 5 · varianze che crescono con la media ---------- */
+CASE(4,{id:"case2_anova",title:"Caso di studio 2: quattro concimi e la biomassa",from:["anova1","posthoc","contrasts","kruskal"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Prova in vaso con <b>4 concimi</b>: A è il concime usato oggi in azienda, B, C e D sono nuovi. <b>8 vasi per concime</b>, risposta: biomassa secca per vaso in g.</p>
+  <p>La domanda: quali concimi fanno meglio di A, e di quanto? L'AI fa i conti, tu controlli assunzioni e confronti.</p>`},
+ {t:"quiz",r:"anova1",ai:{say:"Passo 1. ANOVA a una via.",out:`            Df Sum Sq Mean Sq F value Pr(>F)
+concime      3   5514  1838.1   140.3 <2e-16 ***
+Residuals   28    367    13.1`},
+  q:"Prima di andare avanti, che cosa chiedi?",opts:["I residui contro i valori previsti e le DS per gruppo, per controllare la variabilità","Niente: con F = 140 le assunzioni dell'ANOVA non contano più","Un test di Shapiro-Wilk sui dati grezzi di ogni concime, perché la normalità viene prima di tutto","Di passare subito a Kruskal-Wallis, che non ha nessuna assunzione"],a:0,
+  why:"L'ANOVA assume varianze simili nei gruppi. Un F enorme non dice se gli intervalli e i confronti fra concimi sono affidabili."},
+ {t:"quiz",r:"anova1",ai:{say:"Passo 2. Medie e DS per concime.",out:`  concime media   ds   cv
+1       A   7.8 1.04 0.13
+2       B   9.4 1.01 0.11
+3       C  21.8 3.42 0.16
+4       D  40.6 6.22 0.15`},
+  q:"Che cosa vedi?",opts:["La DS cresce con la media e il CV è quasi costante: conviene la scala logaritmica","D ha un outlier che gonfia la sua DS: va cercato e tolto prima di analizzare gli altri concimi","Le DS sono diverse, quindi un'ANOVA non si può fare in nessun modo","Il CV quasi costante dice che i quattro concimi non differiscono fra loro"],a:0,
+  why:"Quando la DS è proporzionale alla media (CV costante) gli effetti sono moltiplicativi. Il logaritmo rende le varianze simili e trasforma le differenze in rapporti."},
+ {t:"type",r:"anova1",ai:{say:"Passo 3. Il CV è DS / media."},
+  q:"Quanto vale il CV del concime D? (due decimali)",num:0.15,tol:0.006,
+  why:"6,22 / 40,6 = 0,153, circa 0,15, come C (0,16). A e B stanno a 0,11–0,13: il CV è simile in tutti i gruppi."},
+ {t:"quiz",r:"contrasts",ai:{say:"Passo 4. Rifaccio l'analisi sul logaritmo. Quali confronti calcolo? Tukey fra tutte le 6 coppie?"},
+  q:"Quali confronti chiedi?",opts:["Solo B, C e D contro A, con Dunnett: è la domanda della prova","Tutte le 6 coppie con Tukey, per non perdere nessuna informazione","Tre t-test separati contro A, senza correzione, perché sono pochi","Solo D contro A, perché D ha la media più alta di tutti"],a:0,
+  why:"La domanda è «chi batte il concime aziendale?». Dunnett confronta ogni nuovo concime con il controllo e corregge per 3 confronti invece di 6, con più potenza."},
+ {t:"type",r:"contrasts",ai:{say:"Passo 5. Dunnett sul logaritmo, riportato come rapporti.",out:` contrast ratio lower.CL upper.CL p.value
+ B / A     1.21     1.01     1.45  0.0411
+ C / A     2.79     2.32     3.35 <0.0001
+ D / A     5.21     4.34     6.26 <0.0001`},
+  q:"I rapporti sul logaritmo sono rapporti fra medie geometriche. Di quale percentuale B aumenta la biomassa tipica rispetto ad A? (numero intero, in %)",num:21,tol:0.5,
+  why:"Un rapporto di 1,21 vuol dire +21% sulla media geometrica. L'intervallo va da 1,01 a 1,45, cioè da +1% a +45%."},
+ {t:"quiz",r:"posthoc",ai:{say:"Passo 6. Scrivo: «D è 5 volte A, C quasi 3 volte, B non conta perché p = 0,04 è vicino a 0,05»."},
+  q:"Che cosa correggi?",opts:["B ha un effetto stimato del 21% (da +1% a +45%): va riportato come positivo ma impreciso, non nullo","Niente: un p vicino a 0,05 vuol dire che l'effetto di B è dubbio e non va citato","C e D vanno riportati come differenze in grammi, perché i rapporti non si capiscono e confondono chi legge","I p-value di C e D vanno scritti per esteso, non come < 0,0001"],a:0,
+  why:"Un p-value vicino alla soglia non trasforma un effetto in nullo. L'intervallo dice quanto potrebbe valere: da quasi niente a +45%."},
+ {t:"open",r:"contrasts",ai:{say:"Passo 7. Scrivi tu il paragrafo dei risultati."},
+  q:"Scrivi i risultati per l'agronomo (2–3 frasi).",
+  model:"Poiché la variabilità cresceva con la media, abbiamo analizzato il logaritmo della biomassa e riportiamo rapporti fra medie geometriche rispetto al concime A, con confronti di Dunnett. D ha dato 5,2 volte la biomassa tipica di A (IC 95% da 4,3 a 6,3) e C 2,8 volte (da 2,3 a 3,4). B ha dato il 21% in più (da +1% a +45%): un effetto positivo ma stimato con poca precisione, da valutare rispetto a quanto conta in pratica.",
+  check:["spiego perché ho usato il logaritmo","riporto i rapporti rispetto al controllo con i loro intervalli","uso i confronti contro il controllo (Dunnett)","descrivo B come effetto positivo ma impreciso, non nullo"],
+  why:"Il paragrafo dice perché si è scelta la scala, che cosa si è confrontato e quanto valgono gli effetti, con la loro incertezza."}
+]});
+
+/* ---------- Sezione 6 · semi non indipendenti ---------- */
+CASE(5,{id:"case2_categorical",title:"Caso di studio 2: semi in piastra",from:["chisq","proportions","fisher_or"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Si prova un <b>trattamento del seme</b> contro un fungo del terreno. Ci sono <b>20 piastre</b>, 10 trattate e 10 di controllo, con <b>25 semi</b> ciascuna. Dopo 7 giorni si contano i semi germinati.</p>
+  <p>Le piastre sono state preparate in giorni diversi, con terriccio di sacchi diversi. L'AI fa i test, tu controlli che cosa è indipendente da che cosa.</p>`},
+ {t:"quiz",r:"chisq",ai:{say:"Passo 1. Tabella sui 500 semi e test chi-quadrato.",out:`          germinati non
+controllo       150  100
+trattato        179   71
+
+X-squared = 7.4744, df = 1, p-value = 0.006258`},
+  q:"Che cosa chiedi prima di commentare?",opts:["I conteggi per piastra: il chi-quadrato tratta i 500 semi come indipendenti","La correzione di Yates per continuità, che serve sempre in una tabella 2 × 2 come questa","Un test di Fisher, più adatto a conteggi grandi come questi","Il numero di semi non germinati per giorno di conteggio"],a:0,
+  why:"Il chi-quadrato assume osservazioni indipendenti. I semi della stessa piastra condividono terriccio, umidità e giorno di preparazione."},
+ {t:"quiz",r:"proportions",ai:{say:"Passo 2. Proporzioni di semi germinati per piastra.",out:`controllo: 0.60 0.68 0.92 0.28 0.44 0.56 0.56 0.60 0.88 0.48
+trattato:  0.96 1.00 0.60 0.36 0.96 0.36 0.80 0.52 0.84 0.76`},
+  q:"Che cosa vedi?",opts:["Le piastre variano dal 28% al 100%, molto più di quanto farebbe il caso con 25 semi","La variabilità è normale per semi presi a caso da un lotto, e il chi-quadrato resta valido","Il trattamento rende le piastre più variabili, quindi è da scartare","Le piastre sotto il 40% sono errori di preparazione da togliere"],a:0,
+  why:"Con 25 semi indipendenti e probabilità 0,66 la DS di una proporzione è circa 0,09. Qui le piastre vanno da 0,28 a 1,00: c'è variabilità fra piastre, e i semi di una piastra non sono indipendenti."},
+ {t:"type",r:"proportions",ai:{say:"Passo 3. La correlazione fra semi della stessa piastra è circa 0,17. L'effetto del disegno è 1 + (25 − 1) × 0,17 = 5,08."},
+  q:"A quanti semi indipendenti equivalgono i 250 semi di un gruppo? (numero intero)",num:49,tol:1,
+  why:"250 / 5,08 = 49. I semi di una piastra si somigliano, quindi 250 semi danno l'informazione di circa 49 semi indipendenti."},
+ {t:"quiz",r:"fisher_or",ai:{say:"Passo 4. Come rifaccio l'analisi?"},
+  q:"Quale modello chiedi?",opts:["glmer(cbind(germinati, non) ~ trattamento + (1 | piastra), family = binomial)","glm(cbind(germinati, non) ~ trattamento, family = binomial), già fatto per proporzioni","chisq.test sulla tabella dei 500 semi, con la correzione di Yates","lm(germinati ~ trattamento + piastra), con la piastra come effetto fisso"],a:0,
+  why:"La piastra è l'unità a cui il trattamento è assegnato: un effetto casuale della piastra porta nel modello la variabilità fra piastre. Con la piastra fissa il trattamento sarebbe confuso con essa."},
+ {t:"quiz",r:"fisher_or",ai:{say:"Passo 5. Modello misto binomiale.",out:`            Estimate Std. Error z value Pr(>|z|)
+(Intercept)   0.4942     0.3704   1.334    0.182
+trattato      0.7372     0.5348   1.378    0.168
+odds ratio 2.09   IC 95% 0.73 - 5.96
+DS fra piastre (logit): 1.08`},
+  q:"Come lo leggi?",opts:["Odds ratio stimato 2,1, ma l'intervallo va da 0,7 a 6: con 10 piastre per gruppo l'effetto è incerto","Il trattamento non funziona: p = 0,17 dimostra che l'effetto è nullo","Il modello misto ha perso l'effetto: va tenuto il chi-quadrato, che era significativo e usa tutti i 500 semi","Il trattamento raddoppia la germinazione, come dice l'odds ratio di 2,1"],a:0,
+  why:"L'odds ratio non è un rapporto fra probabilità di germinare, e il suo intervallo è largo. «Non significativo» qui vuol dire «non ancora stimato bene», non «nessun effetto»."},
+ {t:"quiz",r:"proportions",ai:{say:"Passo 6. Per la prossima prova hai 1.000 semi. Meglio 20 piastre da 50 semi o 40 piastre da 25?"},
+  q:"Che cosa scegli?",opts:["40 piastre da 25: la variabilità fra piastre si riduce solo con più piastre","20 piastre da 50: più semi per piastra stimano meglio ogni piastra e quindi l'effetto","È uguale: per la precisione conta solo il numero totale di semi","10 piastre da 100, per ridurre il lavoro di preparazione"],a:0,
+  why:"Con 40 piastre da 25 l'effetto del disegno è 1 + 24 × 0,17 = 5,1 (circa 197 semi effettivi), con 20 da 50 è 1 + 49 × 0,17 = 9,3 (circa 107). A parità di semi, più piastre danno più informazione."},
+ {t:"open",r:"fisher_or",ai:{say:"Passo 7. Il responsabile vuole sapere se il trattamento funziona. Scrivi tu la risposta."},
+  q:"Scrivi la risposta (2–3 frasi).",
+  model:"Il chi-quadrato sui 500 semi era significativo, ma trattava come indipendenti semi della stessa piastra, che invece si somigliano molto. Con un modello che tiene conto delle piastre il trattamento sembra aumentare la germinazione (odds ratio 2,1), ma l'intervallo va da 0,7 a 6: l'effetto non è ancora stimato bene. Per la prossima prova proponiamo più piastre, anche con meno semi ciascuna.",
+  check:["spiego perché il chi-quadrato era troppo ottimista","riporto la stima del modello per piastre con il suo intervallo","non dico né che funziona né che non funziona","propongo più piastre nella prossima prova"],
+  why:"La risposta corregge il risultato troppo ottimista, dice quanto si sa davvero e come saperne di più."}
+]});
+
+/* ===== v12 · Secondi casi di studio, Sezioni 7–11: dati con una sorpresa da scoprire =====
+   Numeri generati e verificati in R (script in scratchpad: c2c.R, c2d.R, c2e.R). */
+
+/* ---------- Sezione 7 · paradosso di Simpson nella regressione ---------- */
+CASE(6,{id:"case2_regression",title:"Caso di studio 2: densità di semina e resa",from:["linreg","multreg","ancova","partialcor"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Un'associazione ha raccolto da <b>36 aziende</b> di frumento la <b>densità di semina</b> (piante/m²), la <b>resa</b> (t/ha) e il <b>tipo di suolo</b> (sabbioso, franco, argilloso). Vuole sapere se conviene seminare più fitto.</p>
+  <p>Sono dati osservazionali: ogni azienda ha scelto la sua densità. L'AI stima i modelli, tu decidi che cosa possono dire.</p>`},
+ {t:"quiz",r:"linreg",ai:{say:"Passo 1. Regressione della resa sulla densità.",out:`            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -0.65995    0.88837  -0.743    0.463
+dens         0.01987    0.00262   7.597 7.95e-09 ***
+Multiple R-squared:  0.629`},
+  q:"Prima di dire «seminate più fitto», che cosa chiedi?",opts:["Il grafico resa-densità colorato per tipo di suolo: il suolo può influire su entrambe","L'intervallo della pendenza, che con un p così piccolo sarà comunque stretto e confermerà il consiglio","Di togliere le aziende con densità sopra 400, che sono poche e pesano troppo","Una trasformazione logaritmica della resa, per migliorare l'R² del modello"],a:0,
+  why:"In dati osservazionali una terza variabile può muovere insieme densità e resa. Il suolo è il primo candidato."},
+ {t:"quiz",r:"multreg",ai:{say:"Passo 2. Nel grafico, dentro ogni suolo i punti scendono, ma i suoli fertili hanno insieme densità e resa più alte.",out:`      suolo dens resa
+1  sabbioso  252 3.98
+2    franco  348 5.81
+3 argilloso  398 8.06`},
+  q:"Che cosa succede?",opts:["Il suolo confonde: gli argillosi hanno più densità e più resa, ma dentro ogni suolo la resa scende","La densità fa crescere la resa, e il suolo aggiunge solo un po' di rumore intorno alla retta comune","I suoli vanno analizzati separatamente e non si possono mai confrontare fra loro","Il grafico è sbagliato, perché la regressione aveva un p-value di 8e-09"],a:0,
+  why:"È il paradosso di Simpson nella regressione: la relazione fra gruppi ha segno opposto a quella dentro i gruppi. Nei suoli argillosi si semina più fitto e si raccoglie di più, ma non per la densità."},
+ {t:"quiz",r:"ancova",ai:{say:"Passo 3. Quale modello stimo?"},
+  q:"Scegli il modello.",opts:["lm(resa ~ dens + suolo), poi controllo se serve l'interazione dens:suolo","lm(resa ~ dens), perché il suolo non è la variabile che interessa","lm(resa ~ suolo), perché la densità è confusa con il suolo","lm(dens ~ resa + suolo), perché è la resa attesa a determinare la densità scelta"],a:0,
+  why:"Con il suolo nel modello la pendenza della densità si stima dentro ogni tipo di suolo. Poi si controlla che le pendenze siano simili fra i suoli."},
+ {t:"type",r:"multreg",ai:{say:"Passo 4. Modello con il suolo.",out:`               Estimate Std. Error t value Pr(>|t|)
+(Intercept)     5.40649    0.48464  11.156 1.46e-12
+dens           -0.00565    0.00188  -3.006  0.00511
+suolofranco     2.36744    0.23078  10.258 1.21e-11
+suoloargilloso  4.90354    0.31041  15.797 1.15e-16
+interazione dens:suolo: F = 0.85, p = 0.438`},
+  q:"Di quanto cambia la resa (t/ha) con 50 piante/m² in più, a parità di suolo? (due decimali, con il segno)",num:-0.28,tol:0.006,
+  why:"−0,00565 × 50 = −0,28 t/ha. Dentro ogni suolo seminare più fitto si associa a una resa un po' più bassa. L'interazione non serve (p = 0,44)."},
+ {t:"quiz",r:"partialcor",ai:{say:"Passo 5. Allora scrivo: «aumentare la densità di 50 piante/m² riduce la resa di 0,28 t/ha»."},
+  q:"Che cosa correggi?",opts:["Il verbo: sono dati osservazionali, il modello mostra un'associazione a parità di suolo","Niente: aggiustando per il suolo l'effetto della densità è diventato causale","Il segno: la prima regressione diceva che la densità aumenta la resa","Il numero: va riportata la pendenza del primo modello, che usa tutte le aziende senza dividerle"],a:0,
+  why:"Aggiustare per un confondente noto non toglie quelli ignoti, come esperienza, varietà o irrigazione. Per l'effetto causale serve una prova con densità assegnate a caso."},
+ {t:"open",r:"multreg",ai:{say:"Passo 6. Scrivi tu la risposta all'associazione."},
+  q:"Scrivi la risposta (2–3 frasi).",
+  model:"Nei dati grezzi le aziende che seminano più fitto raccolgono di più, ma stanno soprattutto sui suoli argillosi, dove la resa è più alta. A parità di suolo una densità più alta si associa a una resa leggermente più bassa (−0,28 t/ha per 50 piante/m² in più, IC 95% da −0,47 a −0,09). Sono dati osservazionali: per un consiglio sulla densità serve una prova con densità diverse nella stessa azienda.",
+  check:["spiego che il suolo confondeva la relazione grezza","riporto l'effetto a parità di suolo con il suo intervallo","dico che è un'associazione, non un effetto causale","propongo una prova con densità assegnate"],
+  why:"La risposta spiega il paradosso, dà la stima giusta con la sua incertezza e dice che cosa servirebbe per un consiglio causale."},
+ {t:"quiz",r:"linreg",ai:{say:"Passo 7. Un'azienda su suolo sabbioso semina a 450 piante/m² e chiede la resa prevista."},
+  q:"Che cosa rispondi?",opts:["Sui suoli sabbiosi le densità osservate vanno da 162 a 293: 450 è un'estrapolazione","Il modello la prevede senza problemi: basta mettere 450 nella formula del sabbioso","Con R² = 0,96 il modello è affidabile anche fuori dai dati osservati","La resa sarà alta, perché nel campione più densità voleva dire più resa"],a:0,
+  why:"Le previsioni valgono dentro l'intervallo dei dati di quel gruppo. Fuori, la forma della relazione potrebbe cambiare."}
+]});
+
+/* ---------- Sezione 8 · separazione nella logistica ---------- */
+CASE(7,{id:"case2_glm",title:"Caso di studio 2: una varietà senza malattia",from:["logistic","glm_families","mixed","glmm"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Si confronta la presenza di <b>ruggine</b> (sì o no) su <b>40 piante</b> per ognuna di tre varietà di frumento (V1, V2, V3). V3 è una varietà nuova, dichiarata resistente.</p>
+  <p>L'AI stima una regressione logistica, tu controlli che le stime abbiano senso.</p>`},
+ {t:"quiz",r:"logistic",ai:{say:"Passo 1. Regressione logistica.",out:`            Estimate Std. Error z value Pr(>|z|)
+(Intercept)  -0.6190     0.3315  -1.867   0.0618
+varietaV2    -0.2283     0.4785  -0.477   0.6333
+varietaV3   -18.9470  1700.3588  -0.011   0.9911`},
+  q:"Come leggi la riga di V3?",opts:["Stima ed errore standard enormi: è separazione, V3 non ha piante malate","V3 non differisce da V1, perché il p-value della sua riga è 0,99","C'è un errore nei dati di V3, che vanno ricontrollati e poi tolti dal modello","V3 ha un effetto debole, perché il suo z value è quasi zero"],a:0,
+  why:"Con zero casi in un gruppo la stima di massima verosimiglianza tende a −∞: R si ferma a −19 con un errore standard gigantesco. Il test di Wald qui non ha senso."},
+ {t:"quiz",r:"logistic",ai:{say:"Passo 2. Ecco la tabella.",out:`      sana malata
+  V1    26     14
+  V2    28     12
+  V3    40      0`},
+  q:"Che cosa chiedi all'AI?",opts:["Firth (logistica penalizzata) o un test esatto, con un intervallo per V3","Di togliere V3 dal modello, visto che non ha nessuna pianta malata","Di aggiungere una pianta malata finta a V3, così il modello converge senza problemi","Di riportare p = 0,99 come prova che V3 non è più resistente"],a:0,
+  why:"La regressione di Firth penalizza le stime estreme e dà coefficienti finiti. Il test esatto di Fisher confronta V3 con V1 senza approssimazioni."},
+ {t:"type",r:"proportions",ai:{say:"Passo 3. Per V3: 0 malate su 40. La «regola del 3» dà un limite superiore al 95% di circa 3/n."},
+  q:"Quanto vale il limite superiore della proporzione di piante malate di V3? (tre decimali)",num:0.075,tol:0.0006,
+  why:"3 / 40 = 0,075. Anche senza nessun malato osservato, la proporzione vera potrebbe arrivare al 7,5%."},
+ {t:"type",r:"logistic",ai:{say:"Passo 4. Intercetta del modello (V1) sulla scala logit: −0,619."},
+  q:"Quale probabilità di malattia corrisponde a V1? (due decimali)",num:0.35,tol:0.006,
+  why:"1 / (1 + e^0,619) = 0,35, cioè 14 piante malate su 40."},
+ {t:"quiz",r:"mixed",ai:{say:"Passo 5. Il tecnico aggiunge: le 40 piante di ogni varietà erano in 4 parcelle da 10, e la ruggine arriva a chiazze."},
+  q:"Che cosa cambia?",opts:["Le piante di una parcella non sono indipendenti: serve la parcella come effetto casuale","Niente: la logistica tratta già ogni pianta come un caso indipendente dagli altri, qualunque sia la parcella","Vanno tolte le parcelle con più piante malate, che sono focolai anomali","Serve una Poisson, perché le chiazze di malattia sono dei conteggi"],a:0,
+  why:"La malattia a chiazze rende simili le piante vicine. Con 4 parcelle per varietà l'informazione vera è molto meno di quella di 40 piante indipendenti."},
+ {t:"open",r:"logistic",ai:{say:"Passo 6. Scrivimi la richiesta per rifare l'analisi."},
+  q:"Scrivi all'AI la richiesta per l'analisi corretta.",
+  model:"V3 non ha piante malate e le piante stanno in 4 parcelle per varietà: serve un'analisi che gestisca insieme la separazione e le parcelle. Usa una logistica gerarchica con la parcella come effetto casuale e una prior debole sui coefficienti (per esempio con brms o blme), oppure confronta le proporzioni di piante malate calcolate per parcella. Riporta per ogni varietà la proporzione di malate con un intervallo, e per V3 un limite superiore.",
+  check:["nomino il problema della separazione","chiedo un metodo che gestisca insieme separazione e parcelle (gerarchico con prior o analisi per parcella)","chiedo proporzioni o odds ratio con intervalli","chiedo un limite superiore per V3"],
+  why:"Firth o Fisher sulle singole piante risolvono la separazione ma trattano le piante come indipendenti. Un effetto casuale da solo non risolve la separazione. Serve un'analisi che gestisca entrambi i problemi."},
+ {t:"open",r:"glmm",ai:{say:"Passo 7. Il costitutore vuole scrivere «V3 è immune alla ruggine». Rispondigli tu."},
+  q:"Scrivi la risposta al costitutore (2–3 frasi).",
+  model:"In questa prova nessuna delle 40 piante di V3 si è ammalata, contro il 35% di V1 e il 30% di V2. Questo non dimostra l'immunità: già con piante indipendenti la proporzione vera potrebbe arrivare a circa il 7,5% (limite al 95% con la regola del 3), e con la malattia a chiazze in 4 parcelle l'incertezza è maggiore. Si può scrivere che V3 ha mostrato un'ottima resistenza in questa prova, da confermare in più ambienti e anni.",
+  check:["riporto 0 su 40 confrontato con le altre varietà","spiego che zero casi non vuol dire immunità e do un limite superiore","cito il problema delle parcelle o delle chiazze","propongo una frase prudente e prove in più ambienti"],
+  why:"Zero casi osservati non sono zero rischio. La frase prudente dice che cosa si è visto e quanto si può generalizzare."}
+]});
+
+/* ---------- Sezione 9 · classi sbilanciate e soglia ---------- */
+CASE(8,{id:"case2_ml",title:"Caso di studio 2: i semi infestanti nel lotto",from:["evaluation","classif","resampling","ml_intro"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Una ditta sementiera vuole un modello che riconosca dalle immagini i <b>semi di infestanti</b> mescolati ai semi di grano. Nei lotti gli infestanti sono circa il <b>2%</b>.</p>
+  <p>L'AI ha addestrato un classificatore e lo ha valutato su <b>2.000 semi di test</b>, di cui 40 infestanti. Tu decidi come giudicarlo.</p>`},
+ {t:"quiz",r:"evaluation",ai:{say:"Passo 1. Accuratezza sul test: 0,981. Ottimo risultato!"},
+  q:"Con che cosa confronti 0,981?",opts:["Con un modello che dice sempre «grano»: farebbe 0,98 senza trovare un infestante","Con 0,5, l'accuratezza di un modello che tira a caso fra le due classi","Con 0,95, la soglia standard che separa un buon classificatore da uno scarso in ogni campo","Con l'accuratezza sul training, che deve essere identica a quella sul test"],a:0,
+  why:"Con classi così sbilanciate l'accuratezza è dominata dalla classe frequente. Il confronto giusto è con il modello banale."},
+ {t:"quiz",r:"evaluation",ai:{say:"Passo 2. Matrice di confusione con soglia 0,5.",out:`                 vero infestante  vero grano
+previsto infest.               12          10
+previsto grano                 28        1950`},
+  q:"Per lo scopo della ditta, trovare gli infestanti, quale numero conta di più?",opts:["La sensibilità: trova 12 infestanti su 40, cioè il 30%","La specificità: 1950 su 1960 è il 99,5%, ottima","L'accuratezza: 1962 su 2000 conferma il 98%","I falsi positivi: 10 su 2000 sono decisamente troppi"],a:0,
+  why:"Lo scopo è trovare gli infestanti. Una sensibilità del 30% vuol dire che 7 infestanti su 10 restano nel lotto."},
+ {t:"type",r:"classif",ai:{say:"Passo 3. Abbasso la soglia a 0,1.",out:`                 vero infestante  vero grano
+previsto infest.               33         120
+previsto grano                  7        1840`},
+  q:"Quanto vale ora la sensibilità? (tre decimali)",num:0.825,tol:0.0006,
+  why:"33 / 40 = 0,825. Con una soglia più bassa il modello segnala più semi: trova più infestanti e fa più falsi allarmi (120 invece di 10)."},
+ {t:"type",r:"evaluation",ai:{say:"Passo 4. Costi della ditta: un infestante non trovato costa 50 €, un falso allarme (controllo a mano) costa 1 €. Con soglia 0,5 il costo è 28 × 50 + 10 × 1 = 1.410 €."},
+  q:"Quanto costa la soglia 0,1 sugli stessi 2.000 semi? (in euro)",num:470,tol:0,
+  why:"7 × 50 + 120 × 1 = 350 + 120 = 470 €, un terzo della soglia 0,5. La soglia giusta dipende dai costi, non è sempre 0,5."},
+ {t:"quiz",r:"evaluation",ai:{say:"Passo 5. Con soglia 0,1 la precisione è 33/153 = 0,22: solo un seme segnalato su 5 è davvero infestante. Il modello è pessimo."},
+  q:"Come rispondi?",opts:["Dipende dall'uso: se i semi segnalati vanno a un controllo veloce, i falsi allarmi sono accettabili","Ha ragione: sotto il 50% di precisione un classificatore sbaglia più di quanto indovina e non va usato","Con classi sbilanciate la precisione non conta, conta solo l'accuratezza complessiva","Basta alzare la soglia fino a 0,9, così la precisione sale e il modello migliora"],a:0,
+  why:"Precisione e sensibilità si scambiano muovendo la soglia. Si sceglie guardando che cosa succede dopo la previsione e quanto costano i due errori."},
+ {t:"quiz",r:"resampling",ai:{say:"Passo 6. Ho scelto la soglia 0,1 provando 50 soglie sui 2.000 semi di test e prendendo quella con il costo più basso. Riporto 470 € come costo atteso."},
+  q:"Che cosa chiedi?",opts:["Di scegliere la soglia su dati di validazione e stimare il costo su un test mai usato","Niente: provare molte soglie sul test dà la stima più precisa del costo che la ditta avrà davvero","Di riportare la media del costo su tutte le 50 soglie provate","Di ripetere la scelta su un campione più piccolo dello stesso test"],a:0,
+  why:"Scegliere la soglia guardando il test rende ottimista la stima del costo, come scegliere un modello sul test. Serve un insieme separato."},
+ {t:"open",r:"evaluation",ai:{say:"Passo 7. La ditta chiede: «Il modello funziona?». Rispondi tu."},
+  q:"Scrivi la risposta alla ditta (3–4 frasi).",
+  model:"L'accuratezza del 98% non dice niente: un modello che risponde sempre «grano» la raggiunge. Con la soglia standard 0,5 il modello trova solo il 30% degli infestanti. Con la soglia 0,1 ne trova circa l'83%, con 120 falsi allarmi su 2.000 semi da controllare a mano, e il costo stimato scende da 1.410 a 470 €. Prima dell'uso la soglia va scelta su dati di validazione e la prestazione confermata su un test nuovo.",
+  check:["spiego perché l'accuratezza inganna con il 2% di infestanti","riporto la sensibilità alle due soglie","collego la scelta della soglia ai costi","chiedo di validare la soglia su dati nuovi"],
+  why:"La risposta sostituisce l'accuratezza con le misure che contano per la ditta e dice come rendere affidabile la stima."}
+]});
+
+/* ---------- Sezione 10 · scale diverse ed effetto del giorno di analisi ---------- */
+CASE(9,{id:"case2_multivariate",title:"Caso di studio 2: gli aromi di 30 vini",from:["pca","clustering","distances"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p>Una cantina ha misurato <b>11 composti aromatici</b> in <b>30 vini</b> con la gascromatografia: 10 composti in mg/L e l'acetato di etile in µg/L. I vini sono stati analizzati in <b>tre giorni</b>, 10 al giorno.</p>
+  <p>La cantina vuole sapere se i vini formano gruppi di stile. L'AI calcola, tu interpreti.</p>`},
+ {t:"quiz",r:"pca",ai:{say:"Passo 1. PCA sui dati grezzi.",out:`Importance of components:
+                          PC1    PC2
+Proportion of Variance 1.0000 0.0000
+loadings PC1: acetato_etile 1.000, altri composti < 0.001`},
+  q:"Che cosa chiedi?",opts:["Di standardizzare le variabili: l'acetato in µg/L ha una varianza enorme e domina","Niente: una PC1 che spiega il 100% è il miglior risultato possibile","Di togliere l'acetato di etile, che con valori così alti è chiaramente un errore di misura","Di tenere più componenti, così compaiono anche gli altri composti"],a:0,
+  why:"La PCA sui dati grezzi segue la varianza, che dipende dalle unità. Con scale diverse si usano le variabili standardizzate (scale. = TRUE)."},
+ {t:"type",r:"pca",ai:{say:"Passo 2. PCA standardizzata: autovalori 6,13, 3,29, 0,35 …"},
+  q:"Che quota della varianza totale spiega PC1? (due decimali)",num:0.56,tol:0.006,
+  why:"Con 11 variabili standardizzate la varianza totale è 11. 6,13 / 11 = 0,557, circa 0,56."},
+ {t:"quiz",r:"clustering",ai:{say:"Passo 3. k-means con k = 3 sui dati standardizzati: tre gruppi netti! Sono tre stili di vino.",out:`        giorno
+cluster  1  2  3
+      1  0  0 10
+      2  0 10  0
+      3 10  0  0`},
+  q:"Che cosa vedi?",opts:["I gruppi coincidono con i giorni di analisi: probabilmente è un effetto del giorno","È una coincidenza: con soli 30 vini capita spesso che i gruppi cadano proprio nei giorni","Tre gruppi così netti confermano che k = 3 è il numero giusto","Il giorno non conta, perché il k-means usa solo i composti"],a:0,
+  why:"Quando i gruppi coincidono con una variabile tecnica, il primo sospetto è un effetto lotto: taratura, colonna, standard. Gli stili veri dovrebbero mescolarsi fra i giorni."},
+ {t:"quiz",r:"pca",ai:{say:"Passo 4. Anche PC1 è correlata con il giorno di analisi (r = 0,98)."},
+  q:"Che cosa chiedi alla cantina?",opts:["Come sono stati assegnati i vini ai giorni, e se c'è un campione di controllo ripetuto ogni giorno","Di rifare la PCA senza PC1, così l'effetto del giorno sparisce","Di sottrarre la media di ogni giorno da ogni composto, senza altre domande","Di analizzare la prossima volta tutti i vini nello stesso giorno, comunque vada"],a:0,
+  why:"Se i vini sono stati messi nei giorni per tipo, giorno e stile sono confusi e non si separano. Se sono stati messi a caso, un controllo ripetuto permette di stimare e correggere l'effetto del giorno."},
+ {t:"quiz",r:"distances",ai:{say:"Passo 5. La cantina conferma: i vini erano assegnati ai giorni a caso, e ogni giorno è stato analizzato lo stesso vino di riferimento. Il riferimento cambia fra i giorni quanto cambiano i gruppi."},
+  q:"Che cosa proponi?",opts:["Correggere ogni composto per il giorno con il vino di riferimento, poi rifare PCA e cluster","Tenere i tre gruppi: sono stili veri, e il vino di riferimento cambia fra i giorni solo per caso","Buttare via tutti i dati e rifare le analisi da capo","Usare solo i vini di un giorno, così l'effetto sparisce"],a:0,
+  why:"Il vino di riferimento misura la deriva dello strumento. Dopo la correzione si vede se rimane una struttura dovuta ai vini."},
+ {t:"open",r:"pca",ai:{say:"Passo 6. Scrivimi la richiesta per l'analisi corretta."},
+  q:"Scrivi all'AI la richiesta.",
+  model:"Correggi ogni composto per il giorno di analisi usando il vino di riferimento misurato ogni giorno, e annota il metodo. Poi fai la PCA sulle variabili standardizzate, colorando i punti per giorno per controllare che l'effetto sia sparito. Prova il clustering solo dopo, e valuta il numero di gruppi con la silhouette o un criterio simile.",
+  check:["chiedo di correggere l'effetto del giorno con il riferimento","chiedo variabili standardizzate","chiedo di controllare il giorno nel grafico dopo la correzione","chiedo di valutare il numero di gruppi invece di fissarlo"],
+  why:"Ogni richiesta risponde a un problema scoperto: scala, effetto del giorno, numero di gruppi scelto a priori."},
+ {t:"open",r:"clustering",ai:{say:"Passo 7. La cantina vuole sapere se i suoi vini hanno tre stili. Rispondi tu."},
+  q:"Scrivi la risposta alla cantina (2–3 frasi).",
+  model:"I tre gruppi trovati all'inizio coincidono con i tre giorni di analisi, e il vino di riferimento cambia fra i giorni quanto i gruppi: probabilmente riflettono lo strumento più che lo stile dei vini. Inoltre la prima PCA era dominata dall'acetato di etile solo per le sue unità di misura. Dopo aver corretto l'effetto del giorno e standardizzato le variabili vedremo se resta una struttura dovuta ai vini.",
+  check:["dico che i gruppi coincidono con i giorni di analisi","spiego che non si possono chiamare stili","cito il problema delle unità o della standardizzazione","dico che cosa faremo prima di concludere"],
+  why:"La risposta evita di vendere un artefatto come scoperta e dice come arrivare a una conclusione affidabile."}
+]});
+
+/* ---------- Sezione 11 · censura e rischi non proporzionali ---------- */
+CASE(10,{id:"case2_survival",title:"Caso di studio 2: le piantine dopo il trapianto",from:["survival_kaplan_meier","survival_hazards","presenting"],steps:[
+ {t:"teach",kick:"Caso di studio",h:"Lo scenario",body:`<p><b>80 piantine</b> di pomodoro trapiantate in due substrati, <b>torba</b> e <b>fibra di cocco</b>, 40 per substrato, seguite per <b>60 giorni</b>.</p>
+  <p>Per ogni piantina si registra il giorno di morte, oppure che era ancora viva a fine prova. L'AI analizza, tu controlli.</p>`},
+ {t:"quiz",r:"survival_kaplan_meier",ai:{say:"Passo 1. Tempo medio alla morte, solo fra le piantine morte: torba 22,0 giorni, fibra 5,1 giorni. Nella fibra muoiono molto prima."},
+  q:"Che cosa non va?",opts:["Ignora le piantine vive a fine prova, 15 in torba e 22 in fibra, che sono informazione","Va usata la mediana invece della media, perché i tempi sono asimmetrici","Prima di concludere va fatto un t-test sui tempi delle piantine morte","Va calcolato anche il tempo delle vive e fatta la media dei due gruppi"],a:0,
+  why:"Le piantine vive a fine prova sono osservazioni censurate: sappiamo che vivono almeno 60 giorni. Toglierle distorce tutto, e qui le vive sono di più nella fibra."},
+ {t:"type",r:"survival_kaplan_meier",ai:{say:"Passo 2. Esempio da fare a mano con 10 piantine: morti ai giorni 3, 5, 5 e 8, una censurata al giorno 6, le altre vive a fine prova."},
+  q:"Quanto vale la stima di Kaplan-Meier della sopravvivenza al giorno 8? (due decimali)",num:0.58,tol:0.006,
+  why:"Giorno 3: 9/10 = 0,9. Giorno 5: 0,9 × 7/9 = 0,7. La censurata al giorno 6 esce dal gruppo a rischio, che scende a 6. Giorno 8: 0,7 × 5/6 = 0,58."},
+ {t:"quiz",r:"survival_kaplan_meier",ai:{say:"Passo 3. Kaplan-Meier sui dati veri.",out:`         giorno 7   giorno 60
+torba      0.875      0.375
+fibra      0.575      0.550`},
+  q:"Che cosa raccontano le curve?",opts:["Si incrociano: la fibra perde molte piantine nella prima settimana e poi quasi nessuna","La fibra è peggiore, perché nella prima settimana perde il 42% delle piantine contro il 12,5% della torba","La torba è migliore, perché al giorno 7 ha ancora l'87,5% di piantine vive","Sono simili, perché a 60 giorni la differenza è di soli 0,175"],a:0,
+  why:"Al giorno 7 la fibra è sotto (0,575 contro 0,875), al giorno 60 è sopra (0,55 contro 0,375). Un solo numero non descrive due curve che si incrociano."},
+ {t:"quiz",r:"survival_hazards",ai:{say:"Passo 4. Test e modello di Cox.",out:`log-rank: Chisq = 0.5, df = 1, p = 0.5
+Cox: HR fibra/torba = 0.81 (IC 95% 0.44 - 1.50)
+cox.zph: p = 7.8e-05`},
+  q:"Come lo leggi?",opts:["I rischi non sono proporzionali: un solo HR e il log-rank mediano due effetti opposti","I substrati sono uguali: il log-rank non trova nessuna differenza (p = 0,5)","La fibra riduce il rischio di morte del 19%, come dice l'HR di 0,81","Il test cox.zph significativo conferma che la fibra è il substrato migliore, al contrario del log-rank"],a:0,
+  why:"cox.zph verifica l'assunzione di rischi proporzionali. Qui è violata: il rischio della fibra è alto all'inizio e basso dopo, e un numero unico nasconde entrambe le cose."},
+ {t:"quiz",r:"survival_hazards",ai:{say:"Passo 5. Che cosa riporto allora?"},
+  q:"Quale sintesi proponi?",opts:["Le curve con la sopravvivenza a 7 e a 60 giorni, o l'HR separato per i due periodi","L'HR di 0,81 con il suo intervallo, aggiungendo in nota che l'assunzione non vale","Solo il p-value del log-rank, perché è il test standard per la sopravvivenza","Il tempo medio alla morte fra le piantine morte, che è il più facile da capire"],a:0,
+  why:"Con rischi non proporzionali si descrivono i periodi separatamente o si usano misure come la sopravvivenza a tempi fissati."},
+ {t:"open",r:"survival_kaplan_meier",ai:{say:"Passo 6. Scrivimi la richiesta per l'analisi da mettere nel report."},
+  q:"Scrivi all'AI la richiesta.",
+  model:"Stima le curve di Kaplan-Meier per substrato, tenendo come censurate le piantine vive al giorno 60, e mostrale con gli intervalli. Riporta la sopravvivenza a 7 e a 60 giorni. Controlla i rischi proporzionali e, visto che non valgono, stima l'effetto del substrato separatamente per la prima settimana e per il periodo successivo.",
+  check:["chiedo di tenere le piantine vive come censurate","chiedo le curve di Kaplan-Meier per substrato","chiedo la sopravvivenza a tempi fissati","chiedo di gestire i rischi non proporzionali (periodi separati o simile)"],
+  why:"La richiesta corregge i due errori del caso: le censurate tolte e l'effetto riassunto con un numero solo."},
+ {t:"open",r:"presenting",ai:{say:"Passo 7. Il vivaio chiede: «Quale substrato uso?». Rispondi tu."},
+  q:"Scrivi la risposta al vivaio (2–3 frasi).",
+  model:"Dipende da che cosa conta per voi. Nella fibra muoiono molte piantine nella prima settimana (sopravvivenza al giorno 7: 57,5% contro 87,5% in torba), ma dopo quasi nessuna, e a 60 giorni ne restano vive di più (55% contro 37,5%). Se si riescono a ridurre le perdite iniziali, per esempio con più cure nei primi giorni, la fibra potrebbe essere la scelta migliore.",
+  check:["spiego che l'effetto cambia nel tempo","riporto la sopravvivenza a 7 e a 60 giorni","non riassumo tutto con un solo numero","collego la scelta all'obiettivo del vivaio"],
+  why:"Quando l'effetto cambia nel tempo, il consiglio dipende dall'orizzonte che interessa a chi decide."}
+]});
+
 /* ===== Garanzia riferimenti StatLingo ===== */
 (function(){const ids=APP.books.map(b=>b.id);
  SECTIONS.forEach(sec=>sec.units.forEach(u=>{const bl=Object.entries(u.bk||{}).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ");
@@ -10527,7 +11039,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
 /* ---------- stato ---------- */
-const def={xp:0,streak:0,lastDay:null,hearts:5,heartsTs:Date.now(),done:{},best:{},srs:{},srsG:{}};
+const def={xp:0,streak:0,lastDay:null,hearts:5,heartsTs:Date.now(),done:{},best:{},srs:{},srsG:{},otx:{}};
 let S=load();
 function load(){try{const r=JSON.parse(localStorage.getItem(APP.key))||(APP.oldKey&&JSON.parse(localStorage.getItem(APP.oldKey)));return r?Object.assign({},def,r):{...def}}catch(e){return {...def}}}
 function save(){try{localStorage.setItem(APP.key,JSON.stringify(S))}catch(e){}}
@@ -10550,7 +11062,7 @@ const nEx=u=>u.steps.filter(s=>s.t!=="teach").length;
    i calcoli e il codice da completare solo i primi 3: quando il codice lo scrive un'AI, conta soprattutto saper decidere e controllare.
    Nella coda di ripasso il giudizio passa per primo. Un nuovo errore riporta l'esercizio alla prima scatola. */
 const SRS_INT=[1,3,7,16,35],SRS_MAX=15;
-const srsGrad=st=>(st.t==="type"||st.t==="fill")?3:5;
+const srsGrad=st=>(st.t==="type"||st.t==="fill"||st.t==="open")?3:5;
 const STK=new Map(),STU=new Map();
 (()=>{const h=x=>{let v=5381;for(let i=0;i<x.length;i++)v=((v*33)^x.charCodeAt(i))>>>0;return v.toString(36)};
   FLAT.forEach(f=>{const seen={};f.u.steps.forEach(st=>{if(st.t==="teach")return;
@@ -10684,13 +11196,13 @@ function exOf(u){return u.steps.filter(st=>st.t!=="teach")}
 /* casi di studio: fuori dalla loro lezione (ripasso errori) mostrano lo scenario, e non entrano in checkpoint e allenamento */
 const isCase=u=>u.steps.some(st=>st.caso);
 function scen(st){if(!st.caso||!STU.has(st)||(C.i>=0&&FLAT[C.i].u===STU.get(st)))return"";const ss=STU.get(st).steps,t=ss.find(x=>x.t==="teach");
-  const prev=ss.slice(0,ss.indexOf(st)).filter(x=>x.ai&&x.ai.out).map(x=>`<div class="scenout">${x.ai.say?`<p>${x.ai.say}</p>`:""}<pre class="rout">${esc(x.ai.out)}</pre></div>`).join("");
+  const prev=ss.slice(0,ss.indexOf(st)).filter(x=>x.ai&&(x.ai.say||x.ai.out)).map(x=>`<div class="scenout">${x.ai.say?`<p>${x.ai.say}</p>`:""}${x.ai.out?`<pre class="rout">${esc(x.ai.out)}</pre>`:""}</div>`).join("");
   return t?`<details class="scen"><summary>📋 Lo scenario del caso${prev?" e i risultati dei passi precedenti":""}</summary>${t.body}${prev}</details>`:""}
 function startReview(){
   const due=srsDue();
   if(!due.length){const live=srsLive();const nx=live.map(([,e])=>e.due).sort()[0];
     toast(live.length?`Nessun errore da ripassare oggi. Ne hai ${live.length} in coda: il prossimo torna il ${fmtDay(nx)}.`:"Nessun errore da ripassare. Ogni esercizio che sbagli torna qui dopo 1, 3, 7, 16 e 35 giorni, finché non lo padroneggi.");return;}
-  const pri=k=>srsGrad(STBY.get(k))===5?0:1;
+  const pri=k=>{const x=STBY.get(k);return (srsGrad(x)===5||x.t==="open")?0:1};
   const sel=shuffle(due.sort((a,b)=>pri(a[0])-pri(b[0])||(a[1].due<b[1].due?-1:a[1].due>b[1].due?1:0)||b[1].lp-a[1].lp).slice(0,SRS_MAX).map(([k])=>STBY.get(k)));
   C={i:-1,id:"_srs",title:"Ripasso errori",steps:sel,from:sel.map(st=>"🧠 "+STU.get(st).title),s:0,correct:0,quiz:0,practice:false,srs:true};show("lesson");renderStep();
 }
@@ -10718,7 +11230,7 @@ function renderStep(){
     setFoot(`<button class="btn" id="go">Continua</button>`);
     $("go").onclick=()=>{C.s++;adv();};return;
   }
-  const typeKick=(st.caso?"🔬 Caso di studio · passo "+st.caso:st.ai?"🤖 Guida l'AI":{quiz:"Mettiti alla prova",match:"Abbina le coppie",order:"Metti in ordine",fill:"Completa il codice",type:"Scrivi la risposta"}[st.t])+(C.from&&C.from[C.s]?` · <span style="color:#999">${C.from[C.s]}</span>`:"");
+  const typeKick=(st.caso?"🔬 Caso di studio · passo "+st.caso:st.ai?"🤖 Guida l'AI":{quiz:"Mettiti alla prova",match:"Abbina le coppie",order:"Metti in ordine",fill:"Completa il codice",type:"Scrivi la risposta",open:"✍️ Con parole tue"}[st.t])+(C.from&&C.from[C.s]?` · <span style="color:#999">${C.from[C.s]}</span>`:"");
   if(st.t==="quiz"){
     const perm=st.fixed?st.opts.map((_,k)=>k):shuffle(st.opts.map((_,k)=>k));
     const opts=perm.map((ok,j)=>`<button class="opt ${/<figure/.test(st.opts[ok])?"has-fig":""}" data-k="${ok}"><span class="k">${String.fromCharCode(65+j)}</span>${st.opts[ok]}</button>`).join("");
@@ -10785,6 +11297,21 @@ function renderStep(){
       else{const norm=x=>String(x).toLowerCase().replace(/\s+/g,"").replace(/,/g,".");ok=st.accept.some(a=>norm(a)===norm(raw));}
       close(ok);};
   }
+  if(st.t==="open"){
+    /* risposta aperta: scrivi, confronta con la risposta modello, spunta i punti della lista che hai coperto (autovalutazione) */
+    const key=STK.get(st),prev=key&&S.otx&&S.otx[key],need=st.need||Math.max(1,st.check.length-1),MIN=20;
+    stage.innerHTML=`${header(typeKick,st.ai?"purple":null)}${scen(st)}${aiBox(st.ai)}<div class="q">${st.q}</div>${st.fig||""}${prev?`<details class="prevans"><summary>📝 La tua risposta dell'ultima volta</summary><p>${esc(prev)}</p></details>`:""}<textarea class="tin oarea" id="oin" rows="5" placeholder="${st.ph||"Scrivi qui con parole tue…"}"></textarea><div class="tmsg" id="tmsg">Scrivi almeno una frase, poi confronta con la risposta modello.</div><div id="ocmp"></div>`;
+    setFoot(`<button class="btn ghost skip" id="idk">Non lo so</button><button class="btn" id="check" disabled>Confronta</button>`);const oin=$("oin");
+    oin.oninput=()=>{$("check").disabled=oin.value.trim().length<MIN;};
+    const model=`<div class="omodel"><div class="omh">✅ Risposta modello</div><p>${st.model}</p></div>`;
+    $("idk").onclick=()=>{oin.disabled=true;$("check").disabled=true;$("idk").disabled=true;finish(false,Object.assign({},st,{why:model+(st.why||"")}));};
+    $("check").onclick=()=>{const txt=oin.value.trim();if(txt.length<MIN)return;oin.disabled=true;if(key){S.otx=S.otx||{};S.otx[key]=txt.length>2000?txt.slice(0,2000)+" […]":txt;save();}
+      $("tmsg").textContent="";
+      $("ocmp").innerHTML=`${model}<div class="ochk"><div class="omh">La tua risposta… (spunta quello che hai scritto davvero)</div>${st.check.map((c,i)=>`<label class="oci"><input type="checkbox" data-i="${i}"> <span>${c}</span></label>`).join("")}<p class="hint">Per superarlo servono almeno ${need} punti su ${st.check.length}.</p></div>`;
+      setFoot(`<button class="btn" id="oval">Valuta</button>`);$("ocmp").scrollIntoView({block:"start",behavior:"smooth"});
+      $("oval").onclick=()=>{const n=$("ocmp").querySelectorAll("input:checked").length;$("ocmp").querySelectorAll("input").forEach(x=>x.disabled=true);$("oval").disabled=true;
+        finish(n>=need,st,`(${n}/${st.check.length} punti)`);};};
+  }
 }
 /* numeri scritti in modi diversi: 1,5 · 1.5 · 20.000 · 20 000 · −3 · 18/24 · 84% · 1,1e3 · "1,5 t/ha".
    Regola unica: la virgola è decimale; il punto è separatore delle migliaia solo se seguito da gruppi di 3 cifre
@@ -10847,7 +11374,7 @@ function showSheet(ok,st,extra){let sh=$("sheet");if(!sh){sh=document.createElem
 /* lascia spazio sotto il contenuto e porta in vista le risposte colorate sopra il riquadro */
 function fitSheet(){const sh=$("sheet"),stage=$("stage");if(!sh||!sh.classList.contains("show"))return;
   stage.style.paddingBottom=(sh.offsetHeight+24)+"px";
-  const el=stage.querySelector(".opt.correct")||stage.querySelector(".opts,.mgrid,#ans,pre.code,.tin");if(!el)return;
+  const el=stage.querySelector(".opt.correct")||stage.querySelector(".ochk")||stage.querySelector(".opts,.mgrid,#ans,pre.code,.tin");if(!el)return;
   const pk=stage.querySelector(".opt.wrong");const r=el.getBoundingClientRect(),lim=innerHeight-sh.offsetHeight-12;
   let top=r.top,bot=r.bottom;if(pk){const q=pk.getBoundingClientRect();top=Math.min(top,q.top);bot=Math.max(bot,q.bottom);}
   if(bot>lim)window.scrollBy({top:Math.min(bot-lim,Math.max(0,top-70)),behavior:"smooth"});}
@@ -10885,7 +11412,7 @@ function show(v){
 function setTab(name){$("nav").querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
 $("nav").querySelectorAll(".tab").forEach(t=>t.onclick=()=>{setTab(t.dataset.tab);show(t.dataset.tab);if(t.dataset.tab==="home")renderPath();});
 $("quit").onclick=()=>{setTab("home");show("home");renderPath();hud();};
-$("reset").onclick=()=>{const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal"><p style="font-weight:800;color:var(--head)">Azzerare tutti i progressi?</p><div style="display:flex;gap:10px"><button class="btn ghost" id="no">Annulla</button><button class="btn" style="background:var(--red);box-shadow:0 4px 0 var(--red-d)" id="yes">Azzera</button></div></div></div>`;$("no").onclick=()=>r.innerHTML="";$("yes").onclick=()=>{r.innerHTML="";S={...def,done:{},best:{},srs:{},srsG:{}};save();hud();show("profile");toast("Progressi azzerati.");};};
+$("reset").onclick=()=>{const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal"><p style="font-weight:800;color:var(--head)">Azzerare tutti i progressi?</p><div style="display:flex;gap:10px"><button class="btn ghost" id="no">Annulla</button><button class="btn" style="background:var(--red);box-shadow:0 4px 0 var(--red-d)" id="yes">Azzera</button></div></div></div>`;$("no").onclick=()=>r.innerHTML="";$("yes").onclick=()=>{r.innerHTML="";S={...def,done:{},best:{},srs:{},srsG:{},otx:{}};save();hud();show("profile");toast("Progressi azzerati.");};};
 function toast(msg){const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal"><p style="font-weight:800;color:var(--head)">${msg}</p><button class="btn blue" id="tok">Ok</button></div></div>`;$("tok").onclick=()=>r.innerHTML="";}
 $("sound").onclick=()=>{S.mute=!S.mute;save();soundBtn();if(!S.mute)snd(true);};soundBtn();
 renderPath();hud();show("home");
