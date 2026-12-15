@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="it" data-theme="light">
+<html lang="it" data-theme="dark" data-skin="cyber">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StatLingo per biologi</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#58cc02">
+<meta name="theme-color" content="#07070f">
 <meta name="description" content="Impara la statistica per la biologia a piccoli passi, con esercizi e riferimenti ai libri.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -300,6 +300,140 @@
 .oci input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--green)}
 .prevans{background:#fff8e6;border:2px solid #f6e3b0;border-radius:16px;padding:8px 14px;margin:0 0 10px}
 .prevans summary{font-weight:800;cursor:pointer}
+/* ===== v10 · tema "cyber": sfondo scuro, griglia e accenti al neon (attivo con <html data-skin="cyber">) ===== */
+html[data-skin="cyber"]{
+  --bg:#07070f; --ink:#c3cae3; --head:#f3f6ff; --mut:#8f97bd;
+  --line:#252a48; --line2:#343b66; --panel:#0f1229; --panel2:#151a3a;
+  --green:#00ff9c; --green-d:#00a868; --blue:#00e5ff; --blue-d:#00a6c7;
+  --purple:#c86bff; --purple-d:#8a3bc4; --orange:#ff9a3c; --orange-d:#c46a17;
+  --teal:#2bffd8; --teal-d:#11a88c; --gold:#ffe14d; --gold-d:#c9a800;
+  --red:#ff3b6b; --red-d:#c41f4a; --pink:#ff2bd6; --pink-d:#a8128f;
+  --navy:#5b7bff; --navy-d:#3550c4; --brown:#ff7a45; --brown-d:#c2501f;
+  --lime:#c6ff3d; --lime-d:#86b31a; --cyan:#00e5ff; --cyan-d:#00a6c7; --rose:#ff4f8b; --rose-d:#c22d63;
+  --wrong-bg:#2a0a1a; --right-bg:#04261b; --lock:#1b1f3b; --lock-d:#10132a;
+  color-scheme:dark;
+}
+html[data-skin="cyber"] body{color:var(--ink);background-color:#07070f;
+  background-image:
+    radial-gradient(1100px 600px at 110% -10%,rgba(255,43,214,.16),transparent 60%),
+    radial-gradient(900px 600px at -20% 30%,rgba(0,229,255,.13),transparent 60%),
+    radial-gradient(800px 500px at 50% 120%,rgba(200,107,255,.14),transparent 60%),
+    linear-gradient(rgba(0,229,255,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.055) 1px,transparent 1px);
+  background-size:auto,auto,auto,36px 36px,36px 36px;background-attachment:fixed}
+html[data-skin="cyber"] body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+/* testate e barre */
+html[data-skin="cyber"] .top,html[data-skin="cyber"] .nav{background:rgba(9,10,24,.86);backdrop-filter:blur(8px);border-color:rgba(0,229,255,.25)}
+html[data-skin="cyber"] .top{box-shadow:0 1px 0 rgba(0,229,255,.25),0 8px 24px rgba(0,0,0,.45)}
+html[data-skin="cyber"] .logo{font-family:"Orbitron","Nunito",sans-serif;letter-spacing:.04em;text-transform:uppercase;font-size:1.25rem}
+html[data-skin="cyber"] .logo .l{color:var(--blue);text-shadow:0 0 10px rgba(0,229,255,.8)}
+html[data-skin="cyber"] .logo .s{color:var(--pink);text-shadow:0 0 10px rgba(255,43,214,.8)}
+html[data-skin="cyber"] .chip{text-shadow:0 0 8px currentColor}
+html[data-skin="cyber"] .tab.active{color:var(--blue);background:rgba(0,229,255,.1);box-shadow:inset 0 0 0 1px rgba(0,229,255,.35);text-shadow:0 0 8px rgba(0,229,255,.7)}
+html[data-skin="cyber"] .sndb{border-color:var(--line2);color:var(--ink);background:var(--panel)}
+/* titoli in stile terminale */
+html[data-skin="cyber"] h1,html[data-skin="cyber"] .teach h2{font-family:"Orbitron","Nunito",sans-serif;letter-spacing:.02em;text-shadow:0 0 14px rgba(0,229,255,.35)}
+html[data-skin="cyber"] .teach h2{font-size:1.3rem}
+html[data-skin="cyber"] .kick{font-family:"Orbitron","Nunito",sans-serif;letter-spacing:.12em;text-shadow:0 0 8px currentColor}
+/* pulsanti al neon */
+html[data-skin="cyber"] .btn{color:#05060f;border-radius:6px;box-shadow:0 4px 0 var(--green-d),0 0 18px rgba(0,255,156,.45)}
+html[data-skin="cyber"] .btn:active{box-shadow:0 1px 0 var(--green-d),0 0 10px rgba(0,255,156,.4)}
+html[data-skin="cyber"] .btn.blue{box-shadow:0 4px 0 var(--blue-d),0 0 18px rgba(0,229,255,.45)}
+html[data-skin="cyber"] .btn.srs{color:#05060f;box-shadow:0 4px 0 var(--purple-d),0 0 18px rgba(200,107,255,.5)}
+html[data-skin="cyber"] .btn:disabled{background:var(--lock);color:var(--mut);box-shadow:0 4px 0 var(--lock-d)}
+html[data-skin="cyber"] .btn.ghost,html[data-skin="cyber"] .foot .inner .btn.skip{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+html[data-skin="cyber"] .btn .nb{background:#05060f;color:var(--purple)}
+/* percorso */
+html[data-skin="cyber"] .sec{background-color:var(--sc,var(--blue))!important;
+  background-image:linear-gradient(120deg,rgba(7,7,15,.55),rgba(7,7,15,.86) 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 14px)!important;
+  border:1px solid var(--sc,var(--blue));border-radius:4px;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  box-shadow:none}
+html[data-skin="cyber"] .sec b{font-family:"Orbitron","Nunito",sans-serif;font-size:1.12rem;letter-spacing:.03em;color:#fff;text-shadow:0 0 12px var(--sc,var(--blue))}
+html[data-skin="cyber"] .sec small{color:var(--sc,var(--blue));opacity:1;text-shadow:0 0 6px var(--sc,var(--blue))}
+html[data-skin="cyber"] .sec:before,html[data-skin="cyber"] .sec:after{background:var(--sc,var(--blue));opacity:.12}
+html[data-skin="cyber"] .path .disc{
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.45),rgba(255,255,255,0) 40%),var(--c);
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.22),inset 0 -7px 0 rgba(0,0,0,.2),0 8px 0 var(--dk),0 0 26px var(--c),0 0 60px -10px var(--c)}
+html[data-skin="cyber"] .path .node:active .disc{box-shadow:inset 0 0 0 4px rgba(255,255,255,.22),0 3px 0 var(--dk),0 0 18px var(--c)}
+html[data-skin="cyber"] .disc.lock{--c:#1b1f3b;--dk:#0d1024}
+html[data-skin="cyber"] .path .disc.lock{box-shadow:inset 0 0 0 2px rgba(0,229,255,.18),0 8px 0 var(--dk)}
+html[data-skin="cyber"] .disc .lk{background:var(--panel2);color:var(--mut);box-shadow:0 0 0 1px var(--line2)}
+html[data-skin="cyber"] .ck{border-color:#07070f;color:#05060f;box-shadow:0 0 10px var(--green)}
+html[data-skin="cyber"] .lab{background:rgba(15,18,41,.92);color:var(--head);border:1px solid var(--line2);border-radius:4px;box-shadow:0 0 12px rgba(0,0,0,.5)}
+html[data-skin="cyber"] .node.locked .lab{background:rgba(15,18,41,.6);color:var(--mut)}
+html[data-skin="cyber"] .node.ckpt .lab{border-color:currentColor;color:inherit;text-shadow:0 0 8px currentColor}
+html[data-skin="cyber"] .node.ckpt.locked .lab{border-color:var(--line2);color:var(--mut);text-shadow:none}
+html[data-skin="cyber"] .bubble{color:#05060f;box-shadow:0 4px 0 var(--green-d),0 0 16px rgba(0,255,156,.6)}
+/* lezione */
+html[data-skin="cyber"] .bar{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+html[data-skin="cyber"] .bar>i{background:linear-gradient(90deg,var(--blue),var(--green));box-shadow:0 0 12px rgba(0,255,156,.7)}
+html[data-skin="cyber"] .teach p,html[data-skin="cyber"] .teach ul{color:var(--ink)}
+html[data-skin="cyber"] .ex{background:rgba(0,255,156,.07);border-left-color:var(--green)}
+html[data-skin="cyber"] .tip{background:rgba(0,229,255,.07);border-left-color:var(--blue)}
+html[data-skin="cyber"] .warn{background:rgba(255,154,60,.08);border-left-color:var(--orange)}
+html[data-skin="cyber"] pre.code{background:#050714;color:#b9f6ff;border:1px solid rgba(0,229,255,.3);border-radius:6px;box-shadow:inset 0 0 24px rgba(0,229,255,.06)}
+html[data-skin="cyber"] pre.code .cm{color:#ff6fe0}
+html[data-skin="cyber"] code{background:rgba(0,229,255,.1);color:#b9f6ff}
+html[data-skin="cyber"] .ref-inline{color:var(--mut)}
+html[data-skin="cyber"] .q{color:var(--head)}
+html[data-skin="cyber"] .opt,html[data-skin="cyber"] .mi,html[data-skin="cyber"] .chipb{background:var(--panel);border:1px solid var(--line2);border-bottom-width:3px;border-radius:6px;color:var(--head)}
+html[data-skin="cyber"] .opt:hover{background:var(--panel2);border-color:rgba(0,229,255,.5)}
+html[data-skin="cyber"] .opt .k{border:1px solid var(--line2);border-radius:4px;color:var(--blue)}
+html[data-skin="cyber"] .opt.sel,html[data-skin="cyber"] .mi.sel{border-color:var(--blue);background:rgba(0,229,255,.12);color:#c9f8ff;box-shadow:0 0 16px rgba(0,229,255,.35)}
+html[data-skin="cyber"] .opt.correct,html[data-skin="cyber"] .mi.ok{border-color:var(--green);background:var(--right-bg);color:var(--green);box-shadow:0 0 16px rgba(0,255,156,.35)}
+html[data-skin="cyber"] .opt.wrong,html[data-skin="cyber"] .mi.bad{border-color:var(--red);background:var(--wrong-bg);color:#ff8fae;box-shadow:0 0 16px rgba(255,59,107,.35)}
+html[data-skin="cyber"] .ans{border-color:var(--line2)}
+html[data-skin="cyber"] .ans .chipb{border-color:var(--blue);background:rgba(0,229,255,.1)}
+html[data-skin="cyber"] .tin{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--head)}
+html[data-skin="cyber"] .tin:focus{background:var(--panel2);border-color:var(--blue);box-shadow:0 0 14px rgba(0,229,255,.35)}
+html[data-skin="cyber"] .foot{background:rgba(9,10,24,.92);backdrop-filter:blur(8px);border-color:rgba(0,229,255,.25)}
+html[data-skin="cyber"] .sheet{border-top:1px solid;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+html[data-skin="cyber"] .sheet.ok{background:#04170f;border-color:var(--green);box-shadow:0 -2px 22px rgba(0,255,156,.25)}
+html[data-skin="cyber"] .sheet.no{background:#1a0612;border-color:var(--red);box-shadow:0 -2px 22px rgba(255,59,107,.25)}
+html[data-skin="cyber"] .sheet p{color:var(--ink)}
+html[data-skin="cyber"] .sheet .ref{color:var(--mut)}
+html[data-skin="cyber"] .sheet .peek{background:rgba(255,255,255,.06);color:var(--ink)}
+html[data-skin="cyber"] .sheet .btn{color:#05060f}
+html[data-skin="cyber"] .sheet .btn.thb,html[data-skin="cyber"] .sheet.no .btn.thb{background:transparent;color:#ff8fae;border:1px solid var(--red);box-shadow:none}
+html[data-skin="cyber"] .deep{background:rgba(255,225,77,.06);border:1px solid var(--gold);border-radius:6px}
+html[data-skin="cyber"] .deep p{color:var(--ink)}
+html[data-skin="cyber"] .mrow .say{background:var(--panel);border:1px solid var(--line2);color:var(--head)}
+html[data-skin="cyber"] .mrow .say:before{border-right-color:var(--line2)}
+/* figure: lo schermo si inverte, i colori restano riconoscibili */
+html[data-skin="cyber"] .fig{background:#0b0e22;border:1px solid rgba(0,229,255,.25);border-radius:6px}
+html[data-skin="cyber"] .fig svg{filter:invert(.9) hue-rotate(180deg) saturate(1.4)}
+html[data-skin="cyber"] .fig figcaption{color:var(--mut)}
+/* profilo, programma, finestre */
+html[data-skin="cyber"] .stat,html[data-skin="cyber"] .lib,html[data-skin="cyber"] .sy-sec{background:var(--panel);border:1px solid var(--line2);border-radius:6px}
+html[data-skin="cyber"] .stat .n{color:var(--blue);text-shadow:0 0 10px rgba(0,229,255,.5);font-family:"Orbitron","Nunito",sans-serif}
+html[data-skin="cyber"] .sy-sec>h3{background-color:var(--sc,var(--blue))!important;background-image:linear-gradient(120deg,rgba(7,7,15,.5),rgba(7,7,15,.85));text-shadow:0 0 10px var(--sc,var(--blue))}
+html[data-skin="cyber"] .sy-u{border-color:var(--line)} html[data-skin="cyber"] .sy-u .bk{color:var(--mut)}
+html[data-skin="cyber"] .bkbar .tr{background:var(--panel2)} html[data-skin="cyber"] .bkbar .tr i{box-shadow:0 0 10px var(--gold)}
+html[data-skin="cyber"] table.mini th{background:var(--panel2)}
+html[data-skin="cyber"] .overlay{background:rgba(2,2,8,.75)}
+html[data-skin="cyber"] .modal{background:var(--panel);border:1px solid rgba(0,229,255,.35);border-radius:8px;box-shadow:0 0 40px rgba(0,229,255,.2);color:var(--ink)}
+html[data-skin="cyber"] details.inr{background:rgba(255,255,255,.03);border-color:var(--line2)}
+html[data-skin="cyber"] details.inr summary{color:var(--mut)}
+/* Guida l'AI, casi di studio, risposte aperte */
+html[data-skin="cyber"] .aibox{background:rgba(200,107,255,.07);border:1px solid rgba(200,107,255,.5);border-radius:6px;box-shadow:0 0 22px rgba(200,107,255,.15)}
+html[data-skin="cyber"] .aih{color:var(--purple);text-shadow:0 0 8px rgba(200,107,255,.8)}
+html[data-skin="cyber"] .aisay{color:var(--head)}
+html[data-skin="cyber"] .aibox pre.rout,html[data-skin="cyber"] .scenout pre.rout{background:#03040b;color:#7dffc4;border:1px solid rgba(0,255,156,.25);text-shadow:0 0 6px rgba(0,255,156,.35)}
+html[data-skin="cyber"] .scen{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.35);border-radius:6px}
+html[data-skin="cyber"] .omodel{background:rgba(0,255,156,.06);border:1px solid rgba(0,255,156,.45);border-radius:6px}
+html[data-skin="cyber"] .omh{color:var(--head)}
+html[data-skin="cyber"] .ochk{background:var(--panel);border:1px solid var(--line2);border-radius:6px}
+html[data-skin="cyber"] .oci{border-color:var(--line)}
+html[data-skin="cyber"] .prevans{background:rgba(255,225,77,.06);border:1px solid rgba(255,225,77,.4);border-radius:6px}
+html[data-skin="cyber"] a{color:var(--blue)}
+/* sentiero al neon, etichette piene (il sentiero non le attraversa), pulsanti in alto che stanno nel bordo */
+html[data-skin="cyber"] svg.conn path{stroke:#0a6f86;stroke-width:6;stroke-dasharray:2 14}
+html[data-skin="cyber"] svg.conn path[stroke="#ffc800"]{stroke:var(--gold);stroke-width:5;stroke-dasharray:none;filter:drop-shadow(0 0 6px var(--gold))}
+html[data-skin="cyber"] .lab,html[data-skin="cyber"] .node.locked .lab{background:#0f1229}
+html[data-skin="cyber"] .acts .btn{font-size:.76rem;letter-spacing:0}
+html[data-skin="cyber"] .fig svg{filter:invert(.92) hue-rotate(180deg) saturate(1.5) brightness(1.2)}
 
 </style>
 </head>
@@ -11141,7 +11275,7 @@ function renderPath(){
   const cur=currentIdx();const ndue=srsDue().length;let html=`<div class="acts"><button class="btn blue" id="practice">💪 Allenamento</button><button class="btn ${ndue?"srs":"ghost"}" id="review">🧠 Errori${ndue?` <span class="nb">${ndue}</span>`:""}</button><button class="btn ghost" id="gosyll">📚 Programma</button></div>`;let gi=0;
   SECTIONS.forEach((sec,si)=>{
     const parts=sec.name.split(" · ");const nd=sec.units.filter(u=>S.done[u.id]).length;
-    html+=`<div class="sec" style="background:var(--${sec.color})"><small>${parts[0]} · ${nd}/${sec.units.length}</small><b>${parts[1]||sec.name}</b>${sec.books?`<div class="books">📖 ${sec.books}</div>`:""}</div><div class="path">`;
+    html+=`<div class="sec" style="background:var(--${sec.color});--sc:var(--${sec.color})"><small>${parts[0]} · ${nd}/${sec.units.length}</small><b>${parts[1]||sec.name}</b>${sec.books?`<div class="books">📖 ${sec.books}</div>`:""}</div><div class="path">`;
     sec.units.forEach(u=>{
       const idx=gi++;const done=!!S.done[u.id];const gate=!ckOpen(si);const locked=(idx>cur||gate)&&!done;const isCur=idx===cur&&!gate;
       const col=done?"gold":(locked?"lock":sec.color);
@@ -11383,7 +11517,7 @@ function hideSheet(){const sh=$("sheet");if(sh)sh.classList.remove("show","mini"
 /* ---------- programma + profilo ---------- */
 function renderSyll(){
   let h=`<h1>Programma completo</h1><p class="sub">${APP.syllIntro||""}</p><p class="sub">🧠 Ogni esercizio sbagliato torna nel <b>Ripasso errori</b> dopo 1, 3, 7, 16 e 35 giorni. Le domande di giudizio (scegliere, interpretare, riconoscere un errore) devono superare tutti gli intervalli, i calcoli solo i primi tre.</p>`;
-  SECTIONS.forEach(sec=>{h+=`<div class="sy-sec"><h3 style="background:var(--${sec.color})">${sec.name}${sec.books?`<br><small style="font-weight:800;opacity:.9">📖 ${sec.books}</small>`:""}</h3>`;
+  SECTIONS.forEach(sec=>{h+=`<div class="sy-sec"><h3 style="background:var(--${sec.color});--sc:var(--${sec.color})">${sec.name}${sec.books?`<br><small style="font-weight:800;opacity:.9">📖 ${sec.books}</small>`:""}</h3>`;
     sec.units.forEach(u=>h+=`<div class="sy-u ${S.done[u.id]?"dn":""}"><span>${u.icon}</span><div><span class="tt">${u.title}</span><span class="bk">${bkLine(u.bk)||""} · ${nEx(u)} esercizi</span></div></div>`);
     const si=SECTIONS.indexOf(sec);h+=`<div class="sy-u ${S.done[ckId(si)]?"dn":""}"><span>🎯</span><div><span class="tt">Ripasso della sezione</span><span class="bk">${CKN} esercizi misti, anche dalle sezioni precedenti · si supera con il ${Math.round(CKPASS*100)}% e sblocca la sezione successiva</span></div></div>`;h+=`</div>`});
   $("syll").innerHTML=h;
