@@ -434,6 +434,8 @@ html[data-skin="cyber"] svg.conn path[stroke="#ffc800"]{stroke:var(--gold);strok
 html[data-skin="cyber"] .lab,html[data-skin="cyber"] .node.locked .lab{background:#0f1229}
 html[data-skin="cyber"] .acts .btn{font-size:.76rem;letter-spacing:0}
 html[data-skin="cyber"] .fig svg{filter:invert(.92) hue-rotate(180deg) saturate(1.5) brightness(1.2)}
+/* riquadri grigi con testo bianco: dopo l'inversione il grigio deve diventare chiaro, altrimenti il testo scuro non si legge */
+html[data-skin="cyber"] .fig rect[fill="#afafaf"]:has(+ text[fill="#fff"]){fill:#5c5c5c}
 
 </style>
 </head>
