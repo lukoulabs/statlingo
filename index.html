@@ -437,6 +437,31 @@ html[data-skin="cyber"] .fig svg{filter:invert(.92) hue-rotate(180deg) saturate(
 /* riquadri grigi con testo bianco: dopo l'inversione il grigio deve diventare chiaro, altrimenti il testo scuro non si legge */
 html[data-skin="cyber"] .fig rect[fill="#afafaf"]:has(+ text[fill="#fff"]){fill:#5c5c5c}
 
+/* ---------- scia giornaliera ---------- */
+.chip.fire.off{filter:grayscale(1);opacity:.6}
+.daily{margin:14px 16px 0;padding:14px 16px;border:2px solid var(--line);border-radius:16px;text-align:left}
+.daily .dh{display:flex;align-items:center;gap:12px}
+.daily .fl{font-size:2rem;filter:grayscale(1);opacity:.6}
+.daily.ok .fl{filter:none;opacity:1}
+.daily b{display:block;color:var(--head);font-weight:900;font-size:1.08rem}
+.daily small{display:block;color:var(--ink);font-size:.84rem;line-height:1.35}
+.daily .df{opacity:.8;font-size:.78rem}
+.modal .daily{margin:0 0 16px}
+.week{display:flex;justify-content:space-between;gap:4px;margin:12px 0 10px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;font-size:.74rem;color:var(--ink)}
+.wd i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lock);font-size:.95rem}
+.wd.on i{background:rgba(255,150,0,.22);box-shadow:inset 0 0 0 2px var(--orange)}
+.wd.now i{outline:2px solid var(--blue);outline-offset:2px}
+.wd.now span{color:var(--blue);font-weight:900}
+.reward{margin:18px auto 0;max-width:360px;padding:16px;border:2px solid var(--orange);border-radius:16px;animation:rewin .5s ease-out both .35s}
+.reward>b{font-size:1.25rem;font-weight:900;color:var(--orange)}
+.reward p{margin:.4em 0 0}
+.reward .rf{font-size:2.6rem;line-height:1.1}
+@keyframes rewin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+html[data-skin="cyber"] .daily,html[data-skin="cyber"] .reward{background:var(--panel);border-width:1px;border-radius:6px}
+html[data-skin="cyber"] .daily{border-color:var(--line2)}
+html[data-skin="cyber"] .daily.ok,html[data-skin="cyber"] .reward{border-color:var(--orange);box-shadow:0 0 18px rgba(255,150,0,.25)}
+
 </style>
 </head>
 <body>
@@ -1506,7 +1531,7 @@ vegan::specnumber(X)   <span class="cm"># richness</span></pre>
 ];
 
 /* ===== CONFIG StatLingo v5 ===== */
-const APP={key:"statlingo_v5",oldKey:"statlingo_v4",mascot:"seed",refIcon:"📖",
+const APP={key:"statlingo_v5",oldKey:"statlingo_v4",mascot:"seed",daily:true,autoscroll:true,refIcon:"📖",
  syllIntro:"Un unico percorso di statistica che integra i sei libri di riferimento. Ogni tappa ha almeno tre schede e sette esercizi (calcoli, abbinamenti, casi biologici e trappole tipiche) e indica dove approfondire (sezioni/capitoli). In più, ogni tappa ha due esercizi 🤖 <b>Guida l'AI</b>: un assistente propone un piano, un codice R o un output, e tu devi giudicarlo, interpretarlo e reindirizzarlo, come farà chi guida l'AI nelle analisi vere. Il codice R compare solo come riquadro facoltativo nelle schede: si impara scrivendolo, e oggi può scriverlo anche l'AI. Si parte dall'esplorazione dei dati, si passa per inferenza, ANOVA, regressione, GLM e modelli misti, fino all'apprendimento statistico, alla multivariata e alle omiche. Ogni sezione finisce con due 🔬 <b>casi di studio</b>: un problema intero, dal piano al report, e un secondo caso con dati che nascondono una sorpresa da scoprire. Nei casi trovi anche esercizi ✍️ <b>con parole tue</b>: scrivi la richiesta all'AI o la frase del report, poi la confronti con una risposta modello e spunti i punti che hai coperto. In fondo a ogni sezione c'è il 🎯 <b>ripasso</b>: 12 domande nuove, mai viste nelle tappe, prese da una banca di domande riservata. Se lo rifai, ti propone prima quelle che non hai ancora incontrato.",
  books:[
   {id:"ISLR2",short:"Intro to Statistical Learning",full:"<i>An Introduction to Statistical Learning with Applications in R</i>, 2ª ed. (James, Witten, Hastie, Tibshirani 2021/2023). Libro principale per regressione, classificazione, resampling, regolarizzazione, alberi, SVM, deep learning, survival, non supervisionato e test multipli.",note:"PDF: <code>~/refs/stats_books/James_2023_ISLR2_…pdf</code> (pagina stampata = PDF − 11) · gratis su <a href='https://www.statlearning.com' target='_blank'>statlearning.com</a>"},
@@ -11506,16 +11531,37 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
 /* ---------- stato ---------- */
-const def={xp:0,streak:0,lastDay:null,hearts:5,heartsTs:Date.now(),done:{},best:{},srs:{},srsG:{},otx:{}};
+const def={xp:0,streak:0,lastDay:null,hearts:5,heartsTs:Date.now(),done:{},best:{},srs:{},srsG:{},otx:{},days:{},rewDay:null,maxStreak:0};
 let S=load();
 function load(){try{const r=JSON.parse(localStorage.getItem(APP.key))||(APP.oldKey&&JSON.parse(localStorage.getItem(APP.oldKey)));return r?Object.assign({},def,r):{...def}}catch(e){return {...def}}}
 function save(){try{localStorage.setItem(APP.key,JSON.stringify(S))}catch(e){}}
-function today(){return new Date().toISOString().slice(0,10)}
+/* giorni sul calendario locale (non UTC: dopo mezzanotte in Italia sarebbe ancora "ieri") */
+function nowD(){return new Date()}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayPlus(n){const d=nowD();return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))}
+function today(){return dayPlus(0)}
 function regen(){const n=Date.now();if(S.hearts>=5){S.heartsTs=n;return}const g=Math.floor((n-(S.heartsTs||n))/12e5);if(g>0){S.hearts=Math.min(5,S.hearts+g);S.heartsTs=n;save()}}
-function bump(){const t=today();if(S.lastDay===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=(S.lastDay===y)?S.streak+1:1;S.lastDay=t;save();}
+/* scia giornaliera. Con APP.daily conta solo una tappa (o un ripasso di sezione) superata, altrimenti qualunque attività. */
+function streakNow(){return S.lastDay&&S.lastDay>=dayPlus(-1)?S.streak:0}
+function dayDone(){return !!S.lastDay&&S.lastDay>=today()}
+function bump(){const t=today();if(dayDone())return;S.streak=streakNow()+1;S.lastDay=t;S.maxStreak=Math.max(S.maxStreak||0,S.streak);S.days=S.days||{};S.days[t]=1;
+  const old=dayPlus(-60);Object.keys(S.days).forEach(k=>{if(k<old)delete S.days[k]});save();}
+/* premio del giorno: 20 XP, +5 per ogni giorno di fila fino a 50, vite ricaricate, +100 XP ogni 7 giorni */
+const rewXP=n=>20+5*Math.min(Math.max(n,1)-1,6),rewBonus=n=>n>0&&n%7===0?100:0;
+function dailyReward(){if(!APP.daily)return null;bump();const t=today();if(S.rewDay&&S.rewDay>=t)return null;
+  const n=S.streak,xp=rewXP(n)+rewBonus(n);S.rewDay=t;S.xp+=xp;S.hearts=5;S.heartsTs=Date.now();save();return {n,xp,bonus:rewBonus(n)};}
+const giorni=n=>n===1?"1 giorno":n+" giorni";
+function weekDots(){const d=nowD(),wd=(d.getDay()+6)%7,t=today();let first=null;
+  if(S.lastDay&&S.streak){const p=S.lastDay.split("-").map(Number);first=ymd(new Date(p[0],p[1]-1,p[2]-S.streak+1));}
+  return `<div class="week">${["L","M","M","G","V","S","D"].map((l,i)=>{const k=dayPlus(i-wd),on=(S.days&&S.days[k])||(first&&k>=first&&k<=S.lastDay);
+    return `<div class="wd ${on?"on":""} ${k===t?"now":""}"><i>${on?"🔥":""}</i><span>${l}</span></div>`}).join("")}</div>`;}
+function dailyCard(){const n=streakNow(),ok=dayDone(),paid=S.rewDay&&S.rewDay>=today(),nx=ok?n:n+1,left=7-n%7;
+  return `<div class="daily ${ok?"ok":""}"><div class="dh"><span class="fl">🔥</span><div><b>${n?giorni(n)+" di fila":"Inizia la tua scia"}</b>
+    <small>${paid?"Tappa di oggi fatta. Torna domani per continuare.":`Completa una tappa oggi: +${rewXP(nx)+rewBonus(nx)} XP e vite ricaricate 🎁`}</small></div></div>
+    ${weekDots()}<small class="df">${left===1&&!ok?"Con la tappa di oggi arriva il bonus di 100 XP!":`Bonus di 100 XP tra ${giorni(left)}`} · Record: ${giorni(Math.max(S.maxStreak||0,n))}</small></div>`;}
 const FLAT=[];SECTIONS.forEach((s,si)=>s.units.forEach(u=>FLAT.push({u,s,si})));
 const $=id=>document.getElementById(id);
-function hud(){regen();$("streak").textContent=S.streak;$("xp").textContent=S.xp;$("hearts").textContent=S.hearts;$("hearts2").textContent=S.hearts;}
+function hud(){regen();$("streak").textContent=streakNow();if(APP.daily)$("streak").parentElement.classList.toggle("off",!dayDone());$("xp").textContent=S.xp;$("hearts").textContent=S.hearts;$("hearts2").textContent=S.hearts;}
 function doneCount(){return FLAT.filter(f=>S.done[f.u.id]).length}
 function currentIdx(){for(let i=0;i<FLAT.length;i++){if(!S.done[FLAT[i].u.id])return i;}return FLAT.length;}
 /* ripasso di fine sezione (cumulativo): 12 esercizi, 8 della sezione e 4 delle sezioni precedenti, soglia 70% */
@@ -11540,7 +11586,6 @@ const STK=new Map(),STU=new Map();
     if(seen[k])k+="~"+(seen[k]++);else seen[k]=1;STK.set(st,k);STU.set(st,f.u);});});
   BANKS.forEach((l,si)=>l.forEach(st=>{const u=SECTIONS[si].units.find(x=>x.id===st.u);STK.set(st,u.id+"#r"+h(st.t+"|"+(st.q||"")+"|"+(st.ai?st.ai.say||"":"")));STU.set(st,u);}));})();
 const STBY=new Map([...STK].map(([st,k])=>[k,st]));
-function dayPlus(n){return new Date(Date.now()+n*864e5).toISOString().slice(0,10)}
 function fmtDay(d){const p=String(d).split("-");return `${+p[2]}/${+p[1]}`}
 function srsLive(){return Object.entries(S.srs||{}).filter(([k])=>STBY.has(k))}
 function srsDue(){const t=today();return srsLive().filter(([,e])=>e.due<=t)}
@@ -11609,7 +11654,7 @@ function soundBtn(){const b=$("sound");if(!b)return;b.textContent=S.mute?"🔇":
 const WAVE=[0,62,92,62,0,-62,-92,-62];
 function bkLine(bk){if(!bk)return"";return Object.entries(bk).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ")}
 function renderPath(){
-  const cur=currentIdx();const ndue=srsDue().length;let html=`<div class="acts"><button class="btn blue" id="practice">💪 Allenamento</button><button class="btn ${ndue?"srs":"ghost"}" id="review">🧠 Errori${ndue?` <span class="nb">${ndue}</span>`:""}</button><button class="btn ghost" id="gosyll">📚 Programma</button></div>`;let gi=0;
+  const cur=currentIdx();const ndue=srsDue().length;let html=`<div class="acts"><button class="btn blue" id="practice">💪 Allenamento</button><button class="btn ${ndue?"srs":"ghost"}" id="review">🧠 Errori${ndue?` <span class="nb">${ndue}</span>`:""}</button><button class="btn ghost" id="gosyll">📚 Programma</button></div>${APP.daily?dailyCard():""}`;let gi=0;
   SECTIONS.forEach((sec,si)=>{
     const parts=sec.name.split(" · ");const nd=sec.units.filter(u=>S.done[u.id]).length;
     html+=`<div class="sec" style="background:var(--${sec.color});--sc:var(--${sec.color})"><small>${parts[0]} · ${nd}/${sec.units.length}</small><b>${parts[1]||sec.name}</b>${sec.books?`<div class="books">📖 ${sec.books}</div>`:""}</div><div class="path">`;
@@ -11657,7 +11702,7 @@ window.addEventListener("resize",()=>{if($("home").style.display!=="none")drawCo
 
 /* ---------- lezione ---------- */
 let C=null;
-function startUnit(i){const u=FLAT[i].u;C={i,id:u.id,title:u.title,steps:u.steps,s:0,correct:0,quiz:0,practice:false};show("lesson");renderStep();}
+function startUnit(i){const u=FLAT[i].u;C={i,old:!!S.done[u.id],id:u.id,title:u.title,steps:u.steps,s:0,correct:0,quiz:0,practice:false};show("lesson");renderStep();}
 function startPractice(){
   const pool=[];FLAT.forEach(f=>{if(S.done[f.u.id])f.u.steps.forEach(st=>{if(st.t!=="teach"&&!st.caso)pool.push(st)})});
   if(pool.length<4){toast("L'allenamento usa gli esercizi delle tappe già completate: completane almeno una!");return;}
@@ -11827,20 +11872,21 @@ function adv(){if(C.s<C.steps.length)renderStep();else endUnit(true);}
 function endUnit(done){
   $("pbar").style.width="100%";hideSheet();const stage=$("stage");
   const tot=C.quiz,got=C.correct,perfect=tot>0&&got===tot;let earned=0,msg="";
-  let ckOk=false;
-  if(done&&C.ck!=null){const need=Math.ceil(tot*CKPASS);ckOk=got>=need;earned=got*10+(ckOk?30:0)+(perfect?20:0);S.xp+=earned;if(ckOk)S.done[C.id]=true;S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);bump();save();
+  let ckOk=false,rew=null;
+  if(done&&C.ck!=null){const need=Math.ceil(tot*CKPASS);ckOk=got>=need;earned=got*10+(ckOk?30:0)+(perfect?20:0);S.xp+=earned;if(ckOk)S.done[C.id]=true;S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);if(!APP.daily)bump();else if(ckOk)rew=dailyReward();save();
     msg=ckOk?"":` · servono ${need}/${tot}`;}
-  else if(done&&C.srs){earned=got*8+10;S.xp+=earned;bump();save();const r=srsDue().length;msg=r?` · ancora ${r} da ripassare oggi`:" · coda di oggi finita";}
-  else if(done&&C.practice){earned=got*5+5;S.xp+=earned;const h=S.hearts;S.hearts=Math.min(5,S.hearts+1);msg=S.hearts>h?" · +1 ❤️":"";bump();save();}
-  else if(done){earned=got*10+(perfect?20:0)+15;S.xp+=earned;if(tot===0||got>=Math.ceil(tot*.6)){S.done[C.id]=true;bump();}S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);save();}
+  else if(done&&C.srs){earned=got*8+10;S.xp+=earned;if(!APP.daily)bump();save();const r=srsDue().length;msg=r?` · ancora ${r} da ripassare oggi`:" · coda di oggi finita";}
+  else if(done&&C.practice){earned=got*5+5;S.xp+=earned;const h=S.hearts;S.hearts=Math.min(5,S.hearts+1);msg=S.hearts>h?" · +1 ❤️":"";if(!APP.daily)bump();save();}
+  else if(done){earned=got*10+(perfect?20:0)+15;S.xp+=earned;if(tot===0||got>=Math.ceil(tot*.6)){S.done[C.id]=true;if(APP.daily)rew=dailyReward();else bump();}S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);save();}
   const passed=done&&(C.ck!=null?ckOk:(C.practice||C.srs||S.done[C.id]));
   if(done&&!C.srs&&C.err)msg+=` · 🧠 ${C.err} ${C.err>1?"errori tornano":"errore torna"} domani nel ripasso`;
-  if(passed)setTimeout(sndDone,150);
+  if(passed)setTimeout(sndDone,150);if(rew)setTimeout(()=>sndWin(.02),1100);
   stage.innerHTML=`<div class="center"><div class="mascot bob" style="display:flex;justify-content:center">${masc(passed?"happy":"sad")}</div>
     <h1>${!done?"Vite finite":C.ck!=null?(ckOk?(perfect?"Ripasso perfetto! 🏆":"Ripasso superato! 🏅"):"Quasi! Serve il 70%"):C.srs?"Ripasso errori finito! 🧠":C.practice?"Allenamento finito!":perfect?"Tappa perfetta! 🏆":passed?"Tappa completata 🎉":"Quasi! Serve il 60%"}</h1>
-    <p class="sub">${done?`${got}/${tot} corretti · +${earned} XP${msg}`:"Riprova quando recuperi le vite"}</p></div>`;
+    <p class="sub">${done?`${got}/${tot} corretti · +${earned} XP${msg}`:"Riprova quando recuperi le vite"}</p>
+    ${rew?`<div class="reward"><div class="rf">🔥</div><b>${rew.n===1?"Scia iniziata!":giorni(rew.n)+" di fila!"}</b><p>Premio di oggi: <b>+${rew.xp} XP</b> e vite ricaricate ❤️${rew.bonus?`<br>🎁 Compreso il bonus dei ${rew.n} giorni: ${rew.bonus} XP`:""}</p>${weekDots()}</div>`:""}</div>`;
   setFoot(`<button class="btn blue" id="back">Torna al percorso</button>`);
-  $("back").onclick=()=>{setTab("home");show("home");renderPath();hud();};
+  $("back").onclick=goHome;
   hud();
 }
 function setFoot(html){let f=$("lfoot");if(!f){f=document.createElement("div");f.className="foot";f.id="lfoot";f.innerHTML='<div class="inner"></div>';document.body.appendChild(f);}f.querySelector(".inner").innerHTML=html;f.style.display="flex";}
@@ -11875,7 +11921,7 @@ function renderSyll(){
   $("syll").innerHTML=h;
 }
 function renderProfile(){
-  $("p_xp").textContent=S.xp;$("p_streak").textContent=S.streak;$("p_done").textContent=doneCount();$("p_tot").textContent=FLAT.length;
+  $("p_xp").textContent=S.xp;$("p_streak").textContent=streakNow();$("p_done").textContent=doneCount();$("p_tot").textContent=FLAT.length;
   let h="";(APP.books||[]).forEach(b=>{const us=FLAT.filter(f=>f.u.bk&&f.u.bk[b.id]);if(!us.length)return;const d=us.filter(f=>S.done[f.u.id]).length;
     h+=`<div class="bkbar"><div class="nm"><span>${b.id} — ${b.short}</span><span>${d}/${us.length}</span></div><div class="tr"><i style="width:${100*d/us.length}%"></i></div></div>`});
   const live=srsLive(),nd=srsDue().length;
@@ -11895,13 +11941,27 @@ function show(v){
   hideFoot();hideSheet();window.scrollTo(0,0);
   if(v==="profile")renderProfile();if(v==="syll")renderSyll();
 }
+/* porta al centro dello schermo la tappa da cui riprendere (quella con l'anello, anche se è un ripasso di sezione) o una tappa precisa */
+function jumpTo(i){if(!APP.autoscroll)return;const p=$("path"),r=p.querySelector(".ring"),n=(i!=null&&p.querySelector(`.node[data-i="${i}"]`))||(r&&r.closest(".node"));if(!n)return;
+  const b=n.getBoundingClientRect();window.scrollTo(0,Math.max(0,window.scrollY+b.top+b.height/2-window.innerHeight/2));}
+/* ritorno dalla lezione: se si ripeteva una tappa già fatta si resta lì, altrimenti si va alla prossima */
+function goHome(){const i=C&&C.old?C.i:null;setTab("home");show("home");renderPath();hud();jumpTo(i);}
 function setTab(name){$("nav").querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
-$("nav").querySelectorAll(".tab").forEach(t=>t.onclick=()=>{setTab(t.dataset.tab);show(t.dataset.tab);if(t.dataset.tab==="home")renderPath();});
-$("quit").onclick=()=>{setTab("home");show("home");renderPath();hud();};
-$("reset").onclick=()=>{const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal"><p style="font-weight:800;color:var(--head)">Azzerare tutti i progressi?</p><div style="display:flex;gap:10px"><button class="btn ghost" id="no">Annulla</button><button class="btn" style="background:var(--red);box-shadow:0 4px 0 var(--red-d)" id="yes">Azzera</button></div></div></div>`;$("no").onclick=()=>r.innerHTML="";$("yes").onclick=()=>{r.innerHTML="";S={...def,done:{},best:{},srs:{},srsG:{},otx:{}};save();hud();show("profile");toast("Progressi azzerati.");};};
+$("nav").querySelectorAll(".tab").forEach(t=>t.onclick=()=>{setTab(t.dataset.tab);show(t.dataset.tab);if(t.dataset.tab==="home"){renderPath();jumpTo();}});
+$("quit").onclick=goHome;
+$("reset").onclick=()=>{const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal"><p style="font-weight:800;color:var(--head)">Azzerare tutti i progressi?</p><div style="display:flex;gap:10px"><button class="btn ghost" id="no">Annulla</button><button class="btn" style="background:var(--red);box-shadow:0 4px 0 var(--red-d)" id="yes">Azzera</button></div></div></div>`;$("no").onclick=()=>r.innerHTML="";$("yes").onclick=()=>{r.innerHTML="";S={...def,done:{},best:{},srs:{},srsG:{},otx:{},days:{}};save();hud();show("profile");toast("Progressi azzerati.");};};
 function toast(msg){const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal"><p style="font-weight:800;color:var(--head)">${msg}</p><button class="btn blue" id="tok">Ok</button></div></div>`;$("tok").onclick=()=>r.innerHTML="";}
 $("sound").onclick=()=>{S.mute=!S.mute;save();soundBtn();if(!S.mute)snd(true);};soundBtn();
+if(APP.daily){const f=$("streak").parentElement;f.style.cursor="pointer";f.setAttribute("role","button");f.setAttribute("aria-label","Scia giornaliera");f.tabIndex=0;
+  f.onclick=()=>{const r=$("root");r.innerHTML=`<div class="overlay"><div class="modal">${dailyCard()}<button class="btn blue" id="tok">Ok</button></div></div>`;$("tok").onclick=()=>r.innerHTML="";};
+  f.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f.onclick();}};}
 renderPath();hud();show("home");
+if(APP.autoscroll){try{history.scrollRestoration="manual"}catch(e){}
+  let moved=false;["wheel","touchstart","pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>moved=true,{once:true,passive:true}));
+  const go=()=>{if(!moved&&$("home").style.display!=="none")jumpTo()};
+  go();requestAnimationFrame(go);window.addEventListener("load",go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{go();if($("home").style.display!=="none")drawConn();});}
+/* app lasciata aperta oltre la mezzanotte: al ritorno si aggiornano scia e ripassi */
+let dayShown=today();document.addEventListener("visibilitychange",()=>{if(document.hidden||dayShown===today())return;dayShown=today();hud();if($("home").style.display!=="none"){const y=window.scrollY;renderPath();window.scrollTo(0,y);}});
 
 </script>
 <script>
