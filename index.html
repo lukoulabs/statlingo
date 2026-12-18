@@ -12785,6 +12785,114 @@ K(11,25,"È una conferma tecnica: p",{"2": "Non è una conferma: la qPCR è meno
 <li>In questi casi si descrivono separatamente i periodi</li></ul>`);
 })();
 
+/* ===== v13.1 (18/12): Sezione 1 riscritta in linguaggio semplice (richiesta dell'utente:
+   «comprensibile da chi non ha mai toccato un libro di statistica»). Stessi concetti, perché gli esercizi li chiedono tutti.
+   Si tengono figura, riquadro «In R (facoltativo)» e riferimento della scheda originale.
+   Indici dopo s25. RB controlla il titolo, così una scheda spostata ferma la build. ===== */
+(function(){
+ const RB=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)throw new Error("s26 scheda diversa "+id+"#"+k+": "+st.h);
+  const keep=re=>(st.body.match(re)||[""])[0];
+  st.body=html+keep(/<figure[\s\S]*?<\/figure>/)+keep(/<details class="inr">[\s\S]*?<\/details>/)+keep(/<div class="ref-inline">[\s\S]*?<\/div>/);
+  if(nh)st.h=nh;};
+
+ /* ---------- Popolazione e campione ---------- */
+ RB("popcamp",1,"Dal campione alla popolazione",`<p>Vuoi sapere quanto pesano i semi di un genotipo. Non puoi pesarli tutti, quindi ne pesi alcuni.</p>
+<ul><li>La <b>popolazione</b> è tutto ciò su cui vuoi dire qualcosa: tutti i semi del genotipo</li>
+<li>Il <b>campione</b> è la parte che misuri davvero: per esempio 30 semi</li></ul>
+<p>La statistica serve a capire <b>quanto fidarti</b> di quello che vedi nel campione. Funziona solo se il campione somiglia alla popolazione: i semi vanno scelti a caso, non i più belli o i più comodi da prendere.</p>
+<div class="ex">🌱 Pesi 30 semi presi a caso dal sacco (campione) per stimare il peso medio dei semi del genotipo (popolazione).</div>`);
+ RB("popcamp",2,"Parametro vs stima",`<p>Il peso medio di <b>tutti</b> i semi esiste, ma non lo conosci: è il <b>parametro</b>. Si indica spesso con la lettera greca μ (si legge «mi»).</p>
+<p>La media dei tuoi 30 semi la conosci: è la <b>stima</b> del parametro. Si indica con x̄ (si legge «x segnato»).</p>
+<p>Se prendessi altri 30 semi otterresti una media un po' diversa. Questo «ballare» da un campione all'altro si chiama <b>variabilità campionaria</b>, ed è il motivo per cui in statistica si parla sempre di incertezza.</p>`,"Il valore vero e la sua stima");
+ RB("popcamp",3,"Parametro, statistica, stima",`<p>Tre parole che tornano sempre:</p>
+<ul><li><b>Parametro</b>: un numero che riguarda tutta la popolazione, di solito sconosciuto. Esempio: la resa media di tutte le parcelle che potresti coltivare</li>
+<li><b>Statistica</b>: un numero calcolato sui dati che hai. Esempio: la media delle tue 12 parcelle</li>
+<li><b>Stima</b>: una statistica usata per avvicinarsi al parametro. La media delle 12 parcelle è una statistica, e insieme la stima della resa media vera</li></ul>
+<p>Campioni diversi danno statistiche diverse. Più avanti imparerai a misurare quanto (con l'errore standard).</p>`);
+ RB("popcamp",8,"Bias di campionamento e variabili omesse",`<p>Due errori che nessun calcolo corregge dopo:</p>
+<ul><li><b>Bias di campionamento</b>: il campione non somiglia alla popolazione. Esempio: studi la tolleranza alla siccità solo nelle aziende che hanno voluto partecipare a un progetto, forse le più attente</li>
+<li><b>Variabile omessa</b> (o confondente): una cosa che non hai misurato influenza sia la causa che studi sia il risultato. Esempio: i campi irrigati rendono di più, ma sono anche quelli con il suolo migliore. Senza guardare il suolo, attribuisci all'acqua anche il merito del suolo</li>
+<li>Nel caso estremo, chiamato <b>paradosso di Simpson</b>, guardando la terza variabile la relazione si capovolge</li></ul>
+<p>La difesa migliore si prepara prima di raccogliere i dati: scegliere le unità a caso e assegnare i trattamenti a caso.</p>`);
+ RB("popcamp",9,"Campionare a caso o assegnare a caso?",`<p>Il caso si usa in due momenti diversi, e ognuno ti dà una cosa diversa:</p>
+<ul><li><b>Scegliere a caso chi misurare</b> (campionamento casuale) ti permette di <b>generalizzare</b>: quello che trovi vale per la popolazione da cui hai pescato</li>
+<li><b>Decidere a caso chi riceve il trattamento</b> (assegnazione casuale) ti permette di parlare di <b>causa</b>: se i gruppi differiscono, è merito del trattamento</li></ul>
+<p>La tabella riassume le quattro combinazioni. Esempio: una prova di varietà in un solo campo, con parcelle assegnate a caso, dice che cosa causa la varietà, ma solo per quel campo e quell'anno.</p>
+<table class="mini"><tr><th></th><th>trattamento assegnato a caso</th><th>non assegnato a caso</th></tr>
+<tr><th>campione casuale</th><td>causa ✔ · generalizzi ✔</td><td>causa ✘ · generalizzi ✔</td></tr>
+<tr><th>campione non casuale</th><td>causa ✔ · generalizzi ✘</td><td>causa ✘ · generalizzi ✘</td></tr></table>`);
+ RB("popcamp",10,"Come si sceglie il campione",`<p>Cinque modi di scegliere chi misurare:</p>
+<ul><li><b>Casuale semplice</b>: come un'estrazione a sorte, ognuno ha la stessa probabilità di essere scelto</li>
+<li><b>Stratificato</b>: dividi prima in gruppi simili al loro interno (per esempio gli appezzamenti con suoli diversi) e poi estrai a sorte dentro ogni gruppo. Così nessun gruppo resta fuori e la stima è più precisa</li>
+<li><b>A grappoli</b>: estrai interi gruppi (aziende, vasi) e misuri tutto quello che c'è dentro. È comodo, ma le piante dello stesso vaso si somigliano: valgono meno di altrettante piante prese da vasi diversi</li>
+<li><b>Sistematico</b>: una pianta ogni 10 lungo la fila. Va bene se nel campo non c'è qualcosa che si ripete proprio ogni 10 piante</li>
+<li><b>Di convenienza</b>: prendi quello che è più comodo, per esempio le piante vicino al sentiero. È il modo più rischioso: il campione può non somigliare alla popolazione</li></ul>`);
+
+ /* ---------- Tipi di variabili ---------- */
+ RB("vars",1,"Il tipo decide l'analisi",`<p>Prima di fare qualsiasi calcolo, chiediti che <b>tipo</b> di dato hai davanti. Ne esistono quattro famiglie:</p>
+<ul><li><b>Continua</b>: una misura che può avere qualunque valore, anche con i decimali. Altezza, peso, resa, prolina</li>
+<li><b>Conteggio</b>: un numero intero che conta qualcosa, da 0 in su. Semi per spiga, lesioni per foglia</li>
+<li><b>Nominale</b>: categorie senza un ordine. Genotipo, trattamento, località</li>
+<li><b>Ordinale</b>: categorie con un ordine. Un punteggio di malattia da 0 (sana) a 5 (molto malata)</li></ul>
+<div class="tip">💡 Un errore molto comune: scrivere le categorie come numeri (genotipo 1, 2, 3) e poi trattarle come misure. In R le categorie vanno dichiarate come <code>factor()</code>.</div>`);
+ RB("vars",2,"Tipo di misura, non numero di decimali",`<p>Il tipo dipende da che cosa misuri, non da come lo scrivi:</p>
+<ul><li>L'altezza resta <b>continua</b> anche se la scrivi arrotondata al centimetro: in teoria potrebbe valere 23,47 cm</li>
+<li>Il numero di afidi è <b>discreto</b> (un conteggio): 3,5 afidi non esiste</li>
+<li>Una categoria con soli due valori (germinato sì o no) si chiama <b>binaria</b>, e spesso si scrive 1 e 0</li>
+<li>Un punteggio di danno da 0 a 5 è <b>ordinale</b>: 4 è peggio di 2, ma non per forza «il doppio»</li></ul>`);
+ RB("vars",3,"Scala di misura, grafico e modello",`<p>Fra le misure numeriche c'è un'ultima differenza: lo zero vuol dire «niente»?</p>
+<ul><li><b>Scala a rapporto</b>: lo zero è un vero zero. 20 g è davvero il doppio di 10 g. Peso, altezza, concentrazione</li>
+<li><b>Scala a intervallo</b>: lo zero è una convenzione. 20 °C non è «il doppio del caldo» di 10 °C, ma la differenza di 10 gradi ha senso</li></ul>
+<p>Il tipo di dato suggerisce come riassumerlo, come disegnarlo e quale modello userai più avanti. Non serve impararla a memoria: è una mappa da consultare.</p>
+<table class="mini"><tr><th>tipo</th><th>riassunto</th><th>grafico</th><th>modello tipico</th></tr>
+<tr><td>continua</td><td>media e DS, o mediana e IQR</td><td>istogramma, boxplot</td><td>lineare</td></tr>
+<tr><td>conteggio</td><td>media, varianza</td><td>barre per valore</td><td>Poisson, binomiale negativa</td></tr>
+<tr><td>binaria / proporzione</td><td>proporzione</td><td>barre</td><td>logistica (binomiale)</td></tr>
+<tr><td>nominale</td><td>frequenze</td><td>barre</td><td>χ², multinomiale</td></tr>
+<tr><td>ordinale</td><td>mediana, frequenze</td><td>barre ordinate</td><td>test sui ranghi, logit cumulativo</td></tr></table>`);
+
+ /* ---------- Media, mediana, moda ---------- */
+ RB("center",1,"Dov'è il centro",`<p>Per dire qual è il valore «tipico» dei tuoi dati ci sono tre misure:</p>
+<ul><li><b>Media</b>: sommi tutti i valori e dividi per quanti sono</li>
+<li><b>Mediana</b>: metti i valori in fila e prendi quello che sta in mezzo</li>
+<li><b>Moda</b>: il valore che compare più spesso</li></ul>
+<p>La media si lascia tirare dai valori estremi (gli <b>outlier</b>) e dalle code lunghe, cioè quando i dati sono <b>asimmetrici</b>. La mediana quasi non si muove: per questo si dice <b>resistente</b>.</p>
+<div class="ex">🌱 In 10 vasi c'è una pianta gigante: la media sale, la mediana resta dov'era. Con dati così riporta la mediana.</div>`);
+ RB("center",2,"Media, media ponderata e media geometrica",`<p>Oltre alla media normale (aritmetica) ci sono tre varianti utili:</p>
+<ul><li><b>Media ponderata</b>: per unire gruppi di grandezza diversa, ogni media conta in proporzione a quante osservazioni ha. Due vasi con 10 e 30 piante, medie 20 e 40 cm: (10 × 20 + 30 × 40) / 40 = 35 cm, non 30</li>
+<li><b>Media geometrica</b>: moltiplichi i valori e fai la radice (con 3 valori la radice cubica). Si usa per i rapporti, come i fold change. Un gene che raddoppia (2×) e poi si dimezza (0,5×) ha media geometrica 1, cioè nessun cambiamento. La media normale darebbe 1,25, che è sbagliato</li>
+<li><b>Media troncata</b>: togli una parte dei valori più bassi e più alti, poi fai la media di quelli che restano. È una via di mezzo fra media e mediana</li></ul>`);
+ RB("center",3,"Quale centro riportare",`<p>Una guida pratica:</p>
+<ul><li>Dati simmetrici, senza valori strani: media e mediana sono quasi uguali. Riporta la media, con la DS</li>
+<li>Dati asimmetrici, con una coda lunga (biomassa, concentrazioni, tempi): la media viene tirata verso la coda. Riporta la mediana, con l'IQR, oppure lavora sul logaritmo</li>
+<li>Categorie (genotipo, colore): ha senso solo la <b>moda</b>, la categoria più frequente</li>
+<li>Due picchi nei dati: nessun centro unico li descrive. Probabilmente hai due gruppi mescolati (due lotti, due genotipi)</li>
+<li>Se la media è molto più grande della mediana, di solito c'è una coda verso i valori alti</li></ul>`);
+
+ /* ---------- Varianza, DS, IQR ---------- */
+ RB("spread",1,"Quanto sono dispersi i dati",`<p>Il centro non basta: due gruppi con la stessa media possono essere uno compatto e uno sparpagliato. Le misure di <b>dispersione</b> dicono quanto i valori sono lontani fra loro.</p>
+<ul><li><b>Deviazione standard</b> (DS, in inglese SD): di quanto, in media, i valori si allontanano dalla media. Ha le stesse unità dei dati (cm, g)</li>
+<li><b>Varianza</b>: è la DS al quadrato. Serve nei calcoli, ma è meno facile da leggere</li>
+<li><b>IQR</b>: quanto è larga la metà centrale dei dati. Non si lascia influenzare dai valori estremi, e si usa insieme alla mediana</li>
+<li><b>Coefficiente di variazione</b> (CV): la DS divisa per la media. Serve a confrontare la variabilità di misure con unità diverse</li></ul>`);
+ RB("spread",2,"Varianza, DS e coefficiente di variazione",`<p>Come si calcola la varianza, passo per passo:</p>
+<ul><li>calcola la media</li>
+<li>per ogni valore: distanza dalla media, elevata al quadrato</li>
+<li>somma questi quadrati e dividi per n − 1 (il numero di dati meno uno)</li></ul>
+<p>Si divide per n − 1 e non per n perché la media l'hai calcolata dagli stessi dati: è una piccola correzione che fanno anche R e le calcolatrici.</p>
+<div class="ex">🌱 Dati 1, 3, 5 → media 3 → distanze al quadrato 4, 0, 4 → somma 8 → varianza 8 / 2 = 4 → DS = √4 = 2.</div>
+<ul><li><b>DS</b> = radice quadrata della varianza</li>
+<li><b>CV% = 100 × DS / media</b>. Esempio: media 50 g e DS 5 g → CV 10%</li>
+<li>Il CV ha senso solo per misure con uno zero vero (peso, altezza), non per le temperature in °C</li></ul>`);
+ RB("spread",3,"Quartili, IQR e la regola 1,5 × IQR",`<p>Metti i dati in fila e dividili in quattro parti uguali:</p>
+<ul><li><b>Q1</b> (primo quartile): sotto di lui c'è un quarto dei dati · la <b>mediana</b> sta a metà · <b>Q3</b> (terzo quartile): sotto di lui ci sono tre quarti dei dati</li>
+<li><b>IQR = Q3 − Q1</b>: quanto è larga la metà centrale</li>
+<li><b>Regola del boxplot</b>: un punto più basso di Q1 − 1,5 × IQR o più alto di Q3 + 1,5 × IQR viene segnalato come anomalo. Segnalato, non da buttare: prima chiediti se è un errore o una pianta davvero diversa</li>
+<li><b>MAD</b>: un'altra misura che resiste ai valori estremi, come l'IQR. È la mediana delle distanze dalla mediana</li>
+<li>Se a tutti i valori aggiungi lo stesso numero, DS e IQR non cambiano. Se li moltiplichi tutti per un numero, anche DS e IQR vengono moltiplicati per quel numero</li></ul>
+<div class="ex">🌱 Q1 = 10 g, Q3 = 14 g → IQR = 4 g → sopra 14 + 1,5 × 4 = 20 g un seme viene segnalato.</div>`);
+})();
+
 /* ===== Garanzia riferimenti StatLingo ===== */
 (function(){const ids=APP.books.map(b=>b.id);
  SECTIONS.forEach(sec=>sec.units.forEach(u=>{const bl=Object.entries(u.bk||{}).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ");
