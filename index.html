@@ -12217,6 +12217,74 @@ BANK(10,[
  D("case2_survival",5,"Le curve con la sopravvivenza ",["L'HR di 0,81 con il suo intervallo, aggiungendo in nota che l'assunzione dei rischi proporzionali non vale","Solo il p-value del log-rank, perché è il test standard per la sopravvivenza","Il tempo medio alla morte fra le piantine morte, che è il più facile da capire"]);
 })();
 
+/* ===== s24 · Ripassi: la risposta giusta non è più riconoscibile perché la più lunga (18/12/2026) =====
+   Come s23 per le tappe, qui per la banca dei ripassi (RBANK). Prima la giusta era la più lunga in 57 domande su 141.
+   K(sezione 1-based, indice nella banca, inizio della giusta attuale, {indice opzione: nuovo testo, n: nuova giusta}). */
+(function(){
+const tx=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const K=(sez,k,start,ed)=>{const s=RBANK[sez-1][k];
+ if(!s||s.t!=="quiz")throw new Error("s24 banca "+sez+"#"+k+" non è un quiz");
+ const a=s.a||0;if(!tx(s.opts[a]).startsWith(start))throw new Error("s24 banca "+sez+"#"+k+": giusta diversa");
+ const o=s.opts.slice();Object.entries(ed).forEach(([n,t])=>{if(n==="n")o[a]=t;else{if(+n===a)throw new Error("s24 "+sez+"#"+k+" tocca la giusta");o[+n]=t;}});s.opts=o;};
+K(1,1,"Estrarre alcuni castagni ",{"1": "Estrarre 24 aree a caso e misurare tutti i castagni presenti in ciascuna"});
+K(1,2,"Superficie come continua ",{"0": "Entrambe come conteggi, perché il sensore registra solo numeri interi"});
+K(1,3,"Lo stadio più frequente e",{"0": "La distanza media fra due stadi consecutivi di maturazione"});
+K(1,12,"Di convertire le date in ",{"3": "Di standardizzare le due date sulla stessa scala prima di fare la media"});
+K(1,15,"Solo A, perché in B al ma",{"1": "Solo B, perché la sua mediana è la più alta e supera di molto i 60 cm"});
+K(1,16,"Il valore descrive soprat",{"2": "Il valore è corretto, perché 300 accessioni bastano a rappresentare la specie"});
+K(1,18,"La prolina ha una coda lu",{"1": "L'altezza è la più irregolare, perché ha la media più grande delle tre variabili"});
+K(2,0,"Una linea per stolone che",{"0": "Una linea delle medie settimanali con le barre di errore standard"});
+K(2,2,"Controllare se la posizio",{"1": "Attribuire la differenza alla variabilità genetica fra i campioni di mais"});
+K(2,4,"Il turno serale resta sot",{"2": "Ogni valore mancante fa salire la media dei valori rimasti nel campione"});
+K(2,5,"Analizzi ciascun insieme ",{"1": "Calcoli la media dei 5 valori imputati e analizzi un solo insieme"});
+K(2,6,"Le quattro DS diventano u",{"1": "Le quattro medie restano diverse e alterano il confronto delle DS"});
+K(2,12,"La scrittura dei nomi: Cr",{"1": "Il numero di piante: Svevo va ridotta a 20 piante come le altre"});
+K(2,13,"Alcuni campi compaiono pi",{"1": "Alcuni campi mancano del tutto nella tabella delle analisi del suolo"});
+K(2,21,"Il log di un numero fra 0",{"2": "I valori negativi indicano semi vuoti o rotti: eliminarli è corretto"});
+K(3,0,"Il tempo di osservazione ",{"1": "Le visite ripetute allo stesso fiore richiedono una distribuzione normale"});
+K(3,6,"Una catena di Markov con ",{"2": "Una multinomiale sui conteggi totali delle quattro basi in ciascuna sequenza"});
+K(3,12,"Con 500 ripetizioni un ev",{"2": "Con 500 ripetizioni la stima è giusta, basta cambiare il seme casuale ogni volta"});
+K(3,21,"Diminuisce, perché il sit",{"2": "Resta uguale, perché il sito è sempre lungo 6 basi qualunque sia il genoma"});
+K(4,5,"L'anticipo è evidente, ma",{"1": "Il trattamento è inutile, perché il limite inferiore dell'IC è solo 2"});
+K(4,12,"Il confronto diretto fra ",{"1": "Una soglia più severa, che renda non significativo anche il trattamento A"});
+K(4,13,"Confrontare ancora entro ",{"1": "Scartare tutta la prima fila: un blocco deve avere sempre gruppi uguali"});
+K(5,4,"Mancano misure congiunte ",{"0": "Le due risposte hanno unità di misura diverse, mg/g e cm²"});
+K(5,5,"L'effetto medio della pot",{"1": "L'effetto medio della potatura è di +2 kg per pianta in entrambi i siti"});
+K(5,15,"Le trattate sono più bass",{"2": "Le trattate recuperano lo svantaggio iniziale già dalla seconda settimana"});
+K(5,17,"Il blocco fa parte del di",{"2": "Il blocco va tolto, perché un fattore non significativo non ha alcun effetto reale"});
+K(5,21,"Una combinazione delle du",{"2": "Le due ANOVA separate sono sbagliate, perché con due misure vanno fatte sui ranghi"});
+K(6,5,"OR 0,25 con IC da 0,125 a",{"1": "OR 0,25 con IC da 0,167 a 0,333"});
+K(6,12,"Lo scostamento viene sopr",{"1": "Lo scostamento viene soprattutto da B, che ha più piante sane dell'atteso"});
+K(6,17,"La riduzione assoluta è d",{"1": "La riduzione assoluta è del 50%: il consiglio dell'AI è quindi ben giustificato"});
+K(6,18,"Perché la quota di malate",{"1": "Perché 100 piante sono troppo poche per stimare con precisione una percentuale"});
+K(6,19,"I conteggi e il limite in",{"3": "Solo il p-value: con una cella a zero l'intervallo di confidenza è privo di senso"});
+K(6,21,"L'85% è dentro l'interval",{"3": "L'intervallo è troppo largo: per decidere serve un livello di confidenza del 99%"});
+K(7,1,"Diametro 18 cm e massa 72",{"0": "Diametro 0 cm e massa 0 g, cioè l'origine"});
+K(7,3,"0,018 perché i due test s",{"3": "0,050 perché si controlla anche una covariata"});
+K(7,6,"6 cm per A e 10 cm per B",{"3": "8 cm per A e 8 cm per B, come l'EC50"});
+K(7,20,"Controllare l'ora, l'ordi",{"3": "Passare al logaritmo della risposta, perché i residui non sono distribuiti normalmente"});
+K(7,22,"La seconda, perché il suo",{"2": "La prima, perché il suo intervallo contiene più valori plausibili"});
+K(8,2,"1,20 perché si combinano ",{"1": "0,60 perché il tasso è già corretto per il tempo"});
+K(8,12,"Una separazione completa ",{"2": "Una scala sbagliata: la gelata va standardizzata prima di stimare il modello"});
+K(8,15,"La seconda: 20 insetti da",{"3": "Sono equivalenti: la densità stimata è di 2 per cm² in entrambe le foglie"});
+K(8,20,"La velocità di crescita p",{"2": "La correlazione fra intercette e pendenze casuali", "3": "La varianza delle intercette casuali fra le piante"});
+K(9,5,"Tenere uniti i frutti di ",{"2": "Usare più fold interni, mantenendo però la divisione per singolo frutto"});
+K(9,12,"Provare un modello più fl",{"1": "Aumentare la regolarizzazione, perché c'è un chiaro overfitting"});
+K(9,16,"Un test su campi diversi:",{"2": "Riquadri più piccoli, così il set di training ne contiene molti di più"});
+K(9,20,"Scelgo su 150 piante e st",{"1": "Scelgo su tutte le 300 piante e stimo di nuovo il modello sulle stesse 300"});
+K(10,0,"Restano uguali quelle del",{"0": "Cambiano quelle della PCR, mentre restano invece uguali quelle della PLS"});
+K(10,4,"Le ordini lungo la curva ",{"1": "Ordini le cellule per distanza euclidea dall'origine della PCA"});
+K(10,13,"Metto in relazione le abb",{"1": "Leggo i loading delle specie, che la PCoA calcola già insieme agli assi"});
+K(10,14,"Con 4 campioni per gruppo",{"1": "Con 4 campioni per gruppo la PERMANOVA non si può proprio usare"});
+K(10,15,"Valgono ancora: contano l",{"3": "Non valgono: uno stress identico nelle due prove indica che l'algoritmo è bloccato"});
+K(10,19,"Non emerge un contributo ",{"n": "Dopo il calcio il pH aggiunge poco: servono quota esclusiva, condivisa e incertezza", "2": "Il calcio non conta: il suo effetto sparirebbe del tutto inserendolo nel modello dopo il pH"});
+K(11,0,"Holm non ne rifiuta nessu",{"0": "Holm e BH rifiutano tre ipotesi ciascuno, le prime tre"});
+K(11,10,"Gli input sono cambiati, ",{"1": "La relazione fra spettro e azoto è cambiata nella stessa misura degli input"});
+K(11,20,"Collocare la radice, per ",{"1": "Aumentare le repliche del bootstrap, per esempio fino a mille o diecimila"});
+K(11,23,"Combinare le stime degli ",{"1": "Combinare solo i 3 studi significativi, gli unici che hanno misurato l'effetto con successo"});
+K(11,25,"È una conferma tecnica: p",{"2": "Non è una conferma: la qPCR è meno precisa e meno sensibile del sequenziamento"});
+})();
+
 /* ===== Garanzia riferimenti StatLingo ===== */
 (function(){const ids=APP.books.map(b=>b.id);
  SECTIONS.forEach(sec=>sec.units.forEach(u=>{const bl=Object.entries(u.bk||{}).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ");
