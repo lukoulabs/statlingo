@@ -470,6 +470,16 @@ html[data-skin="cyber"] .daily.ok,html[data-skin="cyber"] .reward{border-color:v
 .opt.wrong:after,.mi.bad:after{content:"✗";float:right;padding-left:10px;font-weight:900}
 html[data-skin="cyber"] .hintb{border-color:var(--line2);color:var(--mut)}
 
+/* «Prova a intuire»: esercizio prima della spiegazione, colori ambra invece del rosso */
+.guessn{margin:.4rem 0 .2rem;padding:.55rem .75rem;border-radius:12px;background:#fff6d6;border:2px solid #ffd966;color:#7a5a00;font-size:.88rem;font-weight:700;text-transform:none;letter-spacing:0}
+.sheet.no.guess{background:#fff6d6}
+.sheet.no.guess .btn{background:#e8a400;box-shadow:0 4px 0 #b37e00}
+.sheet.no.guess .say{color:#7a5a00}
+html[data-skin="cyber"] .guessn{background:#1a1500;border:1px solid #ffc800;color:#ffd84d;box-shadow:0 0 12px rgba(255,200,0,.2)}
+html[data-skin="cyber"] .sheet.no.guess{background:#171200;border-color:#ffc800;box-shadow:0 -2px 22px rgba(255,200,0,.25)}
+html[data-skin="cyber"] .sheet.no.guess .btn{background:transparent;color:#ffd84d;border:1px solid #ffc800;box-shadow:0 0 10px rgba(255,200,0,.35)}
+html[data-skin="cyber"] .sheet.no.guess .say{color:#ffd84d}
+
 </style>
 </head>
 <body>
@@ -12285,6 +12295,496 @@ K(11,23,"Combinare le stime degli ",{"1": "Combinare solo i 3 studi significativ
 K(11,25,"È una conferma tecnica: p",{"2": "Non è una conferma: la qPCR è meno precisa e meno sensibile del sequenziamento"});
 })();
 
+/* ===== v13 (18/12): prerequisiti. Revisione Codex coverage/revisione_codex_2026-12-18_prerequisiti.md
+   (155 esercizi che chiedevano concetti non ancora spiegati) + 9 trovati da Claude.
+   Gli indici sono quelli del dump del 18/12: tutto si aggancia agli step presi PRIMA di ogni modifica,
+   quindi inserimenti e spostamenti non fanno slittare i riferimenti.
+   BEFORE = scheda prima dell'esercizio (formule e calcoli)
+   GUESS  = «🤔 Prova a intuire»: l'esercizio viene prima, non toglie vite, la scheda arriva subito dopo
+   MOVE   = esercizio spostato nella tappa dove il concetto è spiegato
+   Le schede nuove sono scritte per chi non ha mai aperto un libro di statistica (richiesta dell'utente).
+   Il riferimento di ogni scheda è quello dell'esercizio a cui serve. ===== */
+(function(){
+ const {U}=RV;
+ const SN={};SECTIONS.forEach(s=>s.units.forEach(u=>SN[u.id]=u.steps.slice()));
+ const S0=(id,k)=>{const st=SN[id]&&SN[id][k];if(!st)throw new Error("s25 step mancante "+id+"#"+k);return st;};
+ const where=st=>{for(const s of SECTIONS)for(const u of s.units){const i=u.steps.indexOf(st);if(i>=0)return [u,i];}throw new Error("s25 step sparito");};
+ const T=(kick,h,body,ref)=>({t:"teach",kick,h,body:body+REF(ref)});
+ const refOf=st=>(st.ref||"").replace(/<[^>]+>/g,"");
+ const BEFORE=(id,k,h,body,kick)=>{const st=S0(id,k);if(st.t==="teach")throw new Error("s25 BEFORE su scheda "+id+"#"+k);const [u,i]=where(st);u.steps.splice(i,0,T(kick||"In parole semplici",h,body,refOf(st)));};
+ const GUESS=(id,k,h,body)=>{const st=S0(id,k);if(st.t!=="quiz"&&st.t!=="match")throw new Error("s25 GUESS solo su quiz o abbinamenti "+id+"#"+k);
+  st.guess=true;const [u,i]=where(st);u.steps.splice(i+1,0,T("Ecco perché",h,body,refOf(st)));};
+ const MOVE=(id,k,to,after)=>{const st=S0(id,k);const [u,i]=where(st);u.steps.splice(i,1);const tu=U(to);
+  if(after==null){tu.steps.push(st);return;}const j=tu.steps.indexOf(S0(to,after));if(j<0)throw new Error("s25 MOVE ancora "+to+"#"+after);tu.steps.splice(j+1,0,st);};
+ const PS=(id,k,o)=>Object.assign(S0(id,k),o);
+ const OPT=(id,k,start,txt)=>{const st=S0(id,k),a=st.a||0;if(!String(st.opts[a]).startsWith(start))throw new Error("s25 giusta diversa "+id+"#"+k);st.opts=st.opts.slice();st.opts[a]=txt;};
+ const SAY=(id,k,say)=>{const st=S0(id,k);st.ai=Object.assign({},st.ai,{say});};
+ /* domanda d'apertura «Prova a intuire» all'inizio di una tappa, prima della prima scheda */
+ const OPEN=(id,q,opts,why,ref)=>{const u=U(id),j=u.steps.findIndex(x=>x.t==="teach");u.steps.splice(Math.max(0,j),0,{t:"quiz",q,opts,a:0,why,ref,guess:true});};
+
+ /* ================= 1. Descrivere i dati ================= */
+ OPEN("popcamp","Vuoi conoscere l'altezza media del grano in tutta la Puglia. Ne misuri 50 piante scelte a caso. Che cosa ottieni?",
+  ["Una stima: con altre 50 piante otterresti un numero un po' diverso","Il valore esatto per tutta la Puglia, se le piante sono scelte bene","Niente di utile: per sapere qualcosa servono tutte le piante","Il valore vero, purché le 50 piante vengano dallo stesso campo"],
+  "Le piante della Puglia sono la popolazione, le 50 misurate sono il campione. La media del campione è una stima: si avvicina al valore vero, ma cambia un po' da un campione all'altro.","ModernDive §7.2.1");
+ OPEN("vars","Il colore del fiore (bianco, rosa, viola) è scritto nel file come 1, 2, 3. Ha senso calcolare il «colore medio»?",
+  ["No: qui i numeri sono solo nomi, la media non vuol dire niente","Sì: 2,1 vuol dire che il fiore tipico è quasi rosa","Sì, ma solo se le piante misurate sono più di 30 per colore","Sì, purché i codici partano da 1 e siano consecutivi"],
+  "Un numero può essere una misura (altezza in cm) o solo un nome travestito da numero (colore 1, 2, 3). Il tipo di variabile decide quali calcoli hanno senso.","Field §1.5");
+ OPEN("center","Cinque vasi pesano 10, 11, 12, 13 e 100 g (l'ultimo è stato concimato per errore). Quale numero descrive meglio il vaso «tipico»?",
+  ["12 g, il valore che sta in mezzo","29,2 g, la media dei cinque vasi","100 g, perché è il valore più alto","55 g, a metà fra il minimo e il massimo"],
+  "La media (29,2 g) viene tirata su da un solo vaso strano. Il valore che sta in mezzo ai dati ordinati, la mediana, resta 12 g. Nella tappa vedrai quando usare l'una o l'altra.","Field §1.7.2");
+ OPEN("spread","Due varietà hanno la stessa altezza media, 50 cm. Nella A le piante vanno da 48 a 52 cm, nella B da 30 a 70 cm. Che cosa le distingue?",
+  ["Quanto le piante sono diverse fra loro: la B varia di più","Niente: con la stessa media le due varietà sono uguali","La A è più alta, perché i suoi valori sono più vicini a 50","La B è migliore, perché alcune piante arrivano a 70 cm"],
+  "La media dice dov'è il centro, non quanto i dati sono sparpagliati. Per questo servono le misure di dispersione, che vedrai in questa tappa.","Field §1.7.3");
+
+ MOVE("popcamp",14,"doe",1);
+ MOVE("popcamp",15,"clt",2);
+ PS("vars",8,{q:"Su 50 semi ne germinano 37. Quale informazione devi conservare per descrivere bene la germinazione?",
+  opts:["Il numero di germinati e il numero totale di semi","Solo la percentuale, 74%, che riassume già tutto","Solo il numero di germinati, 37, senza il totale","La media dei semi germinati per giorno di prova"],a:0,
+  why:"74% può venire da 37 su 50 o da 3 su 4: la stessa percentuale, ma la seconda è molto meno affidabile. Conservando germinati e totale sai su quanti semi poggia il numero. Più avanti questo dato si analizza con la distribuzione binomiale."});
+ MOVE("vars",10,"dummy_inter",null);
+ BEFORE("vars",11,"La media di una colonna fatta di 0 e 1",`<p>Spesso un sì/no si scrive con i numeri: 1 = germinato, 0 = non germinato.</p>
+<ul><li>Sommando la colonna conti gli 1, cioè i semi germinati</li>
+<li>Dividendo per il numero di semi ottieni la media</li>
+<li>Questa media è proprio la quota di germinati</li></ul>
+<p>Esempio: 0, 1, 1, 1 → somma 3, media 3/4 = 0,75. Il 75% dei semi è germinato.</p>`);
+ PS("vars",12,{q:"Gli stadi fenologici sono numerati 1, 2, 3 e 4. Prima di trattarli come numeri qualunque, che cosa chiedi all'AI di verificare?",
+  opts:["Se la distanza fra due stadi vicini si può considerare sempre uguale","Niente: se nel file sono numeri, sono misure come le altre","Se i valori sono salvati nel file come interi o con i decimali","Di moltiplicarli per 10, così le differenze diventano più precise"],a:0,
+  why:"Gli stadi sono in ordine, ma il passaggio da 1 a 2 può essere biologicamente molto diverso da quello da 3 a 4. Trattarli come numeri qualunque impone passi tutti uguali. Se non è sensato, si trattano come categorie ordinate."});
+ BEFORE("vars",13,"Come il programma legge le colonne",`<p>Quando importi un file, R scrive accanto a ogni colonna che tipo di dato ha capito:</p>
+<ul><li><b>chr</b> = testo (per esempio «WT», «mut1»)</li>
+<li><b>int</b> = numeri interi (1, 2, 3)</li>
+<li><b>num</b> = numeri con i decimali (12.4)</li></ul>
+<p>Trappola tipica: in italiano scriviamo 12,4 con la virgola, ma R si aspetta il punto (12.4). Se trova la virgola, legge «12,4» come testo e non può farci la media. Prima di qualsiasi calcolo controlla che le misure siano lette come numeri.</p>`);
+ BEFORE("center",5,"Trovare la mediana, passo per passo",`<ul><li>Metti i valori in fila, dal più piccolo al più grande</li>
+<li>Se sono in numero dispari, la mediana è quello che sta in mezzo</li>
+<li>Se sono in numero pari, è la media dei due che stanno in mezzo</li></ul>
+<p>Esempio dispari: 4, 9, 2 → in fila 2, 4, 9 → mediana 4.<br>Esempio pari: 2, 4, 6, 10 → (4 + 6) / 2 = 5.</p>`);
+ BEFORE("spread",9,"Il campo di variazione",`<p>È la misura di dispersione più semplice: il valore più grande meno il più piccolo.</p>
+<p>Esempio: piante alte 12, 15, 18 e 40 cm → 40 − 12 = 28 cm.</p>
+<p>Basta una sola pianta strana (qui quella da 40 cm) per gonfiarlo, perché dipende solo dai due estremi e ignora tutti gli altri valori.</p>`);
+ SAY("case2_describe",1,"Passo 1. Ho letto il file: ci sono 75 righe (una per mela) e il peso medio è 176,9 g.");
+ BEFORE("case2_describe",2,"Le righe doppie",`<p>Ogni mela dovrebbe avere un codice (id) diverso. Se lo stesso codice compare due volte, quella mela è stata registrata due volte.</p>
+<ul><li>Per scoprirlo si conta quante volte compare ogni codice: quelli che compaiono più di una volta sono doppioni</li>
+<li>Succede spesso quando si uniscono più fogli con il copia-incolla</li>
+<li>Prima di cancellare una riga controlla che le due copie siano davvero identiche: se sono diverse, c'è un errore da capire</li></ul>
+<p>Nell'output qui sotto l'AI ti dice quanti codici ripetuti ha trovato e quante righe ha ogni frutteto.</p>`);
+ PS("case2_describe",6,{model:"Togli le 15 righe duplicate di B dopo aver verificato che siano copie identiche, e annotalo. Poi, separatamente per ogni frutteto, riporta il numero di mele, la mediana con i quartili, la media e la DS del peso.",
+  check:["chiedo di togliere i doppioni dopo averli verificati, annotandolo","chiedo le statistiche per frutteto, non solo complessive","chiedo un valore tipico e una misura di dispersione","chiedo il numero di mele di ogni frutteto"]});
+
+ /* ================= 2. Esplorare e trasformare ================= */
+ MOVE("ggplot",11,"measurement_transforms",2);
+ OPT("ggplot",12,"Mostrare i singoli punti","Mostrare i singoli punti, per esempio sopra un boxplot: con 6 piante le barre nascondono i dati");
+ BEFORE("measurement_transforms",6,"Dal logaritmo al «quante volte»",`<p>Sulla scala logaritmica le differenze diventano rapporti, cioè «quante volte più grande».</p>
+<ul><li>Con il log in base 10: una differenza d corrisponde a 10 elevato a d</li>
+<li>d = 1 → 10 volte · d = 0,5 → circa 3,16 volte · d = 0,3 → circa 2 volte</li>
+<li>Con il log in base 2: una differenza di 1 vuol dire il doppio</li></ul>
+<p>Per tornare dalla scala log a quella originale si fa sempre l'operazione inversa: 10 elevato al valore (o 2 elevato al valore, se il log era in base 2).</p>`);
+ BEFORE("measurement_transforms",7,"Logaritmo naturale e percentuali",`<p>Più avanti vedrai i modelli che collegano una misura (il peso) a un'altra (l'azoto). Se il peso è preso in logaritmo naturale e il coefficiente dell'azoto vale b:</p>
+<ul><li>ogni unità di azoto in più moltiplica il peso per e elevato a b (e ≈ 2,718)</li>
+<li>la variazione percentuale esatta è 100 × (e<sup>b</sup> − 1)</li>
+<li>se b è piccolo (sotto 0,1 circa) basta 100 × b</li></ul>
+<p>Esempio: b = 0,10 → e<sup>0,10</sup> = 1,105 → +10,5% (l'approssimazione dice +10%).</p>`);
+ BEFORE("measurement_transforms",8,"Intervallo di confidenza, in breve",`<p>Quando stimi una media da poche piante non conosci il valore vero: un altro gruppo di piante darebbe un numero un po' diverso.</p>
+<p>L'<b>intervallo di confidenza al 95%</b> è una forchetta di valori plausibili per il valore vero, per esempio da 2,1 a 4,8. Imparerai a calcolarlo nella Sezione 4. Qui basta sapere che cos'è.</p>`);
+ MOVE("measurement_transforms",11,"multreg",2);
+ OPT("case_explore",7,"Annate molto diverse","Annate molto diverse: confronta le varietà dentro ogni annata. C nel 2023 ha solo 2 parcelle (grandine): lì il confronto è debole");
+ PS("case_explore",7,{why:"Il messaggio giusto dice che cosa l'esplorazione ha trovato e che cosa limita le conclusioni. Una media che mescola annate e parcelle mancanti confonde varietà, annata e grandine. Come mettere l'annata in un modello lo vedrai nelle Sezioni 5 e 7."});
+ PS("case_explore",8,{model:"Non posso ancora dire quale varietà rende di più. Le due annate sono molto diverse, quindi la media complessiva inganna: confronto le varietà dentro ciascun anno. Nel 2023 la varietà C ha solo 2 parcelle per la grandine, quindi lì il suo confronto è debole. Ti mando le medie per varietà e per annata, con il numero di parcelle.",
+  check:["non do una risposta secca basata sulla media complessiva","dico che le varietà vanno confrontate dentro ciascuna annata","segnalo il problema delle parcelle mancanti di C nel 2023","propongo il passo successivo (medie per annata, numero di parcelle)"]});
+
+ /* ================= 3. Probabilità ================= */
+ BEFORE("distros",3,"Contare le possibilità",`<p>Tre conti tornano spesso in statistica. Bastano le moltiplicazioni.</p>
+<ul><li><b>Quante coppie?</b> Con k oggetti, le coppie diverse sono k × (k − 1) / 2. Con 4 varietà: 4 × 3 / 2 = 6 coppie da confrontare</li>
+<li><b>Quanti ordini?</b> Mettere in fila n oggetti si può fare in n! modi (n! = n × (n − 1) × … × 1). Con 3 vasi: 3 × 2 × 1 = 6 ordini</li>
+<li><b>Quante combinazioni sì/no?</b> Se ognuno di p elementi può essere dentro o fuori, le combinazioni sono 2 elevato a p. Con 3 elementi: 2 × 2 × 2 = 8</li>
+<li><b>Almeno una volta:</b> se un evento ha probabilità p a ogni tentativo, la probabilità che succeda almeno una volta in n tentativi indipendenti è 1 − (1 − p)<sup>n</sup>. Con p = 0,05 e 10 tentativi: 1 − 0,95<sup>10</sup> ≈ 0,40</li></ul>`,"Base");
+ RV2.ADD("distros",RV.U("distros").steps.indexOf(S0("distros",3)),{t:"type",q:"Vuoi confrontare 5 varietà due a due. Quante coppie diverse ci sono?",num:10,tol:0,hint:"k × (k − 1) / 2",why:"5 × 4 / 2 = 10. Si divide per 2 perché confrontare A con B è lo stesso che confrontare B con A.",ref:"MSMB cap.1 · ISLR2 §13.1"});
+ BEFORE("simulation",3,"Probabilità cumulata e quantile",`<p>Sono due domande opposte sulla stessa distribuzione.</p>
+<ul><li><b>Probabilità cumulata</b>: dai un valore e chiedi «che probabilità c'è di stare sotto?». Esempio: probabilità che una pianta sia alta meno di 30 cm = 0,80</li>
+<li><b>Quantile</b>: dai una probabilità e chiedi «sotto quale valore sta questa quota?». Esempio: il valore sotto cui sta l'80% delle piante = 30 cm</li>
+<li><b>Probabilità di un singolo valore</b>: ha senso per i conteggi, per esempio la probabilità di avere esattamente 0 lesioni su una foglia</li></ul>`);
+ PS("simulation",5,{q:"Se il numero di mutazioni seguisse una Poisson con media 3, simuleresti 10.000 conteggi e conteresti quanti sono almeno 10. Ne trovi 9. Che cosa stima questa quota?",
+  opts:["La probabilità di contarne almeno 10 se il modello con media 3 è giusto","La probabilità che il modello con media 3 sia davvero quello giusto","La probabilità di contarne esattamente 10, né più né meno","La probabilità di contarne almeno 10 se il modello con media 3 è sbagliato"],a:0,
+  why:"La simulazione parte dal modello e conta quanto spesso succede l'evento: stima quindi una probabilità calcolata come se il modello fosse vero (qui circa 9 su 10.000). Non dice quanto è probabile il modello. Nella Sezione 4 questa idea diventerà il p-value."});
+ BEFORE("simulation",8,"Test, p-value e potenza in poche parole",`<p>Ti servono tre idee che vedrai per bene nella Sezione 4.</p>
+<ul><li>Un <b>test statistico</b> controlla se una differenza fra gruppi si può spiegare con il solo caso</li>
+<li>Il test dà un numero, il <b>p-value</b>. Se è piccolo (di solito sotto 0,05) la differenza è difficile da spiegare con il caso e si dice «significativa»</li>
+<li>Quando l'effetto in realtà non c'è, un buon test dà p sotto 0,05 solo circa 5 volte su 100: sono i falsi allarmi che accettiamo</li>
+<li>La <b>potenza</b> è la probabilità che il test trovi un effetto che esiste davvero. Con la simulazione la stimi così: inventi molti esperimenti con l'effetto che ti aspetti e conti quante volte il test dà p sotto 0,05</li></ul>`);
+ MOVE("mle",9,"modelsel",1);
+ PS("base_counts",8,{pairs:S0("base_counts",8).pairs.filter(p=>!/Markov/.test(p[1])),
+  why:"Il modello multinomiale fa da riferimento per la composizione e per le occorrenze dei motivi. La PWM aggiunge la struttura per posizione. La dipendenza fra basi vicine è il tema della prossima tappa."});
+ MOVE("base_counts",9,"effect",null);
+ MOVE("base_counts",10,"sequence_dependence",1);
+ MOVE("base_counts",11,"chisq",null);
+ BEFORE("case_probability",4,"Quanto è precisa una percentuale?",`<p>Una percentuale misurata su un campione di semi non è esatta: un altro campione darebbe un numero un po' diverso.</p>
+<ul><li>Per questo si riporta con un <b>intervallo di confidenza</b>, una forchetta di valori plausibili (per esempio dall'85% al 90%)</li>
+<li>Il calcolo più semplice (binomiale) assume che ogni seme sia indipendente dagli altri</li>
+<li>Se le piastre sono molto diverse fra loro, i semi della stessa piastra si somigliano: l'informazione vera è minore di quella che sembra e la forchetta va allargata</li></ul>`);
+ PS("case_probability",5,{q:"La simulazione assume che ogni seme germini con probabilità 0,877, uguale per tutte le piastre. Come leggi 0,84?",
+  opts:["In quelle condizioni circa 5 piastre su 6 passano il controllo","Il lotto passa il controllo con certezza, perché 0,84 è sopra 0,5","Il lotto ha l'84% di semi capaci di germinare, un po' sotto l'87,7%","L'84% dei semi germina entro i giorni previsti dal protocollo"],a:0,
+  why:"È la probabilità di superare la soglia se tutti i semi avessero la stessa probabilità di germinare. Le piastre reali variano più di così: piastre molto basse diventano più frequenti e la probabilità vera di passare tende a essere più bassa."});
+ PS("case_probability",8,{model:"Germinabilità stimata 87,7% (526 semi germinati su 600, in 12 piastre). Le piastre differiscono fra loro più di quanto ci si aspetterebbe dal caso, quindi la stima è meno precisa di quanto sembri. Un seme è risultato positivo al virus, ma con questa prevalenza un positivo è vero solo circa una volta su due: lo confermiamo con un test indipendente prima di decidere sul lotto.",
+  check:["riporto la stima con i numeri da cui viene (526 su 600)","dico che le piastre sono diverse fra loro e che questo rende la stima meno precisa","spiego che un solo positivo ha circa il 50% di probabilità di essere vero","propongo un test di conferma prima di scartare il lotto"]});
+ BEFORE("clt",8,"Tre parole che userai spesso",`<ul><li><b>Errore standard (SE)</b>: quanto «ballerebbe» la media se ripetessi l'esperimento con altre piante. Si calcola come DS / √n: con più piante la media balla meno</li>
+<li><b>Intervallo di confidenza</b>: una forchetta di valori plausibili per la media vera. Al 95% è circa la media ± 2 errori standard</li>
+<li><b>Ipotesi nulla e p-value</b>: si parte dall'idea «nessuna differenza» e ci si chiede quanto sarebbero strani i dati se fosse vera. Un p-value piccolo vuol dire dati strani per quell'idea</li></ul>
+<p>Esempio: 25 piante, media 40 cm, DS 10 cm → SE = 10/5 = 2 cm → forchetta circa da 36 a 44 cm. Tutto questo torna, con calma, nella Sezione 4.</p>`);
+
+ /* ================= 4. Inferenza ================= */
+ BEFORE("experimental_unit",7,"Che cosa fa un test, in breve",`<p>Il <b>t-test</b> confronta le medie di due gruppi e dà un p-value: più è piccolo, più la differenza è difficile da attribuire al caso. Lo studierai in questa sezione.</p>
+<p>Per il calcolo il test usa il numero di repliche: più repliche gli dici di avere, più si fida della differenza che vede. Per questo conta molto che cosa consideri una replica.</p>`);
+ BEFORE("experimental_unit",10,"Il vaso come «effetto casuale»",`<p>Quando le piante stanno in gruppi (vasi, bancali, parcelle), quelle dello stesso gruppo si somigliano. Un <b>modello misto</b> ne tiene conto con due tipi di effetti:</p>
+<ul><li><b>effetto fisso</b>: quello che vuoi stimare, per esempio il trattamento</li>
+<li><b>effetto casuale</b>: una differenza fra gruppi che non ti interessa in sé ma che c'è, per esempio fra un vaso e l'altro</li></ul>
+<p>Il modello divide la variabilità in due parti: la varianza <b>fra vasi</b> e quella <b>fra piante dello stesso vaso</b> (detta residua). La quota fra vasi è: fra vasi / (fra vasi + residua).</p>
+<p>Esempio: 3 e 1 → 3 / (3 + 1) = 0,75. Più la quota è alta, più le piante di un vaso sono quasi copie e valgono poco come repliche separate. I modelli misti completi sono nella Sezione 8.</p>`);
+ GUESS("bootstrap_ci",8,"Quando il bootstrap vede troppo poco",`<p>Il bootstrap ripesca più volte dai tuoi stessi dati per capire quanto varia la stima.</p>
+<ul><li>Con 5 piante può solo rimescolare quei 5 valori: non può immaginare piante più estreme di quelle che hai</li>
+<li>Così la variabilità sembra più piccola di quella vera e l'intervallo esce troppo stretto, cioè troppo sicuro</li>
+<li>Fare 10.000 ricampionamenti invece di 1.000 non aiuta: il problema sono i dati di partenza, servono più piante</li></ul>`);
+ BEFORE("hypothesis_tests",7,"Quale statistica per quale domanda?",`<p>Ogni test riassume i dati in un numero, la statistica, e la confronta con quello che ci si aspetterebbe dal caso.</p>
+<ul><li><b>t</b>: per confrontare due medie</li>
+<li><b>F</b>: per confrontare più medie insieme, o un modello intero</li>
+<li><b>χ²</b> (chi-quadro): per confrontare conteggi osservati e attesi in una tabella</li>
+<li><b>z</b>: per una proporzione con molti dati, dice di quanti errori standard la stima dista dal valore ipotizzato</li></ul>
+<p>Cambia il numero, lo schema resta lo stesso: statistica → p-value.</p>`);
+ MOVE("effect",6,"anova1",2);
+ BEFORE("normal",6,"Leggere un QQ-plot",`<p>Il QQ-plot mette i dati in fila e li confronta con quelli che avresti se fossero perfettamente normali (a campana).</p>
+<ul><li>Punti quasi su una retta: i dati sono circa normali</li>
+<li>Le due estremità che si allontanano in direzioni opposte, a forma di S: ci sono più valori estremi del previsto (code pesanti)</li>
+<li>Tutta la nuvola curvata da una parte: i dati sono asimmetrici</li>
+<li>Un solo punto lontanissimo: un valore anomalo da controllare</li></ul>
+<p>Guarda la forma generale, non il singolo punto un po' fuori.</p>`);
+ GUESS("normal",7,"Quando il test di normalità è troppo pignolo",`<ul><li>Con migliaia di piante il test di Shapiro-Wilk si accorge anche di scostamenti minuscoli, che in pratica non contano</li>
+<li>Con tante piante il t-test e l'ANOVA tollerano bene piccoli scostamenti dalla normalità, perché lavorano sulle medie (ricordi il teorema del limite centrale?)</li>
+<li>Per questo si guarda sempre il QQ-plot: se è quasi una retta, il p-value piccolo del test non è un problema</li>
+<li>Con poche piante succede il contrario: il test ha poca potenza e può non vedere problemi veri</li></ul>`);
+ BEFORE("nonparam2",11,"Perché con 4 piante per gruppo il p ha un minimo",`<p>Il test di Mann-Whitney guarda solo l'ordine delle piante, non i valori.</p>
+<ul><li>Con 8 piante, i modi di scegliere quali 4 vanno nel primo gruppo sono 70</li>
+<li>I casi più estremi sono 2: tutte le piante di un gruppo sopra tutte quelle dell'altro, o tutte sotto</li>
+<li>Per un test a due code il p più piccolo possibile è quindi 2/70 ≈ 0,029, anche se i gruppi sono separati perfettamente</li>
+<li>W conta in quanti confronti pianta contro pianta vince il primo gruppo: con 4 × 4 = 16 confronti, W = 16 vuol dire che ha vinto sempre</li></ul>`);
+ BEFORE("one_test",4,"Tre modi di generare dati simulati",`<ul><li><b>permute</b>: rimescola le etichette dei gruppi, come se il trattamento non contasse. Serve per i test fra gruppi</li>
+<li><b>bootstrap</b>: ripesca dai dati con reinserimento. Serve per gli intervalli di confidenza</li>
+<li><b>draw</b>: inventa dati nuovi dal valore dell'ipotesi nulla, per esempio lanciando una moneta con probabilità 0,5. Serve per i test su una proporzione</li></ul>`);
+ PS("robust",4,{q:"Confronti la biomassa di 2 genotipi: distribuzioni asimmetriche, varianze molto diverse, un paio di piante anomale. Che cosa scegli?",
+  opts:["Il test di Yuen, che confronta medie troncate","Un t-test classico senza controlli, che con due gruppi è robusto","Togliere a mano i valori anomali e poi fare il t-test","Confrontare solo le due piante più alte di ogni genotipo"],a:0,
+  why:"Il test di Yuen confronta medie troncate e non assume varianze uguali, quindi regge asimmetria e valori anomali. Togliere dati dopo averli visti, senza una regola dichiarata prima, è una forma di p-hacking."});
+ PS("robust",5,{pairs:S0("robust",5).pairs.map(p=>p[0]==="mediana"?["mediana","il valore centrale dei dati ordinati (la media dei due centrali se sono pari)"]:p)});
+ BEFORE("robust",7,"Troncare e winsorizzare",`<p>Due modi di limitare il peso dei valori estremi, per esempio al 20%:</p>
+<ul><li><b>Troncare</b>: togli il 20% dei valori più bassi e il 20% dei più alti, poi fai la media di quelli rimasti</li>
+<li><b>Winsorizzare</b>: non togli niente, ma sostituisci i valori estremi con il valore più vicino rimasto al centro. Il numero di dati non cambia</li></ul>
+<p>Esempio con 1, 5, 6, 7, 30 (20% = un valore per lato): troncando resta 5, 6, 7. Winsorizzando diventa 5, 5, 6, 7, 7.</p>`);
+ GUESS("robust",8,"Dalla media troncata alla mediana",`<p>Più alta è la quota che togli da ogni lato, più restano solo i valori centrali.</p>
+<ul><li>0% tolto: è la media normale</li>
+<li>20% tolto per lato: un compromesso molto usato</li>
+<li>Quasi il 50% per lato: resta solo il centro, cioè la mediana</li></ul>`);
+ OPT("case2_inference",6,"Trattamento fisso e scompartimento","Confrontare i trattamenti sulle medie dei bancali, con lo scompartimento come blocco");
+
+ /* ================= 5. ANOVA e disegni ================= */
+ BEFORE("anova1",6,"Dose come numero o come gruppi?",`<ul><li>Se la dose (0, 50, 100, 150) entra nel modello come <b>numero</b>, il modello cerca una sola retta: «per ogni kg in più, la resa cambia di tot». Usa un solo grado di libertà</li>
+<li>Se entra come <b>fattore</b> (gruppi), ogni dose ha la sua media, senza obbligo di stare su una retta. Con 4 dosi servono 4 − 1 = 3 gradi di libertà</li></ul>
+<p>I gradi di libertà, qui, contano quante cose il modello stima per quel fattore.</p>`);
+ MOVE("anova1",10,"contrasts",null);
+ MOVE("anova1",11,"posthoc",null);
+ BEFORE("posthoc",6,"Quante coppie ci sono?",`<p>Ogni gruppo si può confrontare con tutti gli altri. Con k gruppi ogni gruppo ha k − 1 avversari, ma confrontare A con B è lo stesso che confrontare B con A, quindi si divide per due:</p>
+<p><b>numero di coppie = k × (k − 1) / 2</b></p>
+<p>Esempio: 4 trattamenti → 4 × 3 / 2 = 6 confronti.</p>`);
+ BEFORE("contrasts",9,"Contrasti che si sovrappongono",`<p>Due contrasti sono <b>ortogonali</b> quando rispondono a domande del tutto separate: le loro somme dei quadrati si sommano senza contare due volte la stessa variabilità.</p>
+<p>Se non sono ortogonali possono comunque rispondere a domande biologiche valide, ma condividono in parte la stessa informazione: le loro stime sono legate e le somme dei quadrati in parte si sovrappongono.</p>`);
+ BEFORE("design",5,"Contare i gradi di libertà",`<p>I gradi di libertà contano quante informazioni indipendenti hai. Le osservazioni ne danno un certo numero, e ogni cosa che il modello stima ne consuma una parte.</p>
+<p>Disegno a blocchi con t trattamenti in b blocchi, una parcella per combinazione:</p>
+<ul><li>parcelle: t × b → gradi di libertà totali: t × b − 1</li>
+<li>trattamenti: t − 1 · blocchi: b − 1</li>
+<li>errore (quello che resta): (t − 1) × (b − 1)</li></ul>
+<p>Esempio: 3 trattamenti in 4 blocchi → 12 parcelle, 11 totali, 2 per i trattamenti, 3 per i blocchi, 2 × 3 = 6 per l'errore.</p>`);
+ GUESS("design",7,"Quando un blocco non ha posto per tutti",`<p>Se i trattamenti sono troppi per stare tutti in un blocco omogeneo, si usano <b>blocchi incompleti</b>: ogni blocco ne contiene solo alcuni.</p>
+<p>Non si scelgono a caso: un piano prestabilito (per esempio un disegno alpha o lattice) fa in modo che le coppie di trattamenti si incontrino in modo equilibrato, così tutti i confronti restano equi.</p>`);
+ BEFORE("splitplot",5,"L'errore delle parcelle grandi",`<p>Nello split-plot il fattore principale (per esempio l'irrigazione) è dato a parcelle grandi, divise poi in sottoparcelle per il secondo fattore.</p>
+<ul><li>Per il fattore principale le repliche sono le parcelle grandi, non le sottoparcelle</li>
+<li>A quel livello il disegno è un normale disegno a blocchi: con b blocchi e a livelli del fattore principale l'errore ha (b − 1) × (a − 1) gradi di libertà</li>
+<li>Le sottoparcelle non aumentano questi gradi di libertà</li></ul>`);
+ PS("manova",8,{q:"Due risposte, peso fresco e peso secco, hanno correlazione 0,99 (il massimo possibile è 1). Che cosa fai prima della MANOVA?"});
+
+ /* ================= 6. Dati categoriali ================= */
+ BEFORE("chisq",6,"Come si costruisce il chi-quadro",`<p>Per ogni cella della tabella confronti il conteggio osservato (O) con quello atteso se non ci fosse nessuna associazione (A):</p>
+<ul><li>contributo della cella = (O − A)² / A</li>
+<li>χ² = la somma dei contributi di tutte le celle</li>
+<li>gradi di libertà di una tabella con r righe e c colonne = (r − 1) × (c − 1): una volta fissati i totali, l'ultima riga e l'ultima colonna sono obbligate</li></ul>
+<p>Esempio: O = 12, A = 8 → (12 − 8)² / 8 = 16/8 = 2. Una tabella 2 × 3 ha (2 − 1) × (3 − 1) = 2 gradi di libertà.</p>`,"Come si calcola");
+ BEFORE("chisq",8,"Quali celle spiegano il risultato?",`<p>Il χ² dice solo che qualcosa non torna nella tabella. Per sapere dove si guardano i <b>residui standardizzati</b> di ogni cella:</p>
+<ul><li>positivo: più osservazioni del previsto · negativo: meno del previsto</li>
+<li>oltre circa +2 o sotto −2: la cella merita attenzione</li></ul>`);
+ BEFORE("case2_categorical",3,"Quante osservazioni valgono davvero?",`<p>Se i semi della stessa piastra si somigliano, 25 semi di una piastra non valgono come 25 semi presi da piastre diverse.</p>
+<ul><li>L'<b>effetto del disegno</b> dice quante volte l'incertezza è più grande rispetto a semi tutti indipendenti</li>
+<li>Numero equivalente di semi indipendenti = numero di semi / effetto del disegno</li></ul>
+<p>Esempio: 100 semi con effetto del disegno 4 → valgono come 100 / 4 = 25 semi indipendenti.</p>`);
+
+ /* ================= 7. Correlazione e regressione ================= */
+ BEFORE("correlation",10,"Altre due correlazioni",`<ul><li><b>Tau di Kendall</b>: guarda le coppie di osservazioni e conta se vanno nello stesso verso (tutte e due più alte o tutte e due più basse). Utile con pochi dati e molti valori uguali</li>
+<li><b>Punto-biseriale</b>: è la normale correlazione di Pearson quando una delle due variabili è 0/1 (per esempio malata o sana) e l'altra è continua</li></ul>`);
+ MOVE("multreg",10,"diagnostics",null);
+ OPT("multreg",12,"Temperatura e precipitazioni sono quasi ridondanti","Temperatura e precipitazioni sono quasi ridondanti: tenerne una oppure combinarle in un solo indice");
+ BEFORE("partialcor",3,"Calcolare la correlazione parziale",`<p>Vuoi la correlazione fra X e Y togliendo l'effetto di una terza variabile Z. Ti servono le tre correlazioni semplici:</p>
+<p><b>r(XY·Z) = [r(XY) − r(XZ) × r(YZ)] / √[(1 − r(XZ)²) × (1 − r(YZ)²)]</b></p>
+<ul><li>sopra: togli la parte della correlazione che passa attraverso Z</li>
+<li>sotto: riporti il risultato sulla scala da −1 a 1</li></ul>
+<p>Esempio: r(XY) = 0,5, r(XZ) = 0,4, r(YZ) = 0,5 → (0,5 − 0,2) / √(0,84 × 0,75) = 0,3 / 0,79 ≈ 0,38.</p>`,"Come si calcola");
+ MOVE("diagnostics",5,"nonlinear",0);
+ BEFORE("diagnostics",9,"Il grafico Scale-Location",`<p>Mostra quanto sono grandi i residui (senza segno) al variare dei valori previsti dal modello.</p>
+<ul><li>Una fascia di larghezza circa costante: la variabilità è simile ovunque, bene</li>
+<li>Una fascia che si allarga verso destra: la variabilità cresce con i valori previsti</li></ul>`);
+ GUESS("nonlinear",4,"Quando una curva impara anche il rumore",`<p>Un modello molto flessibile (per esempio un polinomio di grado alto) può piegarsi fino a passare vicino a ogni punto.</p>
+<ul><li>Così però segue anche le oscillazioni dovute al caso, che in un nuovo campione non ci saranno</li>
+<li>Questo si chiama <b>overfitting</b>: va benissimo sui dati che ha visto e male su dati nuovi</li>
+<li>Regola pratica: più parametri ha il modello rispetto ai punti, più il rischio cresce. Con 15 punti un grado 10 è quasi un parametro per punto</li></ul>`);
+ MOVE("nonlinear",9,"growth_curve_shape",null);
+ BEFORE("nonlinear",10,"Quanti coefficienti ha un polinomio?",`<p>Un polinomio di grado d contiene le potenze di x da 1 fino a d, più l'intercetta (il valore di partenza).</p>
+<ul><li>grado 1 (retta): β₀ + β₁x → 2 coefficienti</li>
+<li>grado 2 (parabola): β₀ + β₁x + β₂x² → 3 coefficienti</li>
+<li>in generale: d + 1 coefficienti</li></ul>`);
+ MOVE("nonlinear",11,"biasvar",null);
+ BEFORE("doseresp",8,"Dosi in progressione geometrica",`<p>Ogni dose si ottiene moltiplicando la precedente sempre per lo stesso fattore.</p>
+<p>Esempio con partenza 2 e fattore 2: 2, 4, 8, 16, 32. La dose numero k vale partenza × fattore<sup>k − 1</sup>: la quinta è 2 × 2⁴ = 32.</p>
+<p>Su una scala logaritmica queste dosi stanno a distanze uguali, ed è lì che le curve dose-risposta si leggono meglio.</p>`);
+ SAY("case_regression",3,"Passo 3. Posso usare un polinomio di grado 6, che passa esattamente per le 7 medie, oppure un quadratico, oppure un modello lineare-plateau (una retta che sale e poi diventa piatta).");
+ GUESS("case_regression",5,"Resa massima e convenienza",`<ul><li>Ogni kg di azoto costa. Vicino alla resa massima la curva è quasi piatta: gli ultimi kg aggiungono pochissima resa</li>
+<li>La <b>dose economica ottimale</b> è quella in cui il grano in più prodotto dall'ultimo kg di azoto vale quanto il kg di azoto stesso</li>
+<li>Se l'azoto costa qualcosa, questa dose sta sempre un po' sotto quella di resa massima</li></ul>`);
+
+ /* ================= 8. GLM e modelli misti ================= */
+ PS("glm_families",10,{pairs:S0("glm_families",10).pairs.map(p=>/Bernoulli/.test(p[1])?[p[0],"binomiale con una sola prova (sì/no)"]:p)});
+ MOVE("mixed",5,"growth_residual_dependence",null);
+ BEFORE("mixed",6,"Quanto si somigliano le parcelle dello stesso blocco?",`<p>Ricordi la quota di variabilità fra vasi? Si chiama <b>correlazione intraclasse</b> (ICC):</p>
+<p><b>ICC = varianza fra gruppi / (varianza fra gruppi + varianza residua)</b></p>
+<ul><li>vicina a 0: le osservazioni dello stesso gruppo non si somigliano più di due prese a caso</li>
+<li>vicina a 1: dentro un gruppo sono quasi copie</li></ul>
+<p>Esempio: 1 fra gruppi e 3 residua → 1 / (1 + 3) = 0,25.</p>`,"Come si calcola");
+ GUESS("mixed",7,"Perché le stime si avvicinano alla media",`<p>Un modello misto stima ogni gruppo usando sia i suoi dati sia quello che sa da tutti gli altri gruppi.</p>
+<ul><li>Un blocco con tante parcelle si fida soprattutto dei propri dati</li>
+<li>Un blocco con poche parcelle ha una media grezza poco affidabile: il modello la avvicina alla media generale</li>
+<li>Questo avvicinamento si chiama <b>shrinkage</b> (restringimento) e rende le stime dei gruppi piccoli più stabili</li></ul>`);
+ BEFORE("mixed",8,"ML o REML?",`<p>Sono due modi di stimare un modello misto.</p>
+<ul><li><b>REML</b> (l'impostazione di base): stima meglio le varianze ed è quella da riportare</li>
+<li><b>ML</b>: serve quando confronti due modelli che hanno <b>effetti fissi diversi</b>, perché solo con ML i due risultati sono confrontabili. In lmer si scrive REML = FALSE</li></ul>`);
+ BEFORE("mixed",9,"Come si scrivono gli effetti casuali",`<p>Nella formula di lme4 la barra | separa «che cosa varia» da «fra quali gruppi».</p>
+<ul><li><b>(1 | blocco)</b>: ogni blocco ha il suo livello di partenza</li>
+<li><b>(1 | bancale/vaso)</b>: vasi dentro bancali (annidati: ogni vaso sta in un solo bancale)</li>
+<li><b>(1 | genotipo) + (1 | anno)</b>: due raggruppamenti incrociati, ogni genotipo compare in ogni anno</li>
+<li><b>(tempo | pianta)</b>: ogni pianta ha il suo livello di partenza e la sua velocità di crescita</li></ul>`);
+ GUESS("growth_curve_shape",8,"Leggere una curva di crescita a S",`<ul><li><b>Asintoto</b>: l'altezza verso cui la pianta tende alla fine</li>
+<li><b>Punto di flesso</b>: il momento in cui cresce più in fretta, a metà della salita</li>
+<li><b>Scala</b>: quanto è graduale o ripida la salita</li>
+<li>Un'<b>intercetta casuale per pianta</b> lascia a ogni pianta il suo livello di partenza</li></ul>`);
+ BEFORE("growth_residual_dependence",6,"Correlazione costante o che si spegne",`<p>Due misure della stessa pianta si somigliano. Come cambia questa somiglianza con il tempo che le separa?</p>
+<ul><li><b>Simmetria composta</b> (solo intercetta casuale): la somiglianza è uguale per misure a 1 settimana o a 10 settimane di distanza</li>
+<li><b>AR(1)</b>: le misure vicine si somigliano molto, quelle lontane sempre meno</li></ul>`);
+ BEFORE("growth_residual_dependence",8,"Quando la variabilità cambia nel tempo",`<p>Le piante a volte diventano più diverse fra loro nelle ultime settimane: la dispersione delle misure cresce con il tempo.</p>
+<p>Nel pacchetto nlme, <b>varIdent</b> stima una varianza diversa per ogni tempo di misura. Riguarda quanto sono sparse le misure, non quanto si somigliano nel tempo (quello è l'AR(1)).</p>`);
+ BEFORE("case2_glm",6,"Separazione e parcelle nello stesso modello",`<ul><li>La varietà V3 non ha nessuna pianta malata: la logistica normale stima un effetto infinito (è la separazione)</li>
+<li>Le piante stanno in parcelle, che vanno messe come effetto casuale</li>
+<li>Un modello logistico <b>gerarchico</b> con prior debolmente informative fa le due cose insieme: la parcella entra come effetto casuale e le prior (ipotesi di partenza prudenti sui coefficienti) impediscono stime infinite</li>
+<li>Poi si controlla quanto il risultato cambia con prior diverse</li></ul>`);
+
+ /* ================= 9. Apprendimento statistico ================= */
+ BEFORE("ml_intro",7,"Il limite di ogni previsione",`<ul><li>L'<b>errore quadratico medio</b> (MSE) è la media dei quadrati degli errori: (osservato − previsto)²</li>
+<li>Pensa che ogni misura sia «regola vera + rumore»: Y = f(X) + ε</li>
+<li>Anche conoscendo la regola vera f, il rumore ε resta: la sua varianza, Var(ε), è un errore che nessun modello può togliere. Si chiama <b>errore irriducibile</b></li></ul>
+<p>Esempio: se Var(ε) = 9, nessun modello avrà un MSE di test sotto 9.</p>`);
+ MOVE("ml_intro",8,"regularization",null);
+ GUESS("ml_intro",10,"Chi impara e da quali dati",`<ul><li><b>Supervisionato</b>: ogni campione ha la risposta giusta (l'etichetta) da cui imparare</li>
+<li><b>Non supervisionato</b>: nessuna etichetta, si cercano gruppi o strutture</li>
+<li><b>Semi-supervisionato</b>: poche etichette e tanti dati senza. Utile quando etichettare costa molto</li>
+<li>L'<b>algoritmo</b> è la ricetta che impara, il <b>modello</b> è il risultato della ricetta applicata ai tuoi dati</li></ul>`);
+ PS("biasvar",6,{q:"In un punto: distorsione (bias) della previsione = 2, varianza della previsione = 3, errore irriducibile (il rumore, Var(ε)) = 1. Quanto vale l'errore quadratico atteso di test?"});
+ MOVE("biasvar",7,"knn",null);
+ PS("biasvar",9,{q:"40 piante, 20.000 geni misurati: un classificatore separa perfettamente sane e malate nei dati di addestramento. Basta per dire che funzionerà su piante nuove?",
+  opts:["No: con molte più variabili che piante la separazione perfetta è quasi scontata","Sì: una separazione perfetta vuol dire che il classificatore ha capito la malattia","Sì, se i geni scelti dal classificatore hanno un senso biologico noto","Sì, purché il p-value del modello sia molto piccolo"],a:0,
+  why:"Con molte più variabili che piante si trova quasi sempre una combinazione che separa i gruppi, anche con etichette messe a caso. Solo un test su piante mai viste dice se il classificatore funziona."});
+ BEFORE("resampling",6,"Chi resta fuori dal bootstrap?",`<p>Un campione bootstrap si fa estraendo n volte dai tuoi n dati, rimettendo ogni volta dentro quello estratto.</p>
+<ul><li>A ogni estrazione una certa pianta ha probabilità 1 − 1/n di non essere presa</li>
+<li>Su n estrazioni, la probabilità che non venga mai presa è (1 − 1/n)<sup>n</sup></li></ul>
+<p>Esempio con n = 10: 0,9<sup>10</sup> ≈ 0,35. Con n grande il valore si avvicina a 0,37.</p>`,"Come si calcola");
+ GUESS("resampling",8,"I limiti di una sola divisione",`<ul><li>Con una sola divisione il risultato dipende molto da quali piante sono finite in validazione: un'altra divisione darebbe un numero diverso</li>
+<li>Il modello impara solo da metà dei dati, quindi sbaglia un po' di più di quello che userai alla fine, allenato su tutto: l'errore stimato è pessimista</li>
+<li>La validazione incrociata (cross-validation) ripete la divisione più volte e attenua entrambi i problemi</li></ul>`);
+ BEFORE("resampling",10,"Perché lasciare fuori un solo caso può tradire",`<ul><li>Nella LOOCV ogni modello si allena su tutte le piante tranne una</li>
+<li>Due modelli successivi condividono quasi tutti i dati di addestramento, quindi sono quasi uguali e sbagliano in modo simile</li>
+<li>Fare la media di errori così simili riduce poco l'incertezza: la stima finale resta più instabile di quella della CV a 10 gruppi</li></ul>`);
+ BEFORE("modelsel",7,"Quanti modelli si possono costruire?",`<p>Ogni predittore può essere dentro o fuori dal modello: due possibilità per ognuno.</p>
+<p>Con p predittori le combinazioni sono 2 × 2 × … × 2 = <b>2<sup>p</sup></b>, compreso il modello senza predittori.</p>
+<p>Esempio: 3 predittori → 2³ = 8 modelli. Il numero esplode in fretta.</p>`);
+ GUESS("modelsel",10,"Selezione in avanti",`<ul><li>Si parte dal modello vuoto e a ogni passo si aggiunge il predittore che migliora di più</li>
+<li>Quello che è entrato non esce più: le scelte fatte restano</li>
+<li>Per questo può perdere il modello migliore. Per esempio i due predittori migliori insieme possono non contenere il migliore da solo</li></ul>`);
+ GUESS("evaluation",10,"Quando il classificatore ordina al contrario",`<ul><li>L'AUC misura quanto spesso un caso positivo riceve un punteggio più alto di un negativo. 0,5 = a caso, 1 = sempre</li>
+<li>Se inverti i punteggi, le coppie giuste diventano sbagliate e viceversa: l'AUC diventa 1 − AUC</li>
+<li>Un'AUC di 0,30 quindi contiene informazione: ordina al contrario, spesso per un'etichetta invertita</li></ul>`);
+ BEFORE("evaluation",11,"Quanto sbagliano le previsioni?",`<p>L'<b>RMSE</b> si calcola in quattro passi:</p>
+<ul><li>per ogni pianta: errore = osservato − previsto</li>
+<li>eleva ogni errore al quadrato (così i negativi diventano positivi)</li>
+<li>fai la media dei quadrati</li>
+<li>prendi la radice quadrata</li></ul>
+<p>Esempio: errori 3 e −3 → quadrati 9 e 9 → media 9 → RMSE = 3. È nelle stesse unità della risposta.</p>`,"Come si calcola");
+ BEFORE("knn",5,"Misurare la distanza fra due punti",`<p>La <b>distanza euclidea</b> è la distanza «col righello».</p>
+<ul><li>per ogni variabile calcola la differenza fra i due punti</li>
+<li>eleva al quadrato e somma</li>
+<li>prendi la radice quadrata</li></ul>
+<p>Esempio: (0, 0) e (6, 8) → √(36 + 64) = √100 = 10.</p>`,"Come si calcola");
+ GUESS("classif",4,"Controllare la profondità di un albero",`<ul><li>Un albero molto profondo continua a dividere finché ogni foglia contiene pochissime piante: finisce per imparare il rumore (overfitting)</li>
+<li>La <b>potatura</b> taglia le divisioni meno utili e lascia un albero più semplice</li>
+<li>Quanto potare si sceglie con la validazione incrociata. In alternativa si fa la media di molti alberi (random forest)</li></ul>`);
+ BEFORE("classif",6,"Quanto è puro un nodo?",`<p>Un albero cerca divisioni che separano bene le classi. L'<b>indice di Gini</b> misura quanto è mescolato un gruppo:</p>
+<p><b>Gini = 1 − (somma dei quadrati delle proporzioni di ogni classe)</b></p>
+<ul><li>tutte di una classe: 1 − 1² = 0 (puro)</li>
+<li>metà e metà: 1 − (0,25 + 0,25) = 0,5 (il più mescolato con due classi)</li>
+<li>3 malate e 1 sana: 1 − (0,5625 + 0,0625) = 0,375</li></ul>
+<p><b>Guadagno di una divisione</b> = Gini del gruppo di partenza − media dei Gini dei due gruppi nuovi, pesata per quante piante hanno.</p>`,"Come si calcola");
+ BEFORE("classif",9,"Alberi per risposte numeriche",`<p>Un <b>albero di regressione</b> divide le piante in foglie con valori simili della risposta (per esempio la resa).</p>
+<p>Per una pianta nuova si guarda in quale foglia cade e si prevede la <b>media</b> delle piante di addestramento in quella foglia.</p>
+<p>Esempio: foglia con rese 3, 4 e 5 → previsione 4.</p>`);
+ GUESS("classif",10,"Due modi di misurare l'importanza",`<ul><li><b>Importanza per impurità</b>: somma quanto una variabile ha migliorato le divisioni. Una variabile con tantissimi livelli offre tantissimi tagli possibili e qualcuno funziona anche per caso: viene favorita</li>
+<li><b>Importanza per permutazione</b>: rimescola i valori della variabile e guarda quanto peggiorano le previsioni. È più affidabile</li></ul>`);
+ BEFORE("svm",5,"La distanza da un confine",`<p>Un confine dritto si scrive a·x₁ + b·x₂ + c = 0. Per sapere quanto un punto ne dista:</p>
+<ul><li>metti le coordinate del punto nella parte a sinistra</li>
+<li>prendi il valore senza segno</li>
+<li>dividi per √(a² + b²)</li></ul>
+<p>Esempio: confine x₁ + x₂ − 2 = 0, punto (3, 3) → |3 + 3 − 2| / √2 = 4 / 1,41 ≈ 2,83. Il segno, prima di toglierlo, dice da che parte sta il punto.</p>`,"Come si calcola");
+ GUESS("svm",8,"Molte variabili, pochi campioni",`<ul><li>Quando le variabili sono molte più dei campioni, quasi sempre esiste già un confine dritto (un iperpiano) che separa le classi di addestramento</li>
+<li>Un kernel flessibile aggiunge solo instabilità: si prova prima il kernel lineare</li>
+<li>La separazione perfetta sul training può essere casuale: si controlla sempre con la validazione</li></ul>`);
+ BEFORE("neural_training",5,"Come calcola un neurone",`<ul><li>moltiplica ogni ingresso per il suo peso</li>
+<li>somma i prodotti e aggiunge un numero fisso, il bias: z = w₁x₁ + w₂x₂ + b</li>
+<li>applica la funzione di attivazione. La ReLU tiene z se è positivo e dà 0 se è negativo</li></ul>
+<p>Esempio: pesi (1, 2), bias −1, ingressi (3, 1) → z = 3 + 2 − 1 = 4 → ReLU = 4.</p>`,"Come si calcola");
+ GUESS("neural_architectures",3,"Come un transformer legge una sequenza",`<p>Il meccanismo chiave del transformer si chiama <b>attenzione</b>.</p>
+<ul><li>Ogni posizione della sequenza può «guardare» tutte le altre e decidere quanto pesa ciascuna</li>
+<li>Così una base del DNA può essere letta tenendo conto anche di regioni lontane, non solo di quelle vicine</li></ul>`);
+ BEFORE("neural_architectures",5,"Reti dense per le tabelle",`<p>In uno strato <b>denso</b> ogni unità riceve tutti i valori dello strato precedente. Non presume nessun ordine fra le colonne.</p>
+<p>Per questo va bene per tabelle di caratteristiche senza vicinanza spaziale o temporale, a patto di avere molti esempi. Con pochi dati un modello semplice spesso funziona meglio.</p>`);
+ GUESS("neural_architectures",13,"Filtri che scorrono lungo il DNA",`<p>Una <b>CNN 1D</b> fa scorrere lo stesso piccolo filtro lungo la sequenza, posizione dopo posizione.</p>
+<p>Così riconosce un motivo corto (per esempio un sito di legame) ovunque compaia, all'inizio o alla fine della sequenza.</p>`);
+ OPT("case_ml",3,"Una metrica sensibile alla classe rara","Una metrica che guardi le malate, come la sensibilità a una specificità fissata");
+ BEFORE("case_ml",8,"Quando il modello cambia serra",`<ul><li>Si confrontano le probabilità previste con quello che succede davvero sui nuovi dati etichettati</li>
+<li>Se il modello ordina ancora bene le foglie ma le probabilità sono tutte spostate, basta <b>ricalibrarle</b> o cambiare la soglia</li>
+<li>Se è cambiato il legame fra spettri e malattia, serve <b>riaddestrare</b> il modello con dati nuovi</li></ul>`);
+
+ /* ================= 10. Multivariata ================= */
+ BEFORE("pca",7,"Autovalori e varianza spiegata",`<ul><li>Ogni componente principale ha un <b>autovalore</b>: quanta varianza dei dati riassume</li>
+<li>Con p variabili standardizzate ognuna ha varianza 1, quindi la varianza totale è p</li>
+<li>Percentuale spiegata = autovalore / varianza totale × 100</li></ul>
+<p>Esempio: 5 variabili standardizzate, PC1 con autovalore 2 → 2 / 5 = 40%. Una PC con autovalore sotto 1 riassume meno di una singola variabile.</p>`,"Come si calcola");
+ GUESS("pca",8,"Il verso di una componente è arbitrario",`<p>Una componente principale è una direzione, come una retta: si può percorrere in un verso o nell'altro.</p>
+<p>Se un programma gira il verso, cambiano insieme i segni dei loading e dei punteggi. Le distanze fra campioni, i gruppi e la varianza spiegata restano identici.</p>`);
+ BEFORE("pca",10,"Dove si piega lo scree plot?",`<p>Lo scree plot mostra la varianza spiegata da ogni componente, in ordine.</p>
+<p>Di solito scende ripido e poi si appiattisce. Il punto in cui si piega, il <b>gomito</b>, suggerisce quante componenti guardare per prime. È un'indicazione, non una regola fissa.</p>`);
+ BEFORE("pcr_pls",4,"E se tengo tutte le componenti?",`<p>Le componenti principali sono solo un nuovo sistema di coordinate per gli stessi predittori.</p>
+<p>Tenendole tutte non butti via niente: hai la stessa informazione di partenza, e la PCR dà le stesse previsioni della regressione con tutti i predittori. Il vantaggio della PCR viene solo tenendone meno.</p>`);
+ BEFORE("distances",5,"La distanza euclidea",`<p>È la distanza «col righello», e vale per qualsiasi numero di variabili:</p>
+<ul><li>per ogni variabile, differenza fra i due campioni</li>
+<li>somma dei quadrati delle differenze</li>
+<li>radice quadrata</li></ul>
+<p>Esempio: (1, 1, 1) e (3, 1, 2) → √(4 + 0 + 1) = √5 ≈ 2,24.</p>`,"Come si calcola");
+ BEFORE("distances",6,"Calcolare Bray-Curtis",`<p>La dissimilarità di <b>Bray-Curtis</b> confronta le abbondanze delle specie in due campioni:</p>
+<ul><li>per ogni specie, differenza delle abbondanze senza segno</li>
+<li>somma queste differenze</li>
+<li>dividi per il totale delle abbondanze dei due campioni</li></ul>
+<p>Esempio: A (4, 0, 6) e B (2, 2, 6) → (2 + 2 + 0) / (10 + 10) = 0,2. Va da 0 (identici) a 1 (nessuna specie in comune).</p>`,"Come si calcola");
+ BEFORE("betadisper",7,"Dispersione e gruppi di dimensioni diverse",`<p>Se un gruppo è molto più sparpagliato dell'altro, la PERMANOVA può confondere questa differenza di dispersione con una differenza di posizione.</p>
+<p>Il problema peggiora quando i gruppi hanno numerosità molto diverse. Per questo si controllano sempre le dispersioni (betadisper) e si guarda la mappa dei campioni.</p>`);
+ BEFORE("clustering",5,"Centroide e compattezza di un gruppo",`<ul><li>Il <b>centroide</b> di un gruppo è la media dei suoi punti. Con più variabili si fa la media di ogni variabile</li>
+<li>La <b>somma dei quadrati entro il gruppo</b> misura quanto è compatto: per ogni punto, distanza dal centroide al quadrato, poi somma</li></ul>
+<p>Esempio: punti 2, 6 e 7 → centroide (2 + 6 + 7) / 3 = 5. Somma dei quadrati: 9 + 1 + 4 = 14.</p>`,"Come si calcola");
+ BEFORE("clustering",12,"Leggere la silhouette",`<p>Per ogni punto la <b>silhouette</b> confronta quanto è vicino al proprio gruppo rispetto al gruppo più vicino.</p>
+<ul><li>vicina a 1: il punto sta bene nel suo gruppo</li>
+<li>vicina a 0: sta a cavallo fra due gruppi</li>
+<li>negativa: forse è nel gruppo sbagliato</li></ul>
+<p>Fra diversi numeri di gruppi si preferisce di solito quello con la silhouette media più alta.</p>`);
+ BEFORE("dbscan_gmm",10,"Quanti parametri ha una mistura?",`<p>Una mistura di K campane (gaussiane) su una sola variabile ha, per ogni campana, una media, una varianza e un peso.</p>
+<ul><li>medie: K · varianze: K</li>
+<li>pesi: sommano a 1, quindi l'ultimo è obbligato e quelli liberi sono K − 1</li></ul>
+<p>Esempio: 3 campane → 3 + 3 + 2 = 8 parametri.</p>`,"Come si calcola");
+ GUESS("som_lle",9,"Quanto deve essere locale il vicinato?",`<p>LLE ricostruisce una superficie curva a pezzetti, usando per ogni punto i suoi k vicini come se fossero su un piano.</p>
+<p>Se k è enorme, il «vicinato» copre zone con curvature diverse: le curve si perdono e il risultato somiglia a una proiezione piatta. Se k è troppo piccolo, la mappa si spezza in pezzi staccati.</p>`);
+ BEFORE("pseudotime",10,"Spearman calcolato a mano",`<p>Se non ci sono valori uguali:</p>
+<ul><li>per ogni osservazione, d = differenza fra i due ranghi</li>
+<li>somma i d al quadrato</li>
+<li>ρ = 1 − 6 × Σd² / [n × (n² − 1)]</li></ul>
+<p>Esempio: 3 osservazioni con ranghi (1, 2, 3) e (1, 3, 2) → d = 0, −1, 1 → Σd² = 2 → 1 − 12 / 24 = 0,5.</p>`,"Come si calcola");
+ BEFORE("distance_matrix_comparison",5,"Coppie e riordinamenti",`<ul><li>Con n popolazioni, le distanze diverse in una matrice sono n × (n − 1) / 2: ogni coppia compare due volte e la diagonale (una popolazione con sé stessa) non conta</li>
+<li>I modi di riordinare n oggetti sono n! = n × (n − 1) × … × 1. Nel test di Mantel si riordinano insieme righe e colonne</li></ul>
+<p>Esempio: 4 popolazioni → 4 × 3 / 2 = 6 distanze, 4! = 24 riordinamenti.</p>`,"Come si calcola");
+ GUESS("paired_omics_tables",5,"Quando la correlazione canonica è troppo facile",`<p>La CCA cerca le combinazioni di variabili delle due tabelle più correlate fra loro.</p>
+<p>Con moltissime variabili e pochi campioni trova sempre combinazioni quasi perfettamente correlate, anche per puro caso. Servono versioni penalizzate (CCA sparsa) e una verifica su campioni esclusi.</p>`);
+ BEFORE("factor",5,"Calcolare la comunalità",`<p>Con fattori ortogonali, ogni saturazione al quadrato è la quota di varianza della variabile spiegata da quel fattore.</p>
+<ul><li>comunalità = somma dei quadrati delle saturazioni</li>
+<li>unicità = 1 − comunalità (la parte propria della variabile)</li></ul>
+<p>Esempio: saturazioni 0,6 e 0,4 → 0,36 + 0,16 = 0,52.</p>`,"Come si calcola");
+ MOVE("gxe_patterns",10,"gge",0);
+
+ /* ================= 11. Omiche, tempo e riproducibilità ================= */
+ MOVE("multiple",11,"pvaldiag",2);
+ BEFORE("rna_count_model",6,"Dalla dispersione alla variabilità percentuale",`<p>Il coefficiente di variazione (CV) è la DS divisa per la media.</p>
+<ul><li>Con varianza μ + α μ², il CV vale √(1/μ + α)</li>
+<li>Se il gene ha conteggi alti, 1/μ diventa quasi zero e resta CV ≈ √α</li></ul>
+<p>Esempio: α = 0,09 → CV ≈ 0,3, cioè circa il 30% di variabilità biologica fra repliche.</p>`,"Come si calcola");
+ BEFORE("rna_count_model",9,"Conteggi grezzi e TPM",`<ul><li>I <b>TPM</b> sono valori di espressione già corretti per lunghezza del trascritto e profondità della libreria. Utili per descrivere e confrontare</li>
+<li>DESeq2 invece costruisce il suo modello sui <b>conteggi grezzi</b> (numeri interi di reads) e calcola da sé la normalizzazione</li>
+<li>Dai TPM non si tornano a ricavare i conteggi originali</li></ul>`);
+ BEFORE("rna_differential_tests",8,"Testare un effetto abbastanza grande",`<ul><li>Il test normale chiede: il log2FC è diverso da zero?</li>
+<li>Se ti interessa sapere se supera una soglia biologica (per esempio |log2FC| > 1, cioè più del doppio), la soglia va messa <b>dentro</b> il test: in DESeq2 con lfcThreshold = 1</li>
+<li>Filtrare dopo un test contro zero risponde a un'altra domanda e non controlla l'errore sulla nuova</li></ul>`);
+ MOVE("rna_visualization",4,"highdim",1);
+ BEFORE("pvaldiag",5,"Stimare quante ipotesi nulle sono vere",`<ul><li>I p-value dei geni senza effetto sono sparsi in modo uniforme fra 0 e 1: metà sopra 0,5 e metà sotto</li>
+<li>I geni con effetto vero hanno quasi tutti p piccoli, quindi sopra 0,5 ci sono quasi solo geni nulli</li>
+<li>Stima della quota di nulli (π₀) = numero di p sopra 0,5 / (metà dei test)</li></ul>
+<p>Esempio: 2.000 test, 800 p sopra 0,5 → 800 / 1.000 = 0,8.</p>`,"Come si calcola");
+ GUESS("pvaldiag",9,"Perché l'istogramma può avere pochi picchi",`<p>Con conteggi molto bassi un test può dare solo pochi valori di p diversi.</p>
+<p>Molti geni finiscono così sugli stessi valori e l'istogramma mostra picchi separati, come i denti di un pettine. Togliere i geni con conteggi molto bassi migliora la forma.</p>`);
+ BEFORE("highdim",5,"Quanti coefficienti servono per passare per tutti i punti?",`<ul><li>Un modello lineare con p predittori e l'intercetta ha p + 1 coefficienti</li>
+<li>Con tanti coefficienti quanti sono i punti, il modello può passare esattamente per tutti: residui zero, R² = 1, e nessuna informazione sull'errore</li></ul>
+<p>Esempio: 10 campioni → bastano 9 predittori più l'intercetta.</p>`);
+ BEFORE("survival_kaplan_meier",6,"La mediana di sopravvivenza",`<p>È il primo tempo in cui la curva di sopravvivenza arriva a 0,5 o scende sotto: entro quel tempo metà delle piante ha avuto l'evento.</p>
+<p>Esempio: S = 0,9 al giorno 2, 0,6 al giorno 4, 0,45 al giorno 6 → mediana 6 giorni.</p>
+<p>Se la curva resta sempre sopra 0,5, la mediana non è ancora stata raggiunta e non si può stimare.</p>`);
+ BEFORE("survival_kaplan_meier",8,"Come si confrontano due curve",`<p>Il <b>test log-rank</b> guarda ogni momento in cui una pianta ha l'evento:</p>
+<ul><li>conta quante piante a rischio ci sono in ogni gruppo</li>
+<li>calcola quanti eventi ti aspetteresti in ogni gruppo se le curve fossero uguali</li>
+<li>confronta osservati e attesi e somma gli scarti su tutto il periodo</li></ul>`);
+ BEFORE("temporal_dependence",10,"Che cosa misura un lag",`<p>Il <b>lag</b> è la distanza nel tempo fra le osservazioni che confronti.</p>
+<ul><li>lag 1: ogni valore con quello subito prima</li>
+<li>lag 2: ogni valore con quello di due periodi prima</li></ul>
+<p>L'ACF mostra la correlazione a ogni lag. Le bande indicano quanto ci si aspetta dal caso: una barra che esce dalle bande è una dipendenza da guardare.</p>`);
+ BEFORE("forecast_validation",5,"L'errore assoluto medio",`<p>Il <b>MAE</b> è la media degli errori presi senza segno.</p>
+<p>Esempio: errori 1, −3, 2 → 1 + 3 + 2 = 6 → 6 / 3 = 2. È nelle stesse unità della serie e gli errori positivi e negativi non si compensano.</p>`,"Come si calcola");
+ GUESS("networks",11,"Nodi con molti vicini e nodi ponte",`<ul><li>Il <b>grado</b> conta i collegamenti diretti di un nodo</li>
+<li>La <b>betweenness</b> conta quanto spesso il nodo sta sulla strada più breve fra altri due nodi</li>
+<li>Un gene con pochi collegamenti può avere una betweenness altissima se è l'unico ponte fra due moduli</li></ul>`);
+ BEFORE("phylo_mst",7,"Quanti rami ha un albero?",`<p>Un albero collega tutti i punti senza giri chiusi (cicli).</p>
+<p>Si parte da un punto e ogni nuovo punto si attacca con un solo ramo: con n punti servono <b>n − 1</b> rami. Esempio: 5 campioni → 4 rami.</p>`);
+ BEFORE("phylo_mst",10,"Quando usare UPGMA",`<p>UPGMA costruisce un albero dalle distanze assumendo che tutte le linee evolvano alla stessa velocità (l'<b>orologio molecolare</b>).</p>
+<p>Se alcune linee evolvono più in fretta, questa ipotesi non regge e l'albero può avere i raggruppamenti sbagliati. Allora si usano il neighbor joining o metodi basati su un modello evolutivo.</p>`);
+ GUESS("phylo_mst",11,"Il bootstrap dei rami",`<ul><li>Si ripescano a caso le colonne dell'allineamento e si ricostruisce l'albero, molte volte</li>
+<li>Il supporto di un gruppo è la percentuale di alberi in cui quel gruppo compare</li>
+<li>Valori bassi (di solito sotto 70) dicono che il raggruppamento è instabile: non va preso per certo</li></ul>`);
+ BEFORE("images",5,"Ripulire una maschera in bianco e nero",`<ul><li>La <b>sfocatura</b> toglie il rumore fine prima di scegliere la soglia</li>
+<li>L'<b>apertura</b> morfologica cancella puntini isolati e sporgenze sottili</li>
+<li>Il <b>riempimento dei buchi</b> chiude i vuoti dentro gli oggetti</li>
+<li>Il <b>watershed</b> separa oggetti che si toccano</li></ul>`);
+ BEFORE("images",7,"Quanti valori può avere un pixel?",`<p>Con b bit si possono scrivere 2<sup>b</sup> valori diversi. Partendo da zero, il massimo è 2<sup>b</sup> − 1.</p>
+<p>Esempio: 4 bit → 16 valori, da 0 a 15.</p>`);
+ BEFORE("meta_effect_sizes",7,"Dalla d di Cohen alla g di Hedges",`<p>Con campioni piccoli la d di Cohen tende a esagerare un po' l'effetto. La <b>g di Hedges</b> la corregge moltiplicandola per un fattore J poco sotto 1:</p>
+<p><b>g = J × d</b>, con J ≈ 1 − 3 / (4 × (n₁ + n₂) − 9)</p>
+<p>Esempio: n₁ = n₂ = 10 → J ≈ 1 − 3/71 ≈ 0,958.</p>`,"Come si calcola");
+ BEFORE("meta_evidence_quality",9,"Che cosa fa il trim-and-fill",`<p>Se nel funnel plot mancano studi da un lato, il trim-and-fill stima quanti ne mancano, aggiunge studi ipotetici e ricalcola l'effetto medio.</p>
+<p>Funziona solo se l'asimmetria è davvero dovuta a studi non pubblicati. Per questo si usa come analisi di sensibilità, non come correzione certa.</p>`);
+ BEFORE("case2_survival",4,"Quando le curve si incrociano",`<p>Un trattamento può aumentare il rischio all'inizio e ridurlo dopo.</p>
+<ul><li>Il log-rank somma gli scarti su tutto il periodo: scarti di segno opposto si cancellano</li>
+<li>Un solo hazard ratio fa la media di due effetti opposti e li nasconde</li>
+<li>In questi casi si descrivono separatamente i periodi</li></ul>`);
+})();
+
 /* ===== Garanzia riferimenti StatLingo ===== */
 (function(){const ids=APP.books.map(b=>b.id);
  SECTIONS.forEach(sec=>sec.units.forEach(u=>{const bl=Object.entries(u.bk||{}).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ");
@@ -12551,7 +13051,8 @@ function renderStep(){
     setFoot(`<button class="btn" id="go">Continua</button>`);
     $("go").onclick=()=>{C.s++;adv();};return;
   }
-  const typeKick=(st.caso?"🔬 Caso di studio · passo "+st.caso:st.ai?"🤖 Guida l'AI":{quiz:"Mettiti alla prova",match:"Abbina le coppie",order:"Metti in ordine",fill:"Completa il codice",type:"Scrivi la risposta",open:"✍️ Con parole tue"}[st.t])+(C.from&&C.from[C.s]?` · <span style="color:#999">${C.from[C.s]}</span>`:"");
+  const gm=isGuess(st);
+  const typeKick=(gm?"🤔 Prova a intuire":st.caso?"🔬 Caso di studio · passo "+st.caso:st.ai?"🤖 Guida l'AI":{quiz:"Mettiti alla prova",match:"Abbina le coppie",order:"Metti in ordine",fill:"Completa il codice",type:"Scrivi la risposta",open:"✍️ Con parole tue"}[st.t])+(C.from&&C.from[C.s]?` · <span style="color:#999">${C.from[C.s]}</span>`:"")+(gm?`<div class="guessn">Non te l'abbiamo ancora spiegato: ragiona e prova. Se sbagli non perdi vite, la spiegazione arriva subito dopo.</div>`:"");
   if(st.t==="quiz"){
     const perm=st.fixed?st.opts.map((_,k)=>k):shuffle(st.opts.map((_,k)=>k));
     const opts=perm.map((ok,j)=>`<button class="opt ${/<figure/.test(st.opts[ok])?"has-fig":""}" data-k="${ok}"><span class="k">${String.fromCharCode(65+j)}</span>${st.opts[ok]}</button>`).join("");
@@ -12653,8 +13154,13 @@ function numCands(raw,st){let s=String(raw).trim().replace(/[−–—]/g,"-").r
   if(m[2]||/^\s*%/.test(m[3])){if(st&&st.num!=null&&Math.abs(st.num)<=1&&!st.pct)v=v/100;}
   return [v];}
 function fmtNum(n){return String(n).replace(".",",");}
+/* «Prova a intuire»: esercizio messo PRIMA della spiegazione. Nella sua tappa non toglie vite, non conta per il 60%
+   e non va nel ripasso errori. Altrove (allenamento, ripasso errori) è un esercizio normale. */
+function isGuess(st){return !!(st&&st.guess&&C&&C.i>=0&&!C.practice&&!C.srs&&C.ck==null);}
 function finish(ok,st,extra="",silent=false){
   if(!silent)snd(ok);if(ok)sndWin(silent?.15:.38);
+  const gm=isGuess(C.steps[C.s]);
+  if(gm){C.guess=(C.guess||0)+1;if(ok)C.guessOk=(C.guessOk||0)+1;showSheet(ok,st,extra,true);return;}
   C.quiz++;if(ok)C.correct++;else if(!C.practice&&C.ck==null&&!C.srs){S.hearts=Math.max(0,S.hearts-1);save();hud();}
   if(C.ck!=null&&hasBank(C.ck)){S.ckSeen=S.ckSeen||{};S.ckSeen[STK.get(C.steps[C.s])]=S.ckN||1;save();}
   if(srsMark(C.steps[C.s],ok))C.err=(C.err||0)+1;
@@ -12671,6 +13177,7 @@ function endUnit(done){
   else if(done&&C.practice){earned=got*5+5;S.xp+=earned;const h=S.hearts;S.hearts=Math.min(5,S.hearts+1);msg=S.hearts>h?" · +1 ❤️":"";if(!APP.daily)bump();save();}
   else if(done){earned=got*10+(perfect?20:0)+15;S.xp+=earned;if(tot===0||got>=Math.ceil(tot*.6)){S.done[C.id]=true;if(APP.daily)rew=dailyReward();else bump();}S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);save();}
   const passed=done&&(C.ck!=null?ckOk:(C.practice||C.srs||tot===0||got>=Math.ceil(tot*.6)));
+  if(done&&C.guess)msg+=` · 🤔 intuiti ${C.guessOk||0}/${C.guess}`;
   if(done&&!C.srs&&C.err)msg+=` · 🧠 ${C.err} ${C.err>1?"errori tornano":"errore torna"} domani nel ripasso`;
   if(passed)setTimeout(sndDone,150);if(rew)setTimeout(()=>sndWin(.02),1100);
   stage.innerHTML=`<div class="center"><div class="mascot bob" style="display:flex;justify-content:center">${masc(passed?"happy":"sad")}</div>
@@ -12683,12 +13190,13 @@ function endUnit(done){
 }
 function setFoot(html){let f=$("lfoot");if(!f){f=document.createElement("div");f.className="foot";f.id="lfoot";f.innerHTML='<div class="inner"></div>';document.body.appendChild(f);}f.querySelector(".inner").innerHTML=html;f.style.display="flex";}
 function hideFoot(){const f=$("lfoot");if(f)f.style.display="none";}
-function showSheet(ok,st,extra){let sh=$("sheet");if(!sh){sh=document.createElement("div");sh.className="sheet";sh.id="sheet";document.body.appendChild(sh);}
+const GUESS_OK=["Intuito giusto! 🤔✨","Bel ragionamento!","Ci hai preso!"],GUESS_NO=["Normale non saperlo ancora: adesso te lo spiego.","Nessun problema, è proprio il momento di scoprirlo.","Non era questa, ma ora capirai perché."];
+function showSheet(ok,st,extra,guess){let sh=$("sheet");if(!sh){sh=document.createElement("div");sh.className="sheet";sh.id="sheet";document.body.appendChild(sh);}
   hideFoot();
   const thU=(!ok&&(C.srs||C.practice||C.ck!=null))?STU.get(C.steps[C.s]):null;
   const deep=(ok&&st.deep)?`<div class="deep"><div class="dk">📚 Approfondimento sbloccato</div>${st.deep}</div>`:(!ok&&st.deep?`<p class="ref">🔒 Rispondi giusto per sbloccare l'approfondimento.</p>`:"");
-  sh.className="sheet "+(ok?"ok":"no");sh.setAttribute("role","status");sh.setAttribute("aria-live","polite");
-  sh.innerHTML=`<div class="in"><div class="shead"><div class="mrow">${masc(ok?"happy":"sad")}<div class="say"><span class="vis">${ok?"✓ Risposta giusta.":"✗ Risposta sbagliata."}</span> ${ok?pick(CHEER):pick(SAD)} ${extra}</div></div><button class="peek" id="peek" title="Riduci per rivedere la domanda">▾ vedi la domanda</button></div><div class="sbody"><p>${st.why||""}</p>${st.ref?`<p class="ref">${APP.refIcon||"📖"} ${st.ref}</p>`:""}${deep}</div>
+  sh.className="sheet "+(ok?"ok":guess?"no guess":"no");sh.setAttribute("role","status");sh.setAttribute("aria-live","polite");
+  sh.innerHTML=`<div class="in"><div class="shead"><div class="mrow">${masc(ok?"happy":guess?"think":"sad")}<div class="say"><span class="vis">${ok?"✓ Risposta giusta.":"✗ Risposta sbagliata."}</span> ${guess?pick(ok?GUESS_OK:GUESS_NO)+" <b>Nessuna vita persa.</b>":ok?pick(CHEER):pick(SAD)} ${extra}</div></div><button class="peek" id="peek" title="Riduci per rivedere la domanda">▾ vedi la domanda</button></div><div class="sbody"><p>${st.why||""}</p>${st.ref?`<p class="ref">${APP.refIcon||"📖"} ${st.ref}</p>`:""}${deep}</div>
     ${thU?'<button class="btn ghost thb" id="theory">📖 Rivedi la teoria</button>':""}<button class="btn" id="cont">Continua</button></div>`;
   requestAnimationFrame(()=>{sh.classList.add("show");setTimeout(()=>{fitSheet();const c=$("cont");if(c)c.focus({preventScroll:true});},280);});
   $("peek").onclick=()=>{sh.classList.toggle("mini");$("peek").textContent=sh.classList.contains("mini")?"▴ mostra la spiegazione":"▾ vedi la domanda";fitSheet();};
