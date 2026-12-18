@@ -12907,8 +12907,8 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 (function(){
  RBS("ggplot",0,"La grammatica dei grafici",`<p>Con ggplot2 un grafico si costruisce a <b>strati</b>, uno sopra l'altro:</p>
 <ul><li>i <b>dati</b> da disegnare</li>
-<li>le <b>mappature</b> (<code>aes</code>): quale colonna va sull'asse x, quale sull'asse y, quale decide il colore</li>
-<li>la <b>forma</b> del disegno (<code>geom_</code>): punti, barre, linee, scatole</li>
+<li>le <b>mappature estetiche</b> (<code>aes</code>): quale colonna va sull'asse x, quale sull'asse y, quale decide il colore</li>
+<li>la <b>geometria</b> (<code>geom_</code>), cioè la forma del disegno: punti, barre, linee, scatole</li>
 <li>i <b>pannelli</b>: un piccolo grafico per ogni gruppo</li>
 <li>il <b>tema</b>: caratteri, sfondo, griglia</li></ul>`);
  RBS("ggplot",1,"Il grafico giusto per la domanda giusta",`<p>Prima decidi che cosa vuoi vedere, poi scegli il grafico:</p>
@@ -12961,22 +12961,22 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <p>Ancora prima chiediti <b>su chi</b> vuoi concludere: su tutte le piante che hanno ricevuto il trattamento o solo su quelle sopravvissute?</p>
 <div class="ex">🌱 20 piante per gruppo, in siccità ne muoiono 6. La biomassa media delle 14 sopravvissute descrive le sopravvissute, non l'effetto della siccità su tutte le piante.</div>
 <p>Un caso a parte è la <b>censura</b>: un valore sotto il limite che lo strumento riesce a misurare non è sconosciuto del tutto, sai che è «più piccolo di» quella soglia. È un'informazione parziale, da usare come tale.</p>`);
- RBS("missing_data",2,"Togliere, imputare o modellare",`<ul><li><b>Usare solo le righe complete</b> (<code>drop_na()</code>): semplice, e non distorce se i mancanti sono MCAR. Si perde solo un po' di precisione</li>
-<li><b>Riempire con la media</b>: semplice, ma fa sembrare i dati meno variabili di quanto sono, e quindi le conclusioni più sicure del dovuto</li>
+ RBS("missing_data",2,"Togliere, imputare o modellare",`<ul><li><b>Usare solo le righe complete</b> (<code>drop_na()</code>): semplice, e non distorce se i mancanti sono MCAR. Si perde precisione, anche molta se devi togliere tante righe</li>
+<li><b>Riempire con la media</b>: semplice, ma fa sembrare i dati meno variabili di quanto sono, e quindi gli errori standard (l'incertezza delle stime) vengono troppo piccoli: le conclusioni sembrano più sicure del dovuto</li>
 <li><b>Imputazione multipla</b> (<code>mice</code>): crea più versioni complete e plausibili dei dati, analizza ognuna e mette insieme i risultati. Funziona sotto MAR e tiene conto dell'incertezza sui valori inventati</li>
 <li><b>Modelli che usano tutto quello che c'è</b>: con misure ripetute nel tempo, i modelli misti (Sezione 8) usano anche le piante a cui manca qualche misura</li>
 <li>Con MNAR nessun metodo automatico basta: bisogna dichiarare un'ipotesi su perché mancano e vedere quanto cambiano i risultati</li></ul>`);
  RBS("measurement_transforms",0,"Log, standardizzazione, rapporti",`<p><b>Logaritmo</b>: si usa per misure positive con una coda lunga verso i valori alti (espressione genica, biomassa, concentrazioni). Trasforma le moltiplicazioni in somme: «il doppio» diventa «+1» in base 2. Il logaritmo di 0 non esiste: con gli zeri si usa <code>log(x + 1)</code> o <code>log1p()</code>.</p>
 <p><b>Standardizzare</b> (z-score, <code>scale()</code>): si trasforma ogni misura in modo che abbia media 0 e DS 1. Serve quando misure con unità diverse (cm e g) devono pesare allo stesso modo. Non standardizzare identificativi e colonne costanti.</p>
-<p>Attenzione: standardizzare cancella le differenze di scala, che a volte sono informative, e ingrandisce misure quasi costanti e rumorose. Conta soprattutto nei metodi della Sezione 9 e 10 (PCA, kNN, regressioni penalizzate).</p>`);
+<p>Attenzione: standardizzare cancella le differenze di scala, che a volte sono informative, e ingrandisce misure quasi costanti e rumorose. Conta soprattutto nei metodi delle Sezioni 9 e 10 (PCA, kNN, regressioni penalizzate).</p>`);
  RBS("measurement_transforms",1,"z-score su tutte le colonne numeriche",`<p>Lo z-score dice di quante DS un valore sta sopra o sotto la media:</p>
 <p><b>z = (valore − media) / DS</b></p>
 <div class="ex">🌱 Media 50 cm, DS 5 cm. Una pianta di 60 cm ha z = (60 − 50) / 5 = 2: sta due DS sopra la media.</div>
 <p>Dopo questa trasformazione ogni misura ha media 0 e DS 1, quindi misure con unità diverse finiscono sulla stessa scala. Non sempre è un bene: se le differenze di variabilità sono informative, standardizzare le cancella.</p>
-<p>Un promemoria sui mancanti: togliere le righe incomplete è sicuro solo se mancano del tutto a caso. Se mancano per colpa del trattamento (piante morte per siccità), cambia il gruppo che stai analizzando.</p>`);
+<p>Un promemoria sui mancanti: se i dati mancano del tutto a caso, togliere le righe incomplete non distorce. Negli altri casi dipende da cosa vuoi stimare e dal motivo per cui mancano. Se mancano per colpa del trattamento (piante morte per siccità), cambia il gruppo che stai analizzando.</p>`);
  RBS("measurement_transforms",2,"Tornare alla scala originale",`<p>Dopo aver lavorato sui logaritmi bisogna tornare alle unità vere. Le regole:</p>
-<ul><li>La media dei logaritmi, riportata indietro (<code>exp(mean(log(x)))</code>), è la <b>media geometrica</b>, non la media normale</li>
-<li>Una differenza di 1 fra medie in log2 vuol dire «il doppio». In log10 vuol dire «10 volte», nel logaritmo naturale «2,72 volte»</li>
+<ul><li>La media dei logaritmi, riportata indietro (<code>exp(mean(log(x)))</code>), è la <b>media geometrica</b>, diversa dalla media aritmetica (quella solita)</li>
+<li>Una differenza di 1 fra medie in log2 vuol dire che una media geometrica è il doppio dell'altra. In log10 vuol dire «10 volte», nel logaritmo naturale «2,72 volte»</li>
 <li>Se un modello lavora su log(y) e un coefficiente vale b, ogni unità in più del predittore moltiplica y per e<sup>b</sup>. Per b piccoli è circa un 100 × b per cento in più</li>
 <li>Una forchetta calcolata sui logaritmi, riportata indietro, diventa <b>asimmetrica</b>: più lunga verso i valori alti. È giusto così</li>
 <li><b>log(x + 1)</b> cambia con l'unità di misura: il +1 pesa molto quando i valori sono piccoli. Per i conteggi è meglio usare modelli fatti apposta (Sezione 8) o trasformazioni pensate per loro, come la VST dell'RNA-seq</li>
@@ -12985,7 +12985,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 
 /* ---------- Sezione 3 · Probabilità e modelli generativi (linguaggio semplice, vedi s27) ---------- */
 (function(){
- RBS("distros",0,"Normale, binomiale, Poisson",`<p>Una <b>distribuzione</b> dice quali valori può prendere una misura e quanto è probabile ciascuno. Le tre che userai di più:</p>
+ RBS("distros",0,"Normale, binomiale, Poisson",`<p>Una <b>distribuzione</b> dice quali valori può prendere una misura e con quale probabilità (per le misure continue si parla della probabilità di cadere in un intervallo, perché un singolo valore esatto ha probabilità zero). Le tre che userai di più:</p>
 <ul><li><b>Normale</b>: la classica «campana». Misure continue come l'altezza: la maggior parte dei valori sta vicino alla media, pochi agli estremi</li>
 <li><b>Binomiale</b>: quanti successi su un numero fisso di tentativi. Esempio: quanti semi germinano su 50 seminati</li>
 <li><b>Poisson</b>: quante volte capita un evento raro in uno spazio o in un tempo. Esempio: quante lesioni ci sono su una foglia</li></ul>`);
@@ -13004,8 +13004,8 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("simulation",0,"Se non sai la formula, simula",`<p>Un'idea potentissima: invece di cercare una formula, fai inventare al computer tanti dati da un modello e guarda che cosa succede. Si chiama metodo <b>Monte Carlo</b> (come il casinò, perché si basa sul caso).</p>
 <p>In R ogni distribuzione ha quattro funzioni, che iniziano con lettere diverse:</p>
 <ul><li><code>r</code> genera valori a caso (<code>rnorm</code>, <code>rbinom</code>…)</li>
-<li><code>d</code> dà la probabilità di un valore</li>
-<li><code>p</code> dà la probabilità di stare sotto un valore</li>
+<li><code>d</code> dà la probabilità di un valore per dati discreti (conteggi), e la densità (l'altezza della curva) per dati continui</li>
+<li><code>p</code> dà la probabilità di ottenere un valore minore o uguale a quello indicato</li>
 <li><code>q</code> fa il contrario: dà il valore sotto cui sta una certa quota (quantile)</li></ul>`);
  RBS("simulation",1,"r, d, p, q e i loro argomenti",`<p>Se simuli 10.000 volte e conti quante volte succede un evento, la quota che ottieni è una <b>stima Monte Carlo</b> della sua probabilità. Più simulazioni fai, più la stima è precisa.</p>
 <div class="ex">🌱 Simuli 10.000 piastre da 20 semi con probabilità 0,8 e in 2.000 ne germinano 18 o più: la probabilità stimata è 0,20.</div>`);
@@ -13013,16 +13013,16 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>Calcolare una probabilità senza formula</b>: generi dal modello e conti quante volte succede l'evento</li>
 <li><b>Stimare la potenza</b>: inventi molti esperimenti con l'effetto che ti aspetti, li analizzi tutti e conti quante volte il test trova l'effetto (p sotto 0,05)</li>
 <li><b>Controllare un metodo</b>: inventi dati in cui sai che l'effetto è zero e verifichi che il test sbagli solo circa 5 volte su 100</li></ul>
-<p>Anche una simulazione ha un margine d'errore. Per una probabilità p stimata con B simulazioni è circa √(p × (1 − p) / B). Con p = 0,05 e 10.000 simulazioni vale circa 0,002: abbastanza preciso.</p>`);
+<p>Anche una simulazione ha un suo errore standard (detto errore Monte Carlo). Per una probabilità p stimata con B simulazioni indipendenti è circa √(p × (1 − p) / B). Con p = 0,05 e 10.000 simulazioni vale circa 0,002: abbastanza preciso.</p>`);
  RBS("clt",0,"La media di un campione è essa stessa una variabile",`<p>Se ripetessi l'esperimento tante volte, con piante nuove ogni volta, otterresti ogni volta una media un po' diversa. L'insieme di tutte queste medie possibili si chiama <b>distribuzione campionaria</b> della media.</p>
-<p>Il <b>teorema del limite centrale</b> (TLC) dice una cosa sorprendente: se le misure sono indipendenti e abbastanza numerose, queste medie si distribuiscono a campana (normale), qualunque sia la forma dei dati di partenza. La larghezza di questa campana è l'<b>errore standard</b>: SE = DS / √n.</p>`);
- RBS("clt",1,"Quando il teorema del limite centrale aiuta",`<ul><li>Funziona per la media di misure <b>indipendenti</b> che vengono tutte dalla stessa popolazione</li>
+<p>Il <b>teorema del limite centrale</b> (TLC) dice una cosa sorprendente: se le misure sono indipendenti, vengono dalla stessa distribuzione e hanno varianza finita (niente valori estremi senza limite), con campioni abbastanza grandi queste medie si distribuiscono circa a campana (normale), qualunque sia la forma dei dati di partenza. La larghezza di questa campana è l'<b>errore standard</b>: SE = DS / √n.</p>`);
+ RBS("clt",1,"Quando il teorema del limite centrale aiuta",`<ul><li>Funziona per la media di misure <b>indipendenti</b> che vengono tutte dalla stessa popolazione, con varianza finita</li>
 <li>Quante misure servono dipende dalla forma dei dati: se sono poco sbilanciati bastano 10–20 valori. Se ci sono pochi valori enormi (code lunghe) anche 40 possono non bastare</li>
 <li>Per controllare, puoi simulare: ricampiona tante medie da dati simili ai tuoi e guarda se il loro istogramma è a campana</li></ul>`);
  RBS("clt",2,"Errori standard di uso comune",`<p>L'errore standard (SE) dice quanto «balla» una stima da un campione all'altro. Le formule più usate:</p>
 <ul><li><b>Media</b>: SE = DS / √n. Esempio: DS 10, n = 25 → 10 / 5 = 2</li>
 <li><b>Proporzione</b>: SE = √(p × (1 − p) / n). Con p = 0,5 e n = 100 vale 0,05</li>
-<li><b>Differenza fra due gruppi</b>: SE = √(SE₁² + SE₂²). Si sommano i quadrati, non gli SE</li></ul>
+<li><b>Differenza fra due gruppi indipendenti</b>: SE = √(SE₁² + SE₂²). Si sommano i quadrati, non gli SE</li></ul>
 <p>Due qualità diverse di una stima:</p>
 <ul><li><b>Non distorta</b> (accurata): in media colpisce il valore vero</li>
 <li><b>Precisa</b>: cambia poco da un campione all'altro (SE piccolo)</li></ul>
@@ -13040,7 +13040,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("mle",2,"Rapporto di verosimiglianza, devianza e AIC",`<p>Tre modi di confrontare due modelli, uno più semplice e uno più completo:</p>
 <ul><li><b>Test del rapporto di verosimiglianza</b>: se il modello semplice è un caso particolare di quello completo, si calcola 2 × (log-verosimiglianza del completo − quella del semplice). Si confronta con una distribuzione χ² con tanti gradi di libertà quanti sono i parametri in più</li>
 <li><b>Devianza</b> = −2 × log-verosimiglianza (più o meno una costante): più è bassa, meglio il modello si adatta ai dati. Nei GLM (Sezione 8) si usa per lo stesso test</li>
-<li><b>AIC</b>: premia l'adattamento ma penalizza ogni parametro in più. Vale solo fra modelli stimati sugli stessi dati. Differenze sotto 2 vogliono dire modelli quasi equivalenti</li></ul>
+<li><b>AIC</b>: premia l'adattamento ma penalizza ogni parametro in più. Vale solo fra modelli stimati sugli stessi dati. Con differenze sotto 2 i dati danno ai due modelli un sostegno simile</li></ul>
 <p>La log-verosimiglianza dà anche una forchetta per il parametro (intervallo di confidenza al 95%): sono i valori per cui scende meno di 1,92 dal suo massimo.</p>`);
  RBS("bayes",0,"Prior + dati = posterior",`<p>L'approccio <b>bayesiano</b> descrive l'incertezza su un parametro con una distribuzione, e la aggiorna con i dati:</p>
 <ul><li><b>Prior</b>: quello che pensavi prima di vedere i dati (per esempio da studi precedenti)</li>
@@ -13054,7 +13054,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>Fra tutti i positivi, i malati sono 99 / (99 + 495) ≈ 17%</li></ul>
 <p>Sorprendente: con un test così buono, un positivo è malato solo una volta su sei. Perché le piante sane sono tantissime e anche il 5% di errori fa molti falsi positivi. È il teorema di Bayes: si mettono a confronto tutti i modi di ottenere un positivo.</p>
 <ul><li>Un <b>intervallo di credibilità</b> al 95% è la forchetta in cui, secondo la posterior, il parametro sta con probabilità 95%</li>
-<li>Con molti dati la prior conta poco, purché non escluda i valori veri</li></ul>`);
+<li>Con molti dati che danno informazioni sul parametro, la prior di solito conta poco, purché non escluda il valore vero</li></ul>`);
  RBS("bayes",2,"Prior beta e dati binomiali",`<p>Per una probabilità (per esempio di germinazione) c'è una scorciatoia comoda:</p>
 <ul><li>La prior si sceglie fra le distribuzioni <b>Beta(a, b)</b>. Si può pensare come a − 1 successi e b − 1 insuccessi «immaginari» visti prima. Beta(1, 1) vuol dire «nessuna preferenza»</li>
 <li>Se poi osservi k successi su n tentativi, la posterior è <b>Beta(a + k, b + n − k)</b>: basta sommare i conteggi</li>
@@ -13066,11 +13066,11 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <p>Per stimarlo si usa l'algoritmo <b>EM</b>, che ripete due passi finché il risultato non cambia più:</p>
 <ul><li>per ogni dato calcola la probabilità che venga da ciascun gruppo</li>
 <li>con queste probabilità ricalcola media, varianza e peso di ogni gruppo</li></ul>`);
- RBS("mixture",1,"Zeri e appartenenze probabilistiche",`<ul><li>Conteggi di afidi: alcune piante non vengono mai raggiunte dagli afidi (zero «sicuro»), le altre hanno conteggi che possono essere zero per caso. Insieme producono più zeri di quanti ne preveda una Poisson: si usa un <b>modello a eccesso di zeri</b>. Anche piante molto diverse fra loro (binomiale negativa) producono molti zeri, quindi si confrontano i due modelli</li>
+ RBS("mixture",1,"Zeri e appartenenze probabilistiche",`<ul><li>Conteggi di afidi: alcune piante non vengono mai raggiunte dagli afidi (zero «sicuro»), le altre hanno conteggi che seguono una Poisson, e possono essere zero per caso. Insieme producono più zeri di quanti ne preveda una Poisson: si usa un <b>modello a eccesso di zeri</b>. Anche piante molto diverse fra loro (binomiale negativa) producono molti zeri, quindi si confrontano i due modelli</li>
 <li>Il <b>k-means</b> (Sezione 10) mette ogni punto in un solo gruppo, quello col centro più vicino. Una <b>mistura</b> invece dà a ogni punto una probabilità per ciascun gruppo, per esempio 70% nel primo e 30% nel secondo</li></ul>`);
  RBS("mixture",2,"Quante componenti e come controllarle",`<ul><li>Quanti gruppi? Si sceglie con un criterio come il <b>BIC</b> (nel pacchetto mclust vince il più alto) o con la validazione incrociata. Poi si controlla che i gruppi abbiano un senso biologico</li>
 <li>La media di una mistura è la media dei gruppi pesata per i loro pesi. Con pesi 0,3 e 0,7 e medie 2 e 8: 0,3 × 2 + 0,7 × 8 = 6,2</li>
-<li>La probabilità che un punto appartenga al gruppo j è: peso del gruppo × quanto il punto è probabile in quel gruppo, diviso la stessa quantità sommata su tutti i gruppi</li>
+<li>La probabilità che un punto appartenga al gruppo j è: peso del gruppo × la densità del punto in quel gruppo (quanto è probabile, per dati continui l'altezza della curva), diviso la stessa quantità sommata su tutti i gruppi</li>
 <li>L'algoritmo EM può fermarsi su una soluzione non ottima: si ripete partendo da punti diversi. I numeri dei gruppi sono arbitrari: il gruppo «1» di una prova può essere il «2» di un'altra</li>
 <li>Una mistura può descrivere una gobba in più anche se i gruppi veri non esistono: la conferma deve venire dalla biologia</li></ul>`);
  RBS("base_counts",0,"Modelli generativi per dati discreti",`<p>Una sequenza di DNA è una fila di lettere A, C, G, T. Il modello più semplice immagina che ogni lettera sia estratta a sorte, indipendentemente dalle altre, con certe probabilità per A, C, G e T.</p>
@@ -13082,17 +13082,17 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>La <b>matrice per posizione</b> (PWM) tiene le frequenze delle quattro basi separatamente per ogni posizione del motivo</li>
 <li>Il modello «tutto il genoma» fa da termine di paragone. Con basi equiprobabili e indipendenti, un motivo di 4 basi compare per caso circa una volta ogni 4 × 4 × 4 × 4 = 256 posizioni</li></ul>`);
  RBS("base_counts",2,"Atteso, osservato e ricerca di motivi",`<ul><li>Con basi equiprobabili ti aspetti n/4 di ogni base su n posizioni. Un motivo di L basi ha probabilità (1/4)<sup>L</sup> in ogni posizione</li>
-<li>Esempio: un motivo di 6 basi compare per caso una volta ogni 4⁶ = 4096 posizioni. In 1 milione di basi, circa 244 volte su un filamento. Contando anche l'altro filamento il numero raddoppia (se il motivo non si legge uguale al contrario)</li>
+<li>Esempio: un motivo di 6 basi compare per caso una volta ogni 4⁶ = 4096 posizioni. In 1 milione di basi, circa 244 volte su un filamento. Contando anche l'altro filamento il numero raddoppia (se il motivo è diverso dal suo inverso complementare, cioè dal filamento complementare letto al contrario)</li>
 <li>Per confrontare la composizione osservata con quella attesa si usa un test χ² (Sezione 6). Con genomi lunghissimi anche scarti minuscoli risultano «significativi»: guarda quanto è grande lo scarto</li>
 <li>Il punteggio di un sito secondo la PWM somma, posizione per posizione, il logaritmo di (probabilità nel motivo / probabilità nel genoma). Positivo vuol dire che il sito somiglia più al motivo che al resto del genoma</li></ul>`);
- RBS("sequence_dependence",0,"Catene di Markov",`<p>In realtà le basi vicine non sono indipendenti. Nei genomi di molte piante e animali la coppia CG è più rara del previsto (la C metilata tende a mutare), e vicino ai promotori ci sono zone ricche di CG, dette isole CpG.</p>
+ RBS("sequence_dependence",0,"Catene di Markov",`<p>In realtà le basi vicine non sono indipendenti. Nei genomi di molte piante e animali la coppia CG è più rara del previsto (la C metilata tende a mutare in T per deaminazione), e vicino ai promotori ci sono zone ricche di CG, dette isole CpG.</p>
 <p>Una <b>catena di Markov</b> descrive questa dipendenza nel modo più semplice: la probabilità della prossima base dipende dalla base che hai appena letto.</p>`);
  RBS("sequence_dependence",1,"La matrice di transizione dai conteggi",`<p>Come si stima una catena di Markov:</p>
 <ul><li>conta le coppie di basi vicine: quante volte dopo una A viene A, C, G o T, e così per le altre basi</li>
 <li>dividi ogni riga per il suo totale: ottieni le probabilità di passare da una base all'altra (ogni riga somma a 1)</li></ul>
 <div class="ex">🧬 Dopo A trovi A 30 volte, C 20, G 40, T 10 → la probabilità di G dopo A è 40 / 100 = 0,4.</div>
-<ul><li>Il rapporto osservato/atteso di CG è: frequenza della coppia CG diviso (frequenza di C × frequenza di G). Sotto 1 la coppia è rara (tipico dei genomi metilati), vicino a 1 nelle isole CpG</li>
-<li>Una catena può guardare più basi indietro (ordine k). Ma più guarda indietro, più probabilità deve stimare: 4<sup>k</sup> × 3</li></ul>`);
+<ul><li>Il rapporto osservato/atteso di CG è: frequenza della coppia CG diviso (frequenza di C × frequenza di G). Sotto 1 la coppia compare meno di quanto ti aspetteresti se le basi fossero indipendenti (tipico dei genomi metilati), vicino a 1 nelle isole CpG</li>
+<li>Una catena può guardare più basi indietro (ordine k). Ma più guarda indietro, più probabilità deve stimare: ci sono 4<sup>k</sup> possibili sequenze precedenti, e per ognuna 3 probabilità (la quarta è 1 meno le altre), in tutto 4<sup>k</sup> × 3</li></ul>`);
  RBS("sequence_dependence",3,"Isola CpG o no? Il rapporto di log-verosimiglianza",`<p>Come decidere se una sequenza nuova è un'isola CpG:</p>
 <ul><li>stima due catene di Markov, una su isole CpG note e una sul resto del genoma</li>
 <li>per la sequenza nuova, a ogni passaggio fra due basi calcola il logaritmo di (probabilità secondo il modello «isola» / probabilità secondo il modello «resto») e somma tutto</li>
@@ -13109,7 +13109,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("doe",1,"A chi assegni il trattamento",`<ul><li>L'<b>unità sperimentale</b> è la cosa più piccola a cui assegni il trattamento in modo indipendente</li>
 <li>Se tratti un vaso con 10 piante, l'unità è il vaso. Le piante sono <b>sottocampioni</b> del vaso. (Se invece misuri la stessa unità più volte nel tempo, quelle sono <b>misure ripetute</b>)</li>
 <li>Le repliche del trattamento sono quindi i vasi. Con un solo vaso per trattamento non hai repliche</li>
-<li>Se in serra c'è più luce da un lato, fai blocchi di vasi alla stessa luce: strisce di traverso rispetto alla luce, ognuna con tutti i trattamenti</li></ul>`);
+<li>Se in serra c'è più luce da un lato, fai blocchi di vasi con luce simile: strisce perpendicolari alla direzione in cui la luce aumenta, ognuna con tutti i trattamenti</li></ul>`);
  RBS("doe",3,"Disegni di base e controlli",`<ul><li><b>Completamente randomizzato</b>: i trattamenti vanno a sorte su tutte le unità. Semplice, va bene se le unità sono tutte simili</li>
 <li><b>A blocchi randomizzati</b>: ogni blocco contiene tutti i trattamenti, sorteggiati dentro il blocco. Toglie le differenze fra blocchi (bancale, giorno, operatore)</li>
 <li><b>Fattoriale</b>: si provano tutte le combinazioni di due o più fattori (per esempio 3 varietà × 2 irrigazioni). Così vedi anche se un fattore cambia l'effetto dell'altro (interazione), cosa che provando un fattore alla volta non vedi</li>
@@ -13122,7 +13122,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>In laboratorio è lo stesso: se tratti la piastra, la piastra è l'unità e i pozzetti sono sottocampioni</li></ul>`);
  RBS("experimental_unit",1,"Come si analizzano i sottocampioni",`<ul><li><b>Via semplice</b>: fai la media di ogni vaso e analizza le medie. Così conti automaticamente le repliche giuste</li>
 <li><b>Via completa</b>: un modello misto con il vaso come effetto casuale, <code>lmer(y ~ trattamento + (1 | vaso))</code>. Usa anche l'informazione su quanto variano le piante dentro il vaso (lo vedrai fra poco e nella Sezione 8)</li>
-<li><b>Errore da evitare</b>: trattare piante, foglie o letture come se fossero repliche indipendenti. Si chiama <b>pseudoreplicazione</b> e produce p-value troppo piccoli, cioè falsi allarmi</li>
+<li><b>Errore da evitare</b>: trattare piante, foglie o letture come se fossero repliche indipendenti. Si chiama <b>pseudoreplicazione</b>: produce p-value troppo piccoli e quindi più falsi allarmi</li>
 <li>Se tutti i vasi hanno lo stesso numero di piante, le due vie danno lo stesso risultato sul trattamento</li></ul>`);
  RBS("experimental_unit",2,"Più vasi o più piante per vaso?",`<p>La media di un vaso varia per due motivi: perché i vasi sono diversi fra loro, e perché le poche piante misurate sono un po' diverse fra loro. In formula: varianza fra vasi + varianza fra piante / m, dove m è il numero di piante per vaso.</p>
 <ul><li>Misurare più piante per vaso riduce solo la seconda parte</li>
@@ -13154,7 +13154,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>ripete migliaia di volte</li></ul>
 <p>Le migliaia di risultati formano la <b>distribuzione bootstrap</b>:</p>
 <ul><li>quanto è larga ti dice l'errore standard della statistica, anche quando non esiste una formula (mediana, rapporto, correlazione)</li>
-<li>è centrata sulla stima del tuo campione, non sul valore vero: misura l'incertezza, non corregge gli errori</li>
+<li>è centrata sulla stima del tuo campione (esattamente per la media, circa per altre statistiche), non sul valore vero: misura l'incertezza, non corregge gli errori</li>
 <li>funziona se il campione somiglia alla popolazione e se ripeschi le unità indipendenti (la pianta, non la foglia)</li></ul>`);
  RBS("bootstrap_ci",1,"IC percentile e IC con l'errore standard",`<p>Due modi di costruire l'intervallo dal bootstrap:</p>
 <ul><li><b>Percentile</b>: metti in fila i risultati e prendi quello al 2,5% e quello al 97,5%. Funziona anche se la distribuzione è sbilanciata</li>
@@ -13164,8 +13164,8 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("bootstrap_ci",2,"La rete e il pesce",`<p>Un'immagine per capire l'intervallo di confidenza. Il valore vero è un pesce fermo nell'acqua. L'intervallo è una rete che lanci. «95%» è il tasso di successo del lancio: su tanti lanci, circa 95 reti su 100 prendono il pesce. Una rete già lanciata, però, il pesce o l'ha preso o no.</p>
 <ul><li>Lettura corretta: «siamo fiduciosi al 95% che l'intervallo da 4,1 a 5,3 contenga la media vera», dove la fiducia riguarda il metodo</li>
 <li>Vuoi più sicurezza (99%)? Serve una rete più larga. Hai più piante? La rete si stringe, circa come 1 / √n: con 4 volte le piante diventa larga la metà</li></ul>`);
- RBS("hypothesis_tests",0,"Cosa dice davvero il p",`<p>Un test parte sempre da un'ipotesi «pessimista», l'<b>ipotesi nulla</b> (H₀): il trattamento non ha nessun effetto.</p>
-<p>Il <b>p-value</b> risponde a questa domanda: se davvero non ci fosse nessun effetto, quanto sarebbe probabile vedere una differenza grande almeno quanto quella che ho visto?</p>
+ RBS("hypothesis_tests",0,"Cosa dice davvero il p",`<p>Un test parte da un'ipotesi «pessimista», l'<b>ipotesi nulla</b> (H₀). Nel nostro esempio: il trattamento non ha nessun effetto.</p>
+<p>Il <b>p-value</b> risponde a questa domanda: se davvero non ci fosse nessun effetto, quanto sarebbe probabile un risultato estremo almeno quanto quello che ho visto? (Il risultato è riassunto in un numero, la <b>statistica di test</b>.)</p>
 <ul><li>p piccolo: i dati sarebbero strani se non ci fosse effetto, quindi hai un indizio <b>contro</b> l'ipotesi nulla</li>
 <li>la soglia di solito è 0,05 (α, si legge «alfa»)</li></ul>
 <div class="warn">⚠️ Il p NON è la probabilità che l'ipotesi nulla sia vera, e NON dice quanto è grande l'effetto.</div>`);
@@ -13187,7 +13187,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <tr><th>non dichiaro effetti</th><td>giusto (1 − α)</td><td>errore di II tipo (β)</td></tr></table>
 <ul><li>Con gli stessi dati, una soglia più severa (0,01 invece di 0,05) riduce i falsi positivi ma aumenta i falsi negativi</li>
 <li>La potenza cresce con più repliche, con effetti più grandi, con una soglia meno severa e con un disegno che riduce la variabilità (blocchi, misure appaiate)</li>
-<li>Regola veloce per confrontare due gruppi con potenza 80%: repliche per gruppo ≈ 16 / d², dove d è l'effetto misurato in DS. Con d = 0,5 servono circa 64 unità per gruppo</li></ul>`);
+<li>Regola veloce per un t-test a due code fra due gruppi indipendenti di uguale numerosità, soglia 0,05 e potenza 80%: repliche per gruppo ≈ 16 / d², dove d è l'effetto misurato in DS. Con d = 0,5 servono circa 64 unità per gruppo</li></ul>`);
  RBS("test_errors",2,"Il valore predittivo di un risultato significativo",`<p>Un esempio che fa riflettere. Su 1000 ipotesi testate solo 100 sono vere. Con potenza 80% e soglia 0,05:</p>
 <ul><li>effetti veri trovati: 100 × 0,8 = 80</li>
 <li>falsi allarmi: 900 × 0,05 = 45</li>
@@ -13206,22 +13206,22 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>Analisi di sensibilità</b>: rifai l'analisi con le altre scelte ragionevoli e mostra se la conclusione regge</li>
 <li><b>Riporta tutto</b>: quante analisi, quanti sottogruppi, quali esclusioni e perché</li>
 <li>Se devi davvero guardare i dati a metà raccolta, usa un disegno pensato apposta (sequenziale) con soglie corrette</li></ul>`);
- RBS("effect",0,"Il p non basta",`<p>Con tantissimi dati anche differenze minuscole diventano «significative». Il p dice solo se la differenza è distinguibile dal caso, non se è importante.</p>
+ RBS("effect",0,"Il p non basta",`<p>Con tantissimi dati anche differenze minuscole diventano «significative». Il p dice quanto i dati sono compatibili con «nessuna differenza», non se la differenza è importante.</p>
 <p>Riporta sempre <b>quanto è grande l'effetto</b> (la differenza fra le medie, la d di Cohen, l'R²) e il suo <b>intervallo di confidenza</b>.</p>
 <div class="ex">🌱 «+0,2% di clorofilla, p = 0,001» può essere significativo e biologicamente irrilevante.</div>`);
- RBS("effect",1,"d di Cohen",`<p>La <b>d di Cohen</b> esprime la differenza fra due medie in «numero di DS», così è senza unità di misura:</p>
+ RBS("effect",1,"d di Cohen",`<p>La <b>d di Cohen</b> esprime la differenza fra le medie di due gruppi indipendenti in «numero di DS», così è senza unità di misura:</p>
 <p><b>d = (media 1 − media 2) / DS comune dei due gruppi</b></p>
 <div class="ex">🌱 Medie 25 e 22, DS comune 6 → d = 3 / 6 = 0,5.</div>
 <ul><li>Il segno dice quale gruppo è più alto</li>
 <li>Riferimenti di massima proposti da Cohen: 0,2 piccolo, 0,5 medio, 0,8 grande. Ma conta di più se la differenza è importante per la biologia</li></ul>`);
  RBS("effect",2,"Le principali misure di effetto",`<ul><li><b>Differenza grezza</b> con il suo intervallo (per esempio +0,8 t/ha, da 0,3 a 1,3): spesso la più utile, perché è nelle unità della biologia</li>
 <li><b>d di Cohen</b>, o <b>g di Hedges</b> (la d corretta per campioni piccoli): differenza in DS</li>
-<li><b>r</b>: una correlazione. Si può ricavare anche da un t-test: r = √(t² / (t² + gradi di libertà))</li>
+<li><b>r</b>: una correlazione. Si può ricavare anche da un t-test: r = t / √(t² + gradi di libertà), così conserva il segno</li>
 <li><b>R²</b> e <b>η²</b> («eta quadro»): che quota della variabilità totale è spiegata dal modello o dal fattore. <b>ω²</b> («omega quadro») corregge l'ottimismo di η²</li>
 <li><b>Odds ratio</b> e <b>rischio relativo</b>: per esiti sì/no (Sezione 6)</li>
 <li><b>Fold change</b> in log2: per l'espressione genica</li></ul>
 <p>Una misura senza unità aiuta a confrontare studi diversi, ma nasconde le unità: riporta anche la differenza grezza.</p>`);
- RBS("normal",0,"Controllare l'assunzione",`<p>Il t-test e l'ANOVA danno risultati affidabili se gli scarti dal modello sono distribuiti circa a campana (normali). Questi scarti si chiamano <b>residui</b>: è su di loro che si controlla, non sui dati grezzi di tutti i gruppi insieme. Nel t-test appaiato si guardano le differenze.</p>
+ RBS("normal",0,"Controllare l'assunzione",`<p>Una delle condizioni del t-test e dell'ANOVA è che gli errori del modello siano circa a campana (normali). Gli errori veri non si vedono: si controllano attraverso le loro stime, i <b>residui</b> (gli scarti dal modello), non sui dati grezzi di tutti i gruppi insieme. Contano anche l'indipendenza e, quando richiesta, una variabilità simile fra gruppi. Nel t-test appaiato si guardano le differenze.</p>
 <ul><li>Si controlla con un grafico, il <b>QQ-plot</b> (i punti dovrebbero stare su una retta), ed eventualmente con il test di <b>Shapiro-Wilk</b></li>
 <li>Se la normalità non regge, spesso basta trasformare i dati (logaritmo, radice) o usare i metodi non parametrici di questa sezione</li></ul>`);
  RBS("normal",3,"Levene e il t-test di Welch",`<p>Molti test assumono che i gruppi abbiano una variabilità simile. Si dice <b>omoschedasticità</b> (varianze uguali).</p>
@@ -13231,8 +13231,8 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>Residuo</b> = valore osservato − valore previsto: quanto il modello sbaglia per quell'osservazione</li>
 <li>Le condizioni dei modelli lineari riguardano i residui: circa normali, con variabilità costante, indipendenti fra loro</li>
 <li>Si guarda il grafico dei residui contro i valori previsti: una nuvola uniforme va bene. Un <b>ventaglio</b> che si allarga vuol dire variabilità che cresce. Una <b>curva</b> vuol dire che la relazione non è dritta</li>
-<li>Il logaritmo aiuta con misure positive i cui errori crescono con il valore. Per i conteggi grezzi si usano modelli fatti apposta (Sezione 8)</li></ul>`);
- RBS("ttest",0,"Confrontare due medie",`<p>Il <b>t-test</b> confronta le medie di due gruppi. Divide la differenza fra le medie per la sua incertezza (l'errore standard della differenza): più il risultato t è grande, meno la differenza si spiega con il caso.</p>
+<li>Il logaritmo aiuta con misure positive i cui errori crescono circa in proporzione al valore. Per i conteggi grezzi si usano modelli fatti apposta (Sezione 8)</li></ul>`);
+ RBS("ttest",0,"Confrontare due medie",`<p>Il <b>t-test</b> confronta le medie di due gruppi. Divide la differenza fra le medie per la sua incertezza (l'errore standard della differenza): più t è lontano da zero (in positivo o in negativo), a parità di gradi di libertà, meno la differenza si spiega con il caso.</p>
 <p>Tre versioni:</p>
 <ul><li><b>a un campione</b>: una media contro un valore noto</li>
 <li><b>a due campioni indipendenti</b>: due gruppi di piante diverse</li>
@@ -13243,8 +13243,8 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("ttest",2,"La statistica t e le sue varianti",`<ul><li><b>A un campione</b>: t = (media − valore di riferimento) / (DS / √n), con n − 1 gradi di libertà. Per esempio per confrontare con un contenuto minimo di legge</li>
 <li><b>Due gruppi indipendenti</b>: t = (media 1 − media 2) / SE della differenza. Con varianze uguali si usa una DS comune e n₁ + n₂ − 2 gradi di libertà. Welch usa √(s₁²/n₁ + s₂²/n₂) e gradi di libertà con i decimali</li>
 <li><b>Appaiato</b>: è un t a un campione sulle differenze</li>
-<li>Il t-test è anche un modello lineare con un predittore a due livelli: <code>lm(y ~ gruppo)</code> dà lo stesso t (in valore assoluto) e lo stesso p, se le varianze sono uguali</li>
-<li>Guarda sempre il segno: R sottrae il secondo gruppo dal primo, nell'ordine dei livelli</li></ul>`);
+<li>Il t-test è anche un modello lineare con un predittore a due livelli: <code>lm(y ~ gruppo)</code> dà lo stesso t (in valore assoluto) e lo stesso p a due code del t-test con varianza comune</li>
+<li>Guarda sempre il segno: con la codifica di base <code>t.test</code> calcola primo gruppo meno secondo, <code>lm</code> secondo meno primo</li></ul>`);
  RBS("paired",0,"Stessa pianta, due misure",`<p>Se misuri la <b>stessa unità</b> due volte (prima e dopo lo stress, foglia giovane e vecchia della stessa pianta), i dati sono <b>appaiati</b>. Si analizza la <b>differenza</b> dentro ogni pianta.</p>
 <p>Così le differenze fra una pianta e l'altra spariscono dal confronto, e il test di solito è più preciso.</p>
 <ul><li>Il t appaiato lavora sulle differenze D = dopo − prima: <b>t = media delle D / (DS delle D / √n)</b>, con n − 1 gradi di libertà. Assume differenze circa normali</li></ul>
@@ -13260,10 +13260,10 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>Se ogni unità riceve entrambi i trattamenti uno dopo l'altro, alterna l'ordine: metà prima A e poi B, metà prima B e poi A</li>
 <li>Il primo trattamento può lasciare un effetto sul secondo (<b>trascinamento</b>): serve una pausa fra i due</li>
 <li>Con più di due misure per unità si passa alle misure ripetute o ai modelli misti (Sezioni 5 e 8)</li></ul>`);
- RBS("nonparam2",0,"Quando salta la normalità",`<p>Se i dati non sono a campana e le piante sono poche, ci sono test che non usano i valori ma solo la loro <b>posizione in fila</b> (il rango):</p>
+ RBS("nonparam2",0,"Quando salta la normalità",`<p>Se i dati non sono a campana e le piante sono poche, ci sono test che non usano i valori ma la loro <b>posizione in fila</b> (il rango):</p>
 <ul><li><b>Mann-Whitney</b> (detto anche Wilcoxon rank-sum): per due gruppi indipendenti</li>
-<li><b>Wilcoxon signed-rank</b>: per dati appaiati</li></ul>`);
- RBS("nonparam2",1,"Come lavorano i test sui ranghi",`<p>Si sostituisce ogni valore con il suo <b>rango</b>, cioè la sua posizione in fila (1 al più piccolo). Così un valore enorme diventa solo «il più grande», e non pesa più degli altri.</p>
+<li><b>Wilcoxon signed-rank</b>: per dati appaiati. Usa i ranghi delle differenze prese senza segno, e poi tiene conto del segno</li></ul>`);
+ RBS("nonparam2",1,"Come lavorano i test sui ranghi",`<p>Si sostituisce ogni valore con il suo <b>rango</b>, cioè la sua posizione in fila (1 al più piccolo). Così un valore enorme diventa solo «il più grande», riceve il rango più alto, ma di quanto supera il secondo non conta più.</p>
 <div class="ex">🌱 Valori 3, 8, 5, 120 → ranghi 1, 3, 2, 4.</div>
 <ul><li><b>Mann-Whitney</b>: due gruppi indipendenti</li>
 <li><b>Wilcoxon signed-rank</b>: differenze appaiate, simmetriche</li>
@@ -13272,17 +13272,17 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>Spearman</b>: correlazione sui ranghi, per relazioni che salgono o scendono sempre, anche se non in linea retta (monotone)</li>
 <li>Questi test confrontano le distribuzioni intere. Si possono leggere come confronti fra mediane solo se i gruppi hanno forme simili</li></ul>`);
  RBS("nonparam2",2,"Ipotesi, pareggi e piccoli campioni",`<ul><li>Il Mann-Whitney controlla se le due distribuzioni sono uguali, ed è sensibile soprattutto a quanto spesso un gruppo supera l'altro. Se i gruppi hanno la stessa forma e uno è solo spostato, si legge come confronto fra mediane. Se le forme sono diverse, guarda i grafici</li>
-<li>Con dati normali perde poco rispetto al t-test (circa il 95% dell'efficienza). Con valori estremi frequenti può essere molto meglio</li>
+<li>Con dati normali conserva circa il 95% dell'efficienza del t-test: perde poco. Con valori estremi frequenti può essere molto meglio</li>
 <li>I valori uguali (<b>pareggi</b>) ricevono la posizione media. Con molti pareggi (punteggi da 0 a 5) il p è approssimato</li>
-<li>Con campioni minuscoli il p non può scendere sotto un minimo: con 3 piante contro 3 il p più piccolo possibile a due code è 2/20 = 0,1</li>
+<li>Con campioni minuscoli il p non può scendere sotto un minimo: con 3 piante contro 3 il p esatto più piccolo possibile a due code (senza pareggi) è 2/20 = 0,1</li>
 <li>Riporta anche un effetto: la differenza di Hodges-Lehmann con il suo intervallo (<code>conf.int = TRUE</code>) o la probabilità che un gruppo superi l'altro</li></ul>`);
  RBS("permutation",0,"Rimescola le etichette e guarda",`<p>Un'idea semplice per fare un test. Se il trattamento non conta niente, allora le etichette «trattato» e «controllo» sono intercambiabili: tanto vale rimescolarle.</p>
 <ul><li>calcola la differenza fra i gruppi nei tuoi dati</li>
 <li>rimescola a caso le etichette migliaia di volte, e ogni volta ricalcola la differenza</li>
 <li>il p-value è la quota di rimescolamenti che danno una differenza grande almeno quanto la tua</li></ul>
 <p>Vale se i trattamenti erano assegnati a sorte e se l'ipotesi nulla dice che le distribuzioni sono uguali.</p>
-<ul><li>A due code si confrontano le differenze senza segno. A una coda solo quelle nella direzione attesa</li>
-<li>Si aggiunge 1 al conto (i tuoi dati sono anche loro un rimescolamento possibile), così il p non è mai 0</li>
+<ul><li>A due code si confrontano le differenze senza segno. A una coda si contano solo le differenze grandi almeno quanto la tua, nella direzione attesa</li>
+<li>Si aggiunge 1 al conto (i tuoi dati sono anche loro un rimescolamento possibile): con B rimescolamenti e b risultati estremi, p = (b + 1) / (B + 1), mai 0</li>
 <li>Con i blocchi si rimescola solo dentro ogni blocco</li></ul>`);
  RBS("permutation",1,"Permutazioni ristrette",`<p>Si rimescola solo quello che il sorteggio avrebbe potuto scambiare:</p>
 <ul><li><b>Blocchi</b>: si rimescolano le etichette solo dentro ogni blocco</li>
@@ -13298,7 +13298,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>simula tanti dati in quel mondo e ricalcola il numero ogni volta</li>
 <li>il p-value è la quota di simulazioni con un numero estremo almeno quanto il tuo</li></ol>
 <p>Il pacchetto <code>infer</code> usa gli stessi comandi per ogni caso:</p>`);
- RBS("one_test",1,"Due facce della stessa inferenza",`<ul><li>Intervallo di confidenza e test dicono la stessa cosa da due lati: se l'intervallo al 95% per la differenza <b>non contiene lo 0</b>, il test a due code con soglia 0,05 dà una differenza significativa. Se contiene lo 0, no. (Con la simulazione l'equivalenza è approssimata)</li>
+ RBS("one_test",1,"Due facce della stessa inferenza",`<ul><li>Con il metodo t, intervallo di confidenza e test dicono la stessa cosa da due lati: se l'intervallo al 95% per la differenza <b>non contiene lo 0</b>, il test a due code con soglia 0,05 dà una differenza significativa. Se contiene lo 0, no. (Con la simulazione l'equivalenza è approssimata)</li>
 <li>L'intervallo dice di più del p: quanto è grande l'effetto e quanto sei incerto</li>
 <li>Il test per simulazione e il t-test di Welch di solito danno risultati vicini. Se no, guarda la forma dei dati e quante piante hai</li>
 <li>Significativo non vuol dire importante: 0,1 g di differenza può essere «significativo» con migliaia di piante e inutile in pratica</li></ul>`);
@@ -13336,7 +13336,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li>quanto sono lontane fra loro le <b>medie dei gruppi</b> (variabilità «fra» gruppi, dove ogni media pesa secondo quante piante ha)</li>
 <li>quanto variano le piante <b>dentro</b> ogni gruppo (variabilità «entro»)</li></ul>
 <p>Il rapporto fra le due si chiama <b>F</b> (test F). Se le medie sono molto più lontane di quanto variano le singole piante, F è grande.</p>`);
- RBS("anova1",1,"Somme dei quadrati, quadrati medi, F",`<p>L'ANOVA si riassume in una tabella. Si parte dalle <b>somme dei quadrati</b> (SS): sommano gli scarti al quadrato, quelli delle medie dei gruppi dalla media generale (fra) e quelli delle piante dalla media del loro gruppo (entro). Poi si divide ognuna per i suoi <b>gradi di libertà</b> (gl) e si ottiene il <b>quadrato medio</b> (MS).</p>
+ RBS("anova1",1,"Somme dei quadrati, quadrati medi, F",`<p>L'ANOVA si riassume in una tabella. Si parte dalle <b>somme dei quadrati</b> (SS): Fra: per ogni gruppo lo scarto della sua media dalla media generale, al quadrato e moltiplicato per il numero di piante del gruppo, poi tutto sommato. Entro: gli scarti al quadrato di ogni pianta dalla media del suo gruppo, sommati. Poi si divide ognuna per i suoi <b>gradi di libertà</b> (gl) e si ottiene il <b>quadrato medio</b> (MS).</p>
 <table class="mini"><tr><th>fonte</th><th>SS</th><th>gl</th><th>MS = SS / gl</th></tr><tr><td>fra gruppi</td><td>SS<sub>M</sub></td><td>k − 1</td><td>MS<sub>M</sub></td></tr><tr><td>entro gruppi</td><td>SS<sub>R</sub></td><td>N − k</td><td>MS<sub>R</sub></td></tr></table>
 <p>Qui k è il numero di gruppi e N il numero totale di piante.</p>
 <ul><li><b>F = MS fra / MS entro</b></li>
@@ -13362,11 +13362,11 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>LSD di Fisher</b>, senza correzione: con molti gruppi i falsi allarmi crescono in fretta</li></ul>`);
  RBS("contrasts",0,"Domande decise prima di vedere i dati",`<p>Hai un controllo e tre fertilizzanti: due organici e uno minerale. Non ti servono tutti i confronti a coppie, ti interessano poche domande precise, decise prima: «i fertilizzanti funzionano rispetto al controllo?», «organico o minerale?». I <b>contrasti pianificati</b> rispondono a domande così.</p>
 <ul><li>Un contrasto è una serie di <b>pesi</b>, uno per gruppo, che sommano a zero: pesi positivi a un blocco di gruppi, negativi all'altro, zero ai gruppi esclusi. Per «fertilizzanti contro controllo»: (−3, 1, 1, 1)</li>
-<li>Due contrasti sono <b>ortogonali</b> (indipendenti) se, moltiplicando i pesi gruppo per gruppo e sommando, si ottiene zero. Con k gruppi ce ne sono al massimo k − 1. Questa regola vale con gruppi della stessa numerosità: con numerosità diverse si divide ogni prodotto per la numerosità del gruppo (Σ c<sub>i</sub>d<sub>i</sub>/n<sub>i</sub> = 0)</li>
+<li>Due contrasti sono <b>ortogonali</b> se, moltiplicando i pesi gruppo per gruppo e sommando, si ottiene zero. Con k gruppi ce ne sono al massimo k − 1. Questa regola vale con gruppi della stessa numerosità: con numerosità diverse si divide ogni prodotto per la numerosità del gruppo (Σ c<sub>i</sub>d<sub>i</sub>/n<sub>i</sub> = 0)</li>
 <li>Una serie completa di k − 1 contrasti ortogonali divide esattamente in parti la somma dei quadrati fra gruppi</li>
 <li>Una volta separato un blocco di gruppi, non lo si confronta più con altri</li>
 <li>R ha contrasti già pronti: <code>contr.treatment</code> (tutti contro il controllo), <code>contr.helmert</code>, <code>contr.poly</code> (andamento lineare, quadratico… con dosi crescenti)</li></ul>`);
- RBS("contrasts",1,"contrasts() e summary.lm",`<p>In R si assegnano i pesi al fattore con <code>contrasts()</code>, poi si stima il modello e si leggono i contrasti, uno per riga, nella tabella dei coefficienti di <code>summary.lm</code>. Ogni riga ha la sua stima, il suo errore standard e il suo p-value.</p>`);
+ RBS("contrasts",1,"contrasts() e summary.lm",`<p>In R si assegnano i pesi al fattore con <code>contrasts()</code>, poi si stima il modello: nella tabella dei coefficienti di <code>summary.lm</code> ogni riga dà il test di un contrasto (errore standard e p-value). Attenzione: il coefficiente non è il valore del contrasto. Con pesi ortogonali va moltiplicato per la somma dei quadrati dei pesi: per (−3, 1, 1, 1) è 12, quindi un coefficiente di 7/12 corrisponde a L = 7.</p>`);
  RBS("contrasts",2,"Il valore di un contrasto e il suo IC",`<ul><li>Il valore di un contrasto si calcola moltiplicando ogni media per il suo peso e sommando: L = Σ c<sub>i</sub> × media<sub>i</sub></li>
 <li>Esempio: medie controllo 4, letame 6, compost 6, minerale 7, pesi (−3, 1, 1, 1). L = −12 + 6 + 6 + 7 = 7. È 3 volte la differenza fra la media dei fertilizzati (6,33) e il controllo</li>
 <li>Per leggerlo direttamente in t/ha conviene usare pesi che sommano a 1 da una parte e a −1 dall'altra: (−1, ⅓, ⅓, ⅓) → 2,33 t/ha</li>
@@ -13405,7 +13405,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <p>Per questo ha due livelli di errore: quello delle parcelle grandi (principali) e quello delle parcelle piccole (sub-parcelle).</p>`);
  RBS("splitplot",1,"Parcelle principali e sub-parcelle",`<ul><li>L'irrigazione si dà a grandi parcelle (<b>parcelle principali</b>), la varietà si sorteggia nelle piccole <b>sub-parcelle</b> dentro ognuna</li>
 <li>Due sorteggi, quindi due errori. L'irrigazione si confronta con la variabilità fra parcelle principali (poche, errore grande). La varietà e l'interazione si confrontano con la variabilità fra sub-parcelle</li>
-<li>Se lo analizzi come un fattoriale semplice, usi l'errore piccolo anche per l'irrigazione: il test diventa troppo generoso (falsi allarmi)</li>
+<li>Se lo analizzi come un fattoriale semplice, usi l'errore piccolo anche per l'irrigazione: rischi di sottovalutare l'errore dell'irrigazione e di avere più falsi allarmi</li>
 <li>Promemoria dei disegni: <b>CRD</b> (completamente randomizzato) assegna i trattamenti a sorte a unità simili, senza blocchi. <b>RCBD</b> (blocchi completi randomizzati) mette tutti i trattamenti in ogni blocco</li>
 <li><b>Quadrato latino</b>: k trattamenti in k righe × k colonne, ogni trattamento una volta per riga e una per colonna. Tiene sotto controllo due gradienti</li></ul>`);
  RBS("splitplot",2,"Due strati di errore nel modello",`<ul><li>In R lo split-plot si scrive con <code>Error(blocco/irrigazione)</code>. Nella tabella l'irrigazione compare nello strato «blocco:irrigazione», con pochi gradi di libertà: è il suo errore</li>
@@ -13415,12 +13415,12 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>Repliche biologiche</b>: individui indipendenti (piante, parcelle). Misurano la variabilità della popolazione su cui vuoi trarre conclusioni</li>
 <li><b>Repliche tecniche</b>: misure ripetute dello stesso campione. Misurano l'errore della procedura</li>
 <li>Contare le repliche tecniche come biologiche è <b>pseudoreplicazione</b>: gli errori standard vengono troppo piccoli</li>
-<li><b>Effetto batch</b> (effetto lotto): differenze sistematiche fra gruppi di lavoro, come il giorno di estrazione, la corsa di sequenziamento, l'operatore, la serra</li>
+<li><b>Effetto batch</b> (effetto lotto): differenze sistematiche fra lotti di campioni, dovute per esempio al giorno di estrazione, alla corsa di sequenziamento, all'operatore, alla serra</li>
 <li><b>Confondimento</b>: se tutti i controlli sono nel lotto 1 e tutti i trattati nel lotto 2, lotto e trattamento sono inseparabili, e nessuna statistica li può separare</li></ul>`);
  RBS("batch_reps",1,"Batch nel disegno, non dopo",`<ul><li>Correggere prima i dati e poi testarli come se fossero dati nuovi fa sembrare l'incertezza più piccola del vero. Meglio mettere il lotto nel modello, come fattore o come effetto casuale</li>
 <li>Se i lotti sono sconosciuti, si possono stimare con l'analisi delle variabili surrogate (<code>sva</code>)</li></ul>`);
  RBS("batch_reps",2,"Vedere un effetto batch e trattarlo",`<ul><li>Una PCA (Sezione 10) colorata per lotto e per trattamento mostra subito se i campioni si separano più per lotto che per trattamento</li>
-<li>Se lotto e trattamento sono bilanciati (ogni lotto ha tutti i trattamenti), il lotto entra nel modello come fattore e i trattamenti si confrontano dentro ogni lotto</li>
+<li>Se lotto e trattamento sono bilanciati (ogni lotto ha tutti i trattamenti, nelle stesse proporzioni), il lotto entra nel modello come fattore e i trattamenti si confrontano dentro ogni lotto</li>
 <li>Strumenti come <code>removeBatchEffect()</code> o ComBat servono per grafici e raggruppamenti. Per i test si mette il lotto nel modello, non si analizzano i dati «corretti»</li>
 <li>Se lotto e trattamento coincidono, nessuna correzione è possibile: il problema è nel disegno</li></ul>`);
  RBS("kruskal",0,"ANOVA non parametrica",`<p>Più di 2 gruppi, ma dati non a campana o fatti di punteggi ordinati (0, 1, 2, 3…)? Al posto dell'ANOVA si usa il test di <b>Kruskal-Wallis</b>, che lavora sui ranghi. Per sapere poi quali gruppi differiscono si usa il test di <b>Dunn</b>.</p>`);
@@ -13485,7 +13485,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("fisher_or",2,"Rischio relativo, differenza di rischio e IC dell'OR",`<ul><li><b>Rischio</b> = quota di eventi in un gruppo (piante malate / piante totali). <b>Rischio relativo</b> (RR) = rischio₁ / rischio₂. <b>Differenza di rischio</b> = rischio₁ − rischio₂</li>
 <li>Quando l'evento è raro (sotto il 10% circa) OR e RR sono simili. Con eventi comuni l'OR è più lontano da 1 del RR, e non va letto come «volte più probabile»</li>
 <li>L'intervallo dell'OR si calcola sul logaritmo: SE(log OR) = √(1/a + 1/b + 1/c + 1/d), poi intervallo = exp(log OR ± 1,96 × SE)</li>
-<li>Una casella con zero rende infinito l'OR: si usa il test esatto o si aggiunge 0,5 a tutte le caselle</li></ul>
+<li>Una casella con zero rende l'OR 0 o infinito (indefinito se ci sono zeri sia sopra sia sotto la frazione): si usa il test esatto o si aggiunge 0,5 a tutte le caselle</li></ul>
 <table class="mini"><tr><th></th><th>infetta</th><th>sana</th></tr><tr><td>varietà A</td><td>a = 30</td><td>b = 10</td></tr><tr><td>varietà B</td><td>c = 15</td><td>d = 25</td></tr></table>
 <p>Rischio A = 30 / 40 = 0,75, rischio B = 15 / 40 = 0,375: RR = 2, ma OR = 5. Con un evento così comune l'OR fa sembrare l'effetto più grande.</p>`);
  RBS("proportions",0,"Stimare una percentuale con la sua incertezza",`<p>Germinano 45 semi su 60: il 75%. Ma quanto è precisa questa stima? Anche una percentuale ha il suo errore standard:</p>
@@ -13496,19 +13496,19 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li>Zero eventi non vuol dire probabilità zero: con 20 piante, anche se la malattia colpisse davvero il 15%, vedresti zero malate abbastanza spesso</li></ul>`);
  RBS("proportions",2,"Differenza, intervallo e casi limite",`<ul><li>Differenza fra due proporzioni: SE = √(p₁(1 − p₁)/n₁ + p₂(1 − p₂)/n₂). Intervallo al 95% ≈ differenza ± 1,96 × SE</li>
 <li>L'intervallo semplice p ± 1,96 × SE (detto <b>di Wald</b>) funziona male con pochi dati o con p vicino a 0 o a 1: può uscire da 0–100% o essere troppo stretto. Meglio Wilson o l'esatto</li>
-<li><b>Regola del tre</b>: con 0 eventi su n, il limite superiore dell'intervallo al 95% è circa 3 / n. Con 0 malate su 60, al massimo circa il 5%</li>
+<li><b>Regola del tre</b>: con 0 eventi su n, il limite superiore dell'intervallo al 95% è circa 3 / n. Con 0 malate su 60, il limite superiore (al 95%, a una coda) è circa 3/60, cioè il 5%</li>
 <li>Il metodo con le formule richiede almeno una decina di successi e una decina di insuccessi per gruppo. Altrimenti test esatto o simulazione</li></ul>`);
 })();
 
 /* ---------- Sezione 7 · Correlazione e regressione (linguaggio semplice, vedi s27) ---------- */
 (function(){
- RBS("correlation",0,"Pearson vs Spearman",`<p>La <b>correlazione</b> dice quanto due misure vanno insieme: va da −1 (quando una sale l'altra scende) a +1 (salgono insieme), con 0 se non c'è legame.</p>
+ RBS("correlation",0,"Pearson vs Spearman",`<p>La <b>correlazione</b> dice quanto due misure vanno insieme: va da −1 a +1. Per Pearson, +1 vuol dire punti tutti su una retta che sale, −1 su una retta che scende, 0 nessun legame in linea retta (ma può esserci un legame curvo).</p>
 <ul><li><b>Pearson</b>: per relazioni a retta, con dati circa a campana</li>
 <li><b>Spearman</b>: lavora sui ranghi, per relazioni che salgono (o scendono) sempre anche se curve (<b>monotone</b>), o per dati non a campana</li></ul>
 <div class="warn">⚠️ Correlazione non vuol dire causa: due cose possono andare insieme perché dipendono entrambe da una terza.</div>`);
  RBS("correlation",1,"Valori o ranghi",`<ul><li><b>Pearson</b> misura quanto i punti stanno su una <b>retta</b>, usando i valori. Il test classico assume dati circa normali</li>
-<li><b>Spearman</b> è Pearson calcolato sui ranghi: misura relazioni <b>monotone</b> (sempre crescenti o sempre decrescenti, anche curve) e non si fa ingannare dai valori estremi</li>
-<li>Una relazione a U (sale e poi scende) può avere r ≈ 0: guarda sempre il grafico</li></ul>`);
+<li><b>Spearman</b> è Pearson calcolato sui ranghi: misura relazioni <b>monotone</b> (sempre crescenti o sempre decrescenti, anche curve) e risente meno dei valori estremi</li>
+<li>Una relazione a U (scende e poi risale) può avere r ≈ 0: guarda sempre il grafico</li></ul>`);
  RBS("correlation",2,"Che cosa può ingannare r",`<ul><li><b>r²</b> è la quota di variabilità che le due misure hanno in comune: r = 0,5 vuol dire solo il 25%</li>
 <li>Con tantissimi dati anche r = 0,1 è «significativo». Con 10 dati serve r ≥ 0,63 per p sotto 0,05. Riporta r con il suo intervallo (calcolato con la trasformazione z di Fisher)</li>
 <li><b>Un solo valore estremo</b> può creare o cancellare una correlazione. Guarda sempre il grafico a punti: il quartetto di Anscombe ha quattro grafici diversissimi con lo stesso r</li>
@@ -13526,7 +13526,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>R² = 1 − SS dei residui / SS totale</b>: quanto della variabilità totale resta spiegato. Nella regressione con un solo predittore R² = r²</li>
 <li><b>Intervallo di confidenza</b> per la media di y a un certo x: quanto è incerta la retta</li>
 <li><b>Intervallo di previsione</b> per una nuova pianta: aggiunge la variabilità delle singole piante intorno alla retta, quindi è molto più largo</li>
-<li>Fuori dai valori di x che hai osservato (<b>estrapolazione</b>) nessuno garantisce che la retta valga ancora</li></ul>`);
+<li>Sotto il minimo o sopra il massimo dei valori di x osservati (<b>estrapolazione</b>) nessuno garantisce che la retta valga ancora</li></ul>`);
  RBS("multreg",0,"Più predittori insieme",`<p>Con più predittori (per esempio azoto e irrigazione), ogni coefficiente dice la differenza attesa nella risposta per un'unità in più di quel predittore, <b>a parità degli altri</b>.</p>
 <p>Mettere nel modello le variabili di disturbo che hai misurato (<b>confondenti</b>) aiuta, ma non basta per parlare di causa: restano quelle che non hai misurato.</p>`);
  RBS("multreg",1,"Quando due predittori dicono la stessa cosa",`<ul><li>SPAD e clorofilla estratta sono correlate quasi 1: il modello non sa a quale delle due dare il merito. È la <b>collinearità</b>. I coefficienti diventano instabili e i loro errori standard grandi, anche se le previsioni restano buone</li>
@@ -13540,7 +13540,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>Parziale</b>: la terza variabile Z si toglie sia da X sia da Y. <b>Semiparziale</b> (o «part»): Z si toglie solo da X. È legata al contributo che solo X dà in una regressione multipla</li>
 <li><b>Confrontare due correlazioni</b>: la correlazione SPAD-resa è diversa fra due varietà (campioni indipendenti)? Si trasforma ogni r con la z di Fisher e si fa un test z</li>
 <li>Correlazioni <b>dipendenti</b> (stesso campione, una variabile in comune): t di Williams o test di Steiger</li></ul>`);
- RBS("partialcor",1,"ppcor e cocor",`<p>In R la correlazione parziale e semiparziale si calcola con il pacchetto <code>ppcor</code>, e il confronto fra due correlazioni con <code>cocor</code>.</p>`);
+ RBS("partialcor",1,"ppcor e cocor",`<p>In R le correlazioni parziale e semiparziale si calcolano con il pacchetto <code>ppcor</code>, e il confronto fra due correlazioni con <code>cocor</code>.</p>`);
  RBS("partialcor",2,"Parziale, semiparziale e regressione multipla",`<ul><li>Il coefficiente di X in una regressione di Y su X e Z ha lo stesso test della correlazione parziale fra X e Y tolta Z</li>
 <li>La <b>semiparziale</b> al quadrato è di quanto sale R² se aggiungi X a un modello che ha già Z: la parte di Y spiegata solo da X</li>
 <li>Se la parziale è molto diversa dalla correlazione semplice, Z spiega buona parte del legame (o lo nascondeva)</li>
@@ -13583,20 +13583,20 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>stima</b> b₁: di quanto cambia in media la resa per un'unità di azoto in più</li>
 <li><b>SE</b>: quanto cambierebbe b₁ da un campione all'altro</li>
 <li><b>t = b₁ / SE</b> e il suo <b>p</b>, per l'ipotesi «pendenza vera = 0»</li>
-<li><b>intervallo al 95%</b> = b₁ ± t × SE, con t dalla distribuzione t con n − 2 gradi di libertà (<code>confint()</code>)</li></ul>
+<li><b>intervallo al 95%</b> = b₁ ± t critico × SE. Il t critico è il valore al 97,5% della distribuzione t con n − 2 gradi di libertà, diverso dal t = b₁ / SE della riga (<code>confint()</code>)</li></ul>
 <p>Valgono se tengono le condizioni <b>LINE</b>: relazione <b>L</b>ineare, residui <b>I</b>ndipendenti, residui circa <b>N</b>ormali, variabilità dei residui uguale (<b>E</b>qual) lungo x.</p>`);
  RBS("slope_sim",1,"Permutare per il test, ricampionare per l'IC",`<ul><li><b>Test</b>: rimescola le y rispetto agli x. Ottieni un mondo dove x non dice nulla su y: le pendenze calcolate così formano il riferimento del «nessun effetto»</li>
 <li><b>Intervallo</b>: bootstrap delle <b>righe</b>, cioè delle coppie (x, y) prese insieme. Le pendenze bootstrap danno l'intervallo (percentile o con l'errore standard)</li>
 <li>Il bootstrap delle coppie funziona meglio della formula se la variabilità dei residui non è costante, ma le unità devono restare indipendenti</li>
 <li>Con più predittori, <code>fit()</code> di infer stima tutte le pendenze. Attenzione: rimescolare tutta y simula «nessun predittore conta», non «l'azoto non conta a parità di irrigazione». Per una sola pendenza si rimescola solo quel predittore (<code>generate(..., variables = azoto)</code>), che è un'approssimazione</li></ul>`);
  RBS("slope_sim",2,"Che cosa la pendenza non dice",`<ul><li><b>Non è una causa</b> se x non è stato assegnato a sorte: in campo le parcelle con più azoto possono avere anche suoli migliori</li>
-<li><b>Vale solo nei valori osservati</b>: oltre la dose più alta provata, la risposta può appiattirsi o scendere</li>
+<li><b>Vale nell'intervallo studiato</b>, fra la dose più bassa e la più alta: oltre la dose più alta provata, la risposta può appiattirsi o scendere</li>
 <li><b>Regressione verso la media</b>: le parcelle più produttive un anno tendono a esserlo un po' meno l'anno dopo, anche senza nessun trattamento</li>
 <li><b>Errore in x</b>: se x è misurato con molto errore, la pendenza stimata viene più piatta del vero (schiacciata verso zero)</li></ul>`);
  RBS("nonlinear",0,"Relazioni curve, modelli flessibili",`<p>Crescita, risposta alla dose, temperatura: raramente sono rette. ISLR2 (cap. 7) presenta strumenti sempre più flessibili:</p>
 <ul><li><b>Polinomi</b>: si aggiunge x² (e magari x³), <code>poly(x, 2)</code>. Semplici, ma instabili agli estremi</li>
 <li><b>Spline</b>: pezzi di polinomio uniti in modo liscio in punti detti <b>nodi</b> (<code>splines::ns(x, df = 4)</code>)</li>
-<li><b>GAM</b> (modelli additivi generalizzati): una curva liscia per ogni predittore, sommate, con la morbidezza scelta dai dati</li></ul>`);
+<li><b>GAM</b> (modelli additivi generalizzati): sommano più curve lisce, una per ogni predittore, e i dati aiutano a scegliere quanto sono flessibili</li></ul>`);
  RBS("nonlinear",2,"Smoothing spline e loess",`<ul><li><b>Smoothing spline</b>: cerca una curva che sbagli poco ma non sia troppo ondulata. Un numero, λ, regola il compromesso: λ grande = curva quasi dritta, λ piccolo = segue ogni punto. Si sceglie con la validazione incrociata (Sezione 9), e per il leave-one-out c'è una formula esatta. Quanto è complessa la curva si legge nei <b>gradi di libertà effettivi</b></li>
 <li><b>Regressione locale (loess)</b>: in ogni punto adatta un piccolo polinomio ai vicini, pesando di più i più vicini (in R di grado 2, con <code>degree = 1</code> una retta). Lo <code>span</code> è la quota di dati usata: piccolo = curva più mossa</li>
 <li>È quello che fa <code>geom_smooth()</code> di ggplot2 con meno di 1000 punti</li></ul>`);
@@ -13604,7 +13604,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>In un GAM ogni curva ha i suoi <b>edf</b> (gradi di libertà effettivi): circa 1 = quasi una retta, valori alti = curva complessa</li>
 <li>Il p di una curva dice se è diversa da una linea piatta (costante), non se è diversa da una retta</li>
 <li>Per mostrare l'effetto si disegna la curva stimata con la sua banda di confidenza</li>
-<li>Spline e GAM descrivono bene i dati, ma i loro numeri non hanno significato biologico. Se esiste un modello basato sul meccanismo (log-logistico, crescita logistica) spesso è meglio quello</li></ul>`);
+<li>Spline e GAM descrivono bene i dati, ma i singoli coefficienti delle spline non hanno un significato biologico: per capire l'effetto si guarda la curva stimata con il suo intervallo. Se esiste un modello basato sul meccanismo (log-logistico, crescita logistica) spesso è meglio quello</li></ul>`);
  RBS("doseresp",0,"Dalla dose alla risposta: una curva a S",`<p>Quanto erbicida, sale, metallo o ormone serve per avere un effetto? La risposta (crescita, germinazione, inibizione) di solito segue una curva a <b>S</b> (sigmoide) se metti la dose in scala logaritmica. Una retta qui è sbagliata.</p>
 <p>Il modello log-logistico a 4 parametri (<b>LL.4</b>) descrive la S con quattro numeri:</p>
 <ul><li><b>b</b>: quanto è ripida</li>
@@ -13645,17 +13645,17 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>exp(β) dice per quanto si moltiplica quel rapporto con un'unità in più del predittore, <b>a parità degli altri predittori</b></li>
 <li>Esempio: a 20 °C le probabilità sono clorosi 0,60, necrosi 0,30, avvizzimento 0,10. Il rapporto necrosi/clorosi è 0,5. Con exp(β) = 1,49 per grado, a 21 °C il rapporto diventa circa 0,75</li>
 <li>Le probabilità previste (<code>predict(m, type = "probs")</code>) sono spesso più facili da comunicare dei coefficienti</li></ul>`);
- RBS("poisson_rates",0,"Poisson e overdispersione",`<p>Per i <b>conteggi</b> (numero di semi, di lesioni, di reads) si usa un GLM di <b>Poisson</b>. La distribuzione di Poisson ha una proprietà precisa: la variabilità è uguale alla media.</p>
+ RBS("poisson_rates",0,"Poisson e overdispersione",`<p>Per i <b>conteggi</b> (numero di semi, di lesioni, di reads) si usa un GLM di <b>Poisson</b>. La distribuzione di Poisson ha una proprietà precisa: la varianza è uguale alla media.</p>
 <p>Spesso in biologia i conteggi variano di più. Se la varianza supera la media attesa (tenuto conto dei predittori e dell'esposizione) c'è <b>sovradispersione</b> (overdispersion). Una possibile soluzione è la <b>binomiale negativa</b>.</p>`);
  RBS("poisson_rates",1,"Tassi e offset",`<ul><li>Il GLM di Poisson mette su una retta il logaritmo del conteggio atteso: log μ = β₀ + β₁x</li>
 <li>Se le unità hanno esposizioni diverse (foglie di area diversa, ore di osservazione diverse) si modella il <b>tasso</b>, cioè il conteggio per unità di esposizione: log μ = log(area) + β₀ + β₁x. Il termine log(area) si chiama <b>offset</b>: è un coefficiente fissato a 1</li>
 <li>exp(β₁) è il rapporto fra tassi (rate ratio) per un'unità in più di x</li>
 <li>Per le proporzioni (germinati su seminati) il totale entra invece in un modello binomiale con successi e insuccessi</li></ul>`);
  RBS("poisson_rates",2,"Rapporti fra tassi e controllo della dispersione",`<ul><li>exp(β) è un <b>rapporto fra tassi</b> (IRR): con exp(β) = 1,5 il trattamento moltiplica per 1,5 il numero atteso di lesioni per cm²</li>
-<li>Per tornare ai conteggi si fa exp: con β₀ = 1 e x = 0, μ = e ≈ 2,7 eventi per unità di esposizione</li>
+<li>Per tornare ai conteggi si applica exp a tutta la parte destra della formula, offset compreso: se log μ = log(area) + 0,5, allora μ = area × exp(0,5). Esempio senza offset: con β₀ = 1 e x = 0, μ = e ≈ 2,7 eventi per unità di esposizione</li>
 <li>Dopo aver stimato il modello controlla la dispersione: devianza residua / gradi di libertà vicina a 1 va bene per la Poisson. Molto più grande indica sovradispersione</li>
 <li>I conteggi molto grandi (reads) sono quasi sempre sovradispersi fra repliche biologiche</li></ul>`);
- RBS("count_overdispersion",0,"Gamma-Poisson ed eccesso di zeri",`<p>Immagina che ogni pianta abbia un suo «tasso» di afidi (alcune molto attaccate, altre poco), e che il conteggio di ogni pianta sia Poisson dato il suo tasso. Mescolando tutte le piante ottieni una <b>gamma-Poisson</b>, che è la <b>binomiale negativa</b>: una miscela di infinite Poisson.</p>
+ RBS("count_overdispersion",0,"Gamma-Poisson ed eccesso di zeri",`<p>Immagina che ogni pianta abbia un suo «tasso» di afidi (alcune molto attaccate, altre poco), e che il conteggio di ogni pianta sia Poisson dato il suo tasso. Se i tassi delle piante seguono una distribuzione Gamma, mescolando tutte le piante ottieni una <b>gamma-Poisson</b>, che è la <b>binomiale negativa</b>: una miscela di infinite Poisson.</p>
 <ul><li>La sua varianza è μ + α μ²: cresce più della media (sovradispersione). α si chiama dispersione</li>
 <li><b>Eccesso di zeri</b>: molte più piante con zero insetti del previsto, perché alcune non sono mai state raggiunte. Si usano modelli <b>zero-inflated</b> (una parte per gli «zeri strutturali» più una parte per i conteggi) o <b>hurdle</b></li></ul>`);
  RBS("count_overdispersion",1,"Zero-inflated o hurdle?",`<ul><li><b>Zero-inflated</b>: gli zeri vengono da due fonti. Zeri «strutturali» (la pianta non è raggiungibile dagli afidi) e zeri casuali del conteggio. Una parte logistica stima la probabilità di zero strutturale</li>
@@ -13720,7 +13720,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>Le spline nei modelli misti (GAMM) seguono qualsiasi forma senza una formula decisa prima</li></ul>`);
  RBS("growth_curve_shape",2,"L'effetto del trattamento cambia con il tempo",`<ul><li>Con un'interazione tempo × trattamento, l'effetto del trattamento non è un solo numero: va riportato a tempi scelti (per esempio a fine prova)</li>
 <li>Con termini quadratici, la differenza fra trattamenti al tempo t si ottiene sommando i contributi di tutti i termini che contengono il trattamento</li>
-<li><code>emmeans(m, ~ trattamento | settimana, at = list(settimana = c(2, 6)))</code> dà le differenze ai tempi che ti interessano, con il loro intervallo</li></ul>`);
+<li><code>emmeans(m, ~ trattamento | settimana, at = list(settimana = c(2, 6)))</code> dà le medie dei trattamenti ai tempi che ti interessano. Salvalo in <code>em</code> e usa <code>confint(pairs(em))</code> per avere le differenze con il loro intervallo</li></ul>`);
  RBS("growth_residual_dependence",0,"nlme::lme con tempo polinomiale",`<ul><li>In R questi modelli si stimano con <code>nlme::lme</code>. Si costruisce il modello un pezzo alla volta e si confrontano i modelli con il rapporto di verosimiglianza (stimati con ML, massima verosimiglianza)</li>
 <li>Per curve con un plateau (logistica, Gompertz) si usano modelli non lineari misti, per esempio <code>nlme(..., SSlogis(...))</code></li></ul>`);
  RBS("growth_residual_dependence",1,"Pendenze diverse o residui correlati?",`<ul><li><b>Velocità diverse fra piante</b>: i residui di una pianta stanno tutti sopra o tutti sotto la curva media, e se ne allontanano col tempo. Si descrivono con pendenze casuali</li>
@@ -13749,7 +13749,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>Inferenza</b> (capire): sapere QUALI predittori contano e come (coefficienti, p-value). Servono modelli semplici da leggere</li>
 <li><b>Previsione</b>: indovinare Y su campioni nuovi il meglio possibile. Vanno bene anche modelli «scatola nera», che funzionano ma non si leggono</li></ul>
 <p>E due famiglie di problemi:</p>
-<ul><li><b>supervisionato</b>: c'è una risposta Y da imparare. Si chiama regressione se Y è un numero, classificazione se è una categoria</li>
+<ul><li><b>supervisionato</b>: c'è una risposta Y da imparare. Si chiama regressione se Y è una quantità, classificazione se è una categoria (anche se la categoria è scritta con un numero)</li>
 <li><b>non supervisionato</b>: c'è solo X, si cercano gruppi o strutture (raggruppamento, PCA, Sezione 10)</li></ul>`);
  RBS("ml_intro",1,"LIME: perché il modello ha deciso così?",`<p>Un random forest (lo vedrai più avanti) dice che questa accessione è «tollerante alla siccità». Perché? <b>LIME</b> spiega una singola previsione: cambia di poco l'esempio molte volte, guarda come cambiano le previsioni e costruisce un <b>modello lineare semplice valido solo vicino a quel punto</b>.</p>
 <ul><li>Serve come <b>controllo di buon senso</b>: se la previsione si basa su una variabile che non dovrebbe contare (il numero del lotto, la data), è entrata nel modello un'informazione che non doveva esserci (una «fuga»)</li>
@@ -13760,12 +13760,12 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>Una variabile che predice bene può essere una scorciatoia (la serra, il lotto) che non ci sarà, o vorrà dire altro, quando il modello verrà usato</li></ul>`);
  RBS("biasvar",0,"Il modello che impara a memoria",`<p>Un modello molto flessibile può imparare a memoria anche il <b>rumore</b> dei dati su cui viene addestrato (i dati di <b>training</b>). Sbaglia pochissimo su quei dati e molto su dati nuovi. Si chiama <b>sovradattamento</b> (overfitting).</p>
 <p>L'errore atteso su dati nuovi ha tre parti:</p>
-<ul><li><b>distorsione</b> al quadrato (bias²): l'errore di un modello troppo semplice, che sbaglia sempre nella stessa direzione</li>
+<ul><li><b>distorsione</b> al quadrato (bias²): quanto la previsione media, addestrando il modello su tanti campioni diversi, si allontana dal valore vero. È tipica dei modelli troppo semplici</li>
 <li><b>varianza</b>: quanto il modello cambierebbe con un altro campione di dati</li>
 <li>un errore che nessun modello può togliere (irriducibile)</li></ul>
 <p>Rendendo il modello più flessibile la distorsione scende e la varianza sale: bisogna trovare il punto giusto.</p>`);
  RBS("biasvar",1,"Training, validazione, test",`<ul><li><b>Training</b>: i dati per stimare il modello</li>
-<li><b>Validazione</b> (o validazione incrociata, scheda seguente): i dati per <b>scegliere</b> fra modelli e impostazioni</li>
+<li><b>Validazione</b> (o validazione incrociata, tappa seguente): i dati per <b>scegliere</b> fra modelli e impostazioni</li>
 <li><b>Test</b>: usato una sola volta, alla fine, per stimare quanto funzionerà il modello scelto su dati nuovi</li>
 <li>Accuratezza 100% sul training e molto più bassa sul test: tipico sovradattamento. Può anche voler dire che i dati di test sono diversi (altra serra, altro anno)</li></ul>`);
  RBS("biasvar",2,"Double descent",`<ul><li>Aumentando i parametri, l'errore su dati nuovi scende, poi risale vicino al punto in cui il modello passa esattamente per tutti i punti di training (<b>interpolazione</b>, errore di training zero), e poi può riscendere. È il «doppio calo» (double descent)</li>
@@ -13780,10 +13780,10 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("resampling",2,"Leave-one-out",`<ul><li>Il <b>leave-one-out</b> (LOOCV, «lasciane fuori uno») è la validazione incrociata con tanti fold quanti i campioni: con 5 campioni si stimano 5 modelli, ognuno senza un campione, e si prevede quello lasciato fuori</li>
 <li>È quasi senza distorsione, ma costosa e con stime molto variabili. k = 5 o 10 è il compromesso più usato</li>
 <li>Il bootstrap ripesca le <b>unità indipendenti</b>: con blocchi o misure ripetute si ripescano i blocchi o le piante intere</li></ul>`);
- RBS("modelsel",0,"Parsimonia e overfitting",`<p>Aggiungendo predittori a un modello, l'R² sui dati di training non scende mai. Ma rischi di adattare il rumore (sovradattamento).</p>
+ RBS("modelsel",0,"Parsimonia e overfitting",`<p>Nella regressione ai minimi quadrati, aggiungendo predittori (sugli stessi dati e tenendo quelli di prima) l'R² di training non scende mai. Ma rischi di adattare il rumore (sovradattamento).</p>
 <p>Criteri come l'<b>AIC</b> e il BIC danno un punteggio che premia quanto il modello si adatta ai dati ma <b>penalizza</b> ogni parametro in più. Il punteggio più basso vince.</p>`);
- RBS("modelsel",1,"AIC, BIC, R² aggiustato",`<ul><li><b>AIC</b> = −2 log L + 2k e <b>BIC</b> = −2 log L + k log(n), dove L è la verosimiglianza (quanto il modello spiega i dati) e k il numero di parametri. Da n = 8 in su il BIC penalizza ogni parametro più dell'AIC, quindi preferisce modelli più piccoli</li>
-<li>L'<b>R² di training</b> non scende mai aggiungendo predittori (stessi dati, modello che contiene il precedente), quindi non serve per scegliere. L'<b>R² aggiustato</b> penalizza i predittori inutili</li>
+ RBS("modelsel",1,"AIC, BIC, R² aggiustato",`<ul><li><b>AIC</b> = −2 log L + 2k e <b>BIC</b> = −2 log L + k log(n), dove L è la verosimiglianza (quanto il modello spiega i dati) e k il numero di parametri. Da n = 8 in su il BIC penalizza ogni parametro più dell'AIC, quindi tende a preferire modelli più piccoli</li>
+<li>L'<b>R² di training</b> non scende mai aggiungendo predittori (minimi quadrati, stessi dati, modello che contiene il precedente), quindi non serve per scegliere. L'<b>R² aggiustato</b> penalizza i predittori inutili</li>
 <li>I confronti valgono solo fra modelli con la stessa risposta e sugli stessi dati</li></ul>`);
  RBS("modelsel",3,"Il test F fra un modello ridotto e uno completo",`<p>Un modello è <b>annidato</b> in un altro se si ottiene togliendogli alcuni predittori. Per chiederti se quei predittori servono, confronti quanto sbagliano i due modelli, cioè le somme dei quadrati dei residui (RSS):</p>
 <p>F = [(RSS<sub>ridotto</sub> − RSS<sub>completo</sub>) / q] / [RSS<sub>completo</sub> / gl<sub>completo</sub>]</p>
@@ -13806,7 +13806,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>Sensibilità</b> (recall, richiamo): fra le piante malate, quante ne trova</li>
 <li><b>Specificità</b>: fra le piante sane, quante ne riconosce come sane</li>
 <li><b>Precisione</b>: fra le piante che il modello dice malate, quante lo sono davvero</li></ul>`);
- RBS("evaluation",1,"ROC e AUC",`<p>Molti classificatori (logistica, random forest) danno una probabilità. Una <b>soglia</b> (di solito 0,5) decide la classe: sopra la soglia «malata», sotto «sana». Spostando la soglia, sensibilità e specificità si scambiano: se ne guadagni una perdi l'altra.</p>
+ RBS("evaluation",1,"ROC e AUC",`<p>Molti classificatori (logistica, random forest) danno una probabilità. Una <b>soglia</b> (di solito 0,5) decide la classe: sopra la soglia «malata», sotto «sana». Spostando la soglia, sensibilità e specificità si scambiano: abbassandola la sensibilità può salire e la specificità scendere (a volte una delle due resta uguale).</p>
 <ul><li>La curva <b>ROC</b> mostra tutte le soglie insieme</li>
 <li>L'<b>AUC</b> (area sotto la curva) la riassume in un numero: 0,5 = il modello non ordina le piante meglio del caso, 1 = perfetto</li></ul>`);
  RBS("evaluation",2,"Leggere la curva ROC",`<ul><li>Asse orizzontale: tasso di falsi positivi (1 − specificità). Asse verticale: sensibilità. Ogni punto della curva è una soglia</li>
@@ -13821,7 +13821,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("knn",0,"Dimmi chi ti è vicino",`<p>Il metodo dei <b>k vicini più prossimi</b> (kNN) classifica una pianta nuova guardando le k piante più simili nei dati di training: vince la classe più frequente fra loro. Per la regressione fa la media dei vicini. Non stima parametri: si ricorda i dati.</p>
 <ul><li>k piccolo → confine frastagliato, segue il rumore (varianza alta, sovradattamento)</li>
 <li>k grande → confine liscio, può perdere dettagli veri (distorsione alta)</li></ul>
-<p>Le variabili vanno portate sulla stessa scala (standardizzate), altrimenti quelle con numeri grandi dominano la distanza. I dati di test si trasformano con la media e la DS del <b>training</b>: standardizzarli da soli cambierebbe le coordinate e userebbe informazioni del test.</p>`);
+<p>Le variabili vanno portate sulla stessa scala (standardizzate), altrimenti quelle che cambiano di più da un campione all'altro (con differenze numeriche grandi) dominano la distanza. I dati di test si trasformano con la media e la DS del <b>training</b>: standardizzarli da soli cambierebbe le coordinate e userebbe informazioni del test.</p>`);
  RBS("knn",1,"Né troppo piccolo né troppo grande",`<ul><li><b>k piccolo</b>: confine frastagliato, segue il rumore (varianza alta). <b>k grande</b>: confine liscio, può ignorare strutture vere (distorsione alta)</li>
 <li>k è un <b>iperparametro</b>: un'impostazione che non si stima dai dati come un coefficiente, ma si sceglie con la validazione incrociata</li>
 <li>Con due classi si usa spesso un k dispari per evitare i pareggi. In caso di pareggio il programma sceglie a caso o in base alla distanza</li>
@@ -13851,7 +13851,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>Random forest</b>: in più, a ogni domanda ogni albero può scegliere solo fra una parte casuale dei predittori (<code>mtry</code>). Così gli alberi si somigliano meno, e la media funziona meglio</li>
 <li>L'errore <b>OOB</b> (out-of-bag, «fuori dal sacco») è una stima gratuita dell'errore su dati nuovi</li></ul>`);
  RBS("classif",2,"I parametri principali",`<ul><li><code>ntree</code>: numero di alberi. Di solito 500 bastano, e più alberi non causano sovradattamento</li>
-<li><code>mtry</code>: quante variabili può scegliere ogni domanda (di default √p per la classificazione, con p predittori)</li>
+<li><code>mtry</code>: fra quante variabili candidate, estratte a caso, l'albero sceglie quella da usare a ogni divisione (di default √p per la classificazione, con p predittori)</li>
 <li><b>OOB</b>: ogni albero non vede circa un terzo dei campioni (rimasti fuori dal bootstrap). Quei campioni servono a stimare l'errore senza un test separato</li>
 <li><code>importance = TRUE</code>: quanto peggiora la previsione se si rimescola una variabile. È un'importanza <b>per prevedere</b>, non una causa: marcatori correlati si dividono l'importanza</li></ul>`);
  RBS("gradient_boosting",0,"Alberi piccoli che correggono gli errori dei precedenti",`<p>Il <b>boosting</b> costruisce gli alberi <b>uno dopo l'altro</b>. Ogni nuovo albero, piccolo, impara gli errori (i residui) lasciati dai precedenti, e si aggiunge solo un pezzetto della sua correzione (il passo, <b>learning rate</b>). XGBoost è una versione veloce e regolarizzata.</p>
@@ -13883,7 +13883,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li>Il parametro <b>C</b> (costo) decide quanti errori tollerare</li>
 <li>Con i <b>kernel</b> (radiale, polinomiale) costruisce confini curvi, come se portasse i dati in uno spazio con più dimensioni dove si separano con un piano</li></ul>`);
  RBS("svm",1,"Margine morbido, C e gamma",`<ul><li>Se i dati non si separano perfettamente, si accetta che alcuni punti entrino nel margine o finiscano dalla parte sbagliata (<b>margine morbido</b>)</li>
-<li>I <b>vettori di supporto</b> sono i punti sul margine o dentro: solo loro decidono il confine</li>
+<li>I <b>vettori di supporto</b> sono i punti sul margine o che lo violano, compresi quelli dalla parte sbagliata: solo loro decidono il confine</li>
 <li><b>C</b> (cost): quanto costa ogni violazione. C grande = margine stretto, poche violazioni, rischio di sovradattamento</li>
 <li><b>gamma</b> (kernel radiale): quanto è locale l'influenza di ogni punto. Gamma grande = confine molto frastagliato</li></ul>`);
  RBS("svm",2,"Confini curvi e problemi con K classi",`<ul><li>Un <b>kernel</b> misura quanto due campioni si somigliano. Il kernel lineare dà confini dritti. Il polinomiale e il radiale permettono confini curvi senza costruire a mano nuove variabili</li>
@@ -13892,7 +13892,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>Le variabili vanno standardizzate. C e gamma si scelgono insieme con la CV</li>
 <li>L'SVM somiglia alla regressione logistica penalizzata: misurano l'errore in modo simile. Però l'SVM non dà probabilità, a meno di una taratura successiva</li></ul>`);
  RBS("leakage_and_groups",0,"Data leakage",`<p>Si parla di <b>fuga di informazione</b> (data leakage) quando qualcosa dei dati di test entra nell'addestramento. I risultati sembrano splendidi, poi il modello fallisce su dati nuovi. Esempi tipici:</p>
-<ul><li>scegliere i geni più differenti usando TUTTI i campioni, e solo dopo fare la validazione incrociata</li>
+<ul><li>scegliere i geni più diversi fra i gruppi usando TUTTI i campioni, e solo dopo fare la validazione incrociata</li>
 <li>standardizzare o riempire i dati mancanti usando media e DS di tutto il dataset</li>
 <li>repliche tecniche o piante dello stesso vaso divise fra training e test</li></ul>
 <div class="warn">⚠️ Scegliere le impostazioni con la CV e poi riportare le prestazioni della stessa CV dà una stima troppo ottimista. Serve la <b>CV annidata</b> (una CV interna per scegliere le impostazioni, una esterna per stimare le prestazioni).</div>`);
@@ -13970,11 +13970,11 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 /* ---------- Sezione 10 · Multivariata e non supervisionato (linguaggio semplice, vedi s27) ---------- */
 (function(){
  RBS("pca",0,"Ridurre e visualizzare",`<p>Hai misurato tante variabili che vanno insieme (metaboliti, tratti morfologici). Disegnarle tutte non si può: con 20 variabili servirebbero 20 assi.</p>
-<p>La <b>PCA</b> (analisi delle componenti principali) le combina in poche nuove variabili, le <b>componenti principali</b> (PC). La PC1 è la direzione in cui i campioni variano di più, la PC2 la successiva, perpendicolare alla prima (<b>ortogonale</b>: non si ripetono). Con le prime due fai un grafico che mostra quasi tutta la struttura.</p>`);
+<p>La <b>PCA</b> (analisi delle componenti principali) le combina in poche nuove variabili, le <b>componenti principali</b> (PC). La PC1 è la direzione in cui i campioni variano di più, la PC2 la successiva, perpendicolare alla prima (<b>ortogonale</b>: non si ripetono). Con le prime due fai un grafico: controlla quanta variabilità spiegano insieme, per sapere quanta parte dell'informazione stai vedendo.</p>`);
  RBS("pca",1,"Scree plot e biplot",`<ul><li>Lo <b>scree plot</b> mostra quanta parte della variabilità spiega ogni componente</li>
 <li>Il <b>biplot</b> mette insieme i campioni (punti) e le variabili (frecce, i <b>loading</b>, cioè quanto pesa ogni variabile nelle componenti)</li>
 <li>Frecce che puntano nella stessa direzione = variabili correlate. Un campione nella direzione di una freccia ha valori alti di quella variabile</li></ul>`);
- RBS("pca",2,"Leggere bene un biplot",`<ul><li><b>Scala delle variabili</b>: se le variabili hanno unità diverse (cm, g, mg/L) si standardizzano (<code>scale. = TRUE</code>). Altrimenti la PC1 può essere dominata dalla variabile con i numeri più grandi. Standardizzare dà a tutte la stessa variabilità di partenza: è una scelta, non un obbligo. Se hanno la stessa unità (espressione in log) si può evitare</li>
+ RBS("pca",2,"Leggere bene un biplot",`<ul><li><b>Scala delle variabili</b>: se le variabili hanno unità diverse (cm, g, mg/L) si standardizzano (<code>scale. = TRUE</code>). Altrimenti la PC1 può essere dominata dalla variabile con la varianza numericamente più grande. Standardizzare dà a tutte la stessa variabilità di partenza: è una scelta, non un obbligo. Se hanno la stessa unità (espressione in log) si può evitare</li>
 <li><b>Scala del biplot</b>: punti (campioni) e frecce (variabili) non possono essere entrambi fedeli. Con <code>biplot(p, scale = 1)</code> (predefinito) gli angoli fra le frecce rispecchiano le correlazioni, con <code>scale = 0</code> sono fedeli le distanze fra i campioni</li>
 <li>Proiettando un campione su una freccia si legge circa il valore di quella variabile, solo se il piano spiega una buona parte della variabilità</li></ul>`);
  RBS("pcr_pls",0,"Tanti predittori correlati",`<p>Spettri NIR o iperspettrali, centinaia di metaboliti, profili di espressione: tanti predittori, molto correlati, spesso più numerosi delle osservazioni. Invece di usarli tutti, si costruiscono poche <b>componenti</b> (combinazioni dei predittori) e si fa la regressione su quelle.</p>
@@ -14019,7 +14019,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("mds_ca",1,"Metrico o non metrico",`<ul><li>La <b>PCoA</b> (MDS metrico) cerca una mappa le cui distanze riproducano i valori della tabella. Con distanze euclidee sugli stessi dati coincide con la PCA. Con dissimilarità non euclidee (Bray-Curtis) può dare autovalori negativi (scheda seguente)</li>
 <li>L'<b>NMDS</b> (MDS non metrico) conserva solo l'<b>ordine</b> delle dissimilarità (chi è più simile a chi), non i valori: utile con distanze ecologiche</li></ul>`);
  RBS("mds_ca",2,"Autovalori, assi e l'effetto arco",`<ul><li>Nella PCoA ogni asse ha un <b>autovalore</b>: un numero che dice quanta variabilità delle distanze rappresenta. La sua quota sul totale è la percentuale dell'asse</li>
-<li>Con distanze non euclidee (Bray-Curtis) compaiono <b>autovalori negativi</b>: la distanza non si può disegnare esattamente su una mappa normale. Si riportano le quote solo sui positivi o si applica una correzione</li>
+<li>Con distanze non euclidee (Bray-Curtis) compaiono <b>autovalori negativi</b>: queste distanze non si possono riprodurre esattamente in uno spazio euclideo, nemmeno aggiungendo assi. Si riportano le quote solo sui positivi o si applica una correzione</li>
 <li>Gli assi della PCoA non hanno loading: le variabili si proiettano dopo (per esempio con envfit)</li>
 <li>La CA usa la distanza del <b>chi quadro</b> sulle tabelle di conteggi: righe e colonne compaiono nella stessa mappa</li>
 <li>Lungo un gradiente forte, CA e PCoA possono piegare i punti ad arco o a ferro di cavallo: il secondo asse non è un fattore nuovo, è la curvatura del primo</li></ul>`);
@@ -14108,10 +14108,10 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("local_embeddings",2,"Che cosa si può leggere, e che cosa no",`<ul><li>Di solito si parte dalle prime 30–50 componenti principali: tolgono rumore e accelerano il calcolo</li>
 <li><b>Perplessità</b> (t-SNE) e <b>n_neighbors</b> (UMAP) decidono quanti vicini contano: valori piccoli spezzano i gruppi, valori grandi li fondono</li>
 <li>Quanto un gruppo sembra grande o fitto nella mappa non dice quanto varia davvero</li>
-<li>Si fissa il seme e si provano più impostazioni: le strutture vere ricompaiono ogni volta</li>
+<li>Si fissa il seme e si provano più impostazioni: le strutture che ricompaiono sono più stabili, ma per dire che hanno un significato biologico servono altre verifiche</li>
 <li>I gruppi si cercano sul grafo dei vicini o sulle componenti principali, non sulle coordinate 2D. I test statistici si fanno sui dati originali</li></ul>`);
  RBS("som_lle",0,"Mappe auto-organizzanti (SOM) e LLE",`<ul><li><b>SOM</b> (mappa auto-organizzante): una griglia di caselle (spesso esagonali). Ogni casella ha un profilo. Durante l'addestramento le caselle si avvicinano ai dati e si trascinano dietro le vicine. Alla fine campioni simili cadono nella stessa casella o in caselle vicine. Utile per riassumere profili di espressione o di comunità</li>
-<li><b>LLE</b> (locally linear embedding): scrive ogni punto come combinazione dei suoi k vicini, poi cerca una mappa a poche dimensioni che conservi quelle combinazioni. Riesce a «srotolare» superfici curve, ma risente della scelta di k e del rumore</li></ul>`);
+<li><b>LLE</b> (locally linear embedding): scrive ogni punto come combinazione lineare dei suoi k vicini (ogni vicino moltiplicato per un peso, poi sommati), poi cerca una mappa a poche dimensioni che conservi quelle combinazioni. Riesce a «srotolare» superfici curve, ma risente della scelta di k e del rumore</li></ul>`);
  RBS("som_lle",1,"Nodo vincente, vicinato, passo che si riduce",`<ul><li>All'inizio ogni casella (nodo) della griglia ha un profilo casuale (un elenco di pesi)</li>
 <li>Per ogni campione si trova il <b>nodo vincente</b> (best matching unit): quello con il profilo più simile</li>
 <li>Il nodo vincente e i suoi vicini sulla griglia si spostano un po' verso il campione: peso nuovo = peso + α × (campione − peso)</li>
@@ -14148,13 +14148,13 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("paired_omics_tables",0,"Due (o più) tabelle sugli stessi campioni",`<p>Sugli stessi 40 campioni hai espressione genica e metaboliti, oppure comunità microbica e chimica del suolo. La domanda è come le due tabelle <b>variano insieme</b>.</p>
 <ul><li><b>Coefficiente RV</b>: una specie di «correlazione» fra due tabelle (vicino a 0 = poco allineate secondo questo indice, 1 = disposizioni identiche). Si testa con i rimescolamenti</li>
 <li><b>Test di Mantel</b>: correlazione fra due <b>tabelle di distanze</b> (genetiche e geografiche, di comunità e ambientali). Va dichiarato come si rimescola, e la somiglianza fra punti vicini nello spazio complica la lettura</li>
-<li><b>Analisi delle correlazioni canoniche</b> (CCA): trova coppie di combinazioni, una per tabella, che sono il più possibile correlate. Con tante variabili serve la versione <b>sparsa</b> (sCCA)</li>
+<li><b>Analisi delle correlazioni canoniche</b> (CCA): trova coppie di combinazioni lineari, una per tabella, con la correlazione più alta possibile. Con tante variabili serve la versione <b>sparsa</b> (sCCA)</li>
 <li><b>Analisi delle corrispondenze canonica</b> (vegan::cca, stessa sigla ma altro metodo): le specie spiegate dalle variabili ambientali</li></ul>`);
  RBS("paired_omics_tables",1,"Usa tutto quello che sai",`<p>MSMB chiude il libro con un principio: <b>integra</b> tutte le informazioni che hai. Dati di tipo diverso (conteggi, intensità, sequenze, annotazioni) vanno tenuti insieme e allineati sugli stessi campioni.</p>
 <ul><li>I contenitori di Bioconductor (<code>SummarizedExperiment</code>, <code>MultiAssayExperiment</code>) tengono insieme le tabelle dei dati e le informazioni su campioni e variabili, così filtri e sottoinsiemi restano coerenti</li>
 <li>Le informazioni esterne (annotazioni, studi precedenti, conoscenze già note) possono entrare come covariate, pesi o prior</li></ul>`);
  RBS("paired_omics_tables",2,"Quando le variabili sono molte più dei campioni",`<ul><li>Il coefficiente <b>RV</b> va da 0 a 1. Con molte variabili e pochi campioni è alto anche per tabelle indipendenti: si confronta con i rimescolamenti o si usa la versione corretta</li>
-<li>L'<b>analisi di co-inerzia</b> trova assi lungo cui le due tabelle variano il più possibile insieme, ed è stabile anche con molte variabili</li>
+<li>L'<b>analisi di co-inerzia</b> trova assi che rendono massima la covarianza fra le due tabelle (quanto variano insieme, tenendo conto anche dell'ampiezza, mentre la CCA rende massima la correlazione), ed è stabile anche con molte variabili</li>
 <li>La <b>CCA sparsa</b> aggiunge una penalità che azzera molti pesi: tiene pochi geni e pochi metaboliti legati fra loro, più facili da interpretare</li>
 <li>Le penalità si scelgono con la validazione incrociata o con i rimescolamenti, e i risultati si confermano su altri campioni</li></ul>`);
  RBS("constrained_correspondence",0,"RDA e analisi delle corrispondenze canonica",`<ul><li><b>RDA</b> (analisi di ridondanza): si spiegano le abbondanze delle specie (spesso trasformate, per esempio Hellinger) con le variabili ambientali, con una regressione per ogni specie, poi si fa la PCA dei valori previsti. Assume relazioni lineari</li>
@@ -14221,7 +14221,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>E ha di solito la somma dei quadrati più grande, ma non aiuta a scegliere i genotipi</li>
 <li>Con ambienti casuali si stimano le componenti di varianza e l'<b>ereditabilità</b> sulla media dei genotipi: H² = σ²<sub>G</sub> / (σ²<sub>G</sub> + σ²<sub>G×E</sub> / e + σ²<sub>ε</sub> / (r·e)), con e ambienti e r repliche</li>
 <li>Più ambienti riducono il peso di G×E al denominatore: per questo si prova in molte località</li></ul>`);
- RBS("ammi_axes",0,"AMMI = ANOVA + PCA sull'interazione",`<p><b>AMMI</b> (in inglese «effetti principali additivi e interazione moltiplicativa») lavora in due passi:</p>
+ RBS("ammi_axes",0,"AMMI = ANOVA + PCA sull'interazione",`<p><b>AMMI</b> (sigla inglese di Additive Main effects and Multiplicative Interaction: effetti principali additivi e interazione moltiplicativa) lavora in due passi:</p>
 <ul><li>gli effetti di genotipo e di ambiente si stimano con l'ANOVA (si sommano, sono additivi)</li>
 <li>quello che resta, la tabella dell'interazione G×E, si scompone con una <b>PCA</b>, i cui assi si chiamano IPCA1, IPCA2…</li></ul>`);
  RBS("ammi_axes",1,"Interazione senza cambio di classifica e più assi",`<ul><li>G×E può cambiare solo la <b>distanza</b> fra genotipi (G1 batte sempre G2, ma di poco in un ambiente e di molto in un altro) oppure la <b>classifica</b> (cambio di rango). Il secondo caso conta di più per i consigli</li>
@@ -14259,15 +14259,15 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 
 /* ---------- Sezione 11 · Omiche, tempo e riproducibilità (linguaggio semplice, vedi s27) ---------- */
 (function(){
- RBS("multiple",0,"Migliaia di test insieme",`<p>Nelle omiche fai un test per ogni gene, cioè migliaia di test. Anche se nessun gene cambiasse davvero, con soglia 0,05 il 5% dei test risulterebbe significativo per caso: su 20.000 geni, <b>1.000 falsi allarmi</b>. Bisogna correggere.</p>
+ RBS("multiple",0,"Migliaia di test insieme",`<p>Nelle omiche fai un test per ogni gene, cioè migliaia di test. Anche se nessun gene cambiasse davvero, con soglia 0,05 ogni test avrebbe il 5% di probabilità di risultare significativo per caso: su 20.000 geni ti aspetti in media <b>1.000 falsi allarmi</b>. Bisogna correggere.</p>
 <ul><li><b>Bonferroni</b>: tiene bassa la probabilità di avere anche un solo falso allarme (in inglese FWER). Molto prudente</li>
 <li><b>Benjamini-Hochberg</b>: tiene sotto controllo la <b>quota</b> di falsi allarmi fra i risultati significativi (il tasso di false scoperte, FDR). È lo standard nell'RNA-seq</li></ul>`);
  RBS("multiple",1,"FWER, Holm e FDR",`<ul><li><b>FWER</b>: la probabilità di almeno un falso positivo in tutta la famiglia di test. <b>Bonferroni</b> usa la soglia α / m, con m test. <b>Holm</b> mette in fila i p-value dal più piccolo: confronta il primo con α/m, il secondo con α/(m − 1) e così via, e si ferma al primo p che supera la sua soglia. Controlla lo stesso FWER ed è sempre potente almeno quanto Bonferroni</li>
 <li><b>FDR</b>: la quota attesa di falsi positivi fra i test dichiarati significativi. <b>Benjamini-Hochberg</b> la controlla se i test sono indipendenti o legati in modo positivo, un'ipotesi ragionevole in molti studi di espressione, ed è adatto a migliaia di test</li></ul>`);
  RBS("multiple",2,"Cinque p-value, soglia q = 0,05",`<p>Come funziona Benjamini-Hochberg con m = 5 test e q = 0,05:</p>
 <ul><li>metti in fila i p-value dal più piccolo, e confronta il p al posto i con (i / m) × q</li>
-<li>trova il posto più alto in cui p è sotto la sua soglia: sono significative tutte le ipotesi fino a quel posto</li></ul>
-<table class="mini"><tr><th>posto i</th><th>p</th><th>(i/5) × 0,05</th><th>p sotto la soglia?</th></tr>
+<li>trova il posto più alto in cui p è minore o uguale alla sua soglia: sono significative tutte le ipotesi fino a quel posto</li></ul>
+<table class="mini"><tr><th>posto i</th><th>p</th><th>(i/5) × 0,05</th><th>p ≤ soglia?</th></tr>
 <tr><td>1</td><td>0,001</td><td>0,01</td><td>sì</td></tr><tr><td>2</td><td>0,008</td><td>0,02</td><td>sì</td></tr>
 <tr><td>3</td><td>0,039</td><td>0,03</td><td>no</td></tr><tr><td>4</td><td>0,041</td><td>0,04</td><td>no</td></tr>
 <tr><td>5</td><td>0,6</td><td>0,05</td><td>no</td></tr></table>
@@ -14276,7 +14276,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("rna_count_model",0,"Perché la binomiale negativa",`<p>I conteggi di reads per gene hanno tre caratteristiche:</p>
 <ul><li>sono numeri interi</li>
 <li>dipendono da quanto è stata sequenziata ogni libreria (la <b>profondità</b>)</li>
-<li>variano fra repliche biologiche molto più della loro media (sono <b>sovradispersi</b>, Sezione 8)</li></ul>
+<li>fra repliche biologiche la loro varianza è molto più grande della media (sono <b>sovradispersi</b>, Sezione 8)</li></ul>
 <p>DESeq2 (MSMB cap. 8) stima per ogni gene un GLM binomiale negativo con:</p>
 <ul><li>i <b>size factor</b>, che correggono le differenze di scala fra librerie</li>
 <li>una <b>dispersione</b> per ogni gene, avvicinata alla tendenza comune di tutti i geni (<b>shrinkage</b>, «restringimento»)</li>
@@ -14299,7 +14299,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("rna_differential_tests",3,"Size factor, FDR e shrinkage",`<ul><li><b>Size factor</b>: corregge le differenze di scala fra librerie, dovute a profondità e composizione. Il metodo dei rapporti mediani assume che la maggior parte dei geni non cambi fra condizioni</li>
 <li><b>Dispersione</b>: la variabilità biologica di ogni gene, stimata gene per gene e poi resa più stabile usando tutti i geni. Questo restringimento entra nel test</li>
 <li><b>padj</b>: il p-value corretto con Benjamini-Hochberg. Tenere i geni con padj sotto 0,05 controlla al 5% la quota attesa di falsi positivi fra quelli dichiarati (FDR)</li>
-<li><b>Restringimento del log2FC</b> (<code>lfcShrink</code>): avvicina a zero i fold change rumorosi dei geni poco espressi. Serve per stime, classifiche e grafici, ma non è il test: i p-value restano quelli del modello. Tieni distinti <code>res</code> e <code>res_shrunk</code></li>
+<li><b>Restringimento del log2FC</b> (<code>lfcShrink</code>): avvicina a zero i log2 fold change rumorosi dei geni poco espressi (sulla scala originale, avvicina i fold change a 1). Serve per stime, classifiche e grafici, ma non è il test: i p-value restano quelli del modello. Tieni distinti <code>res</code> e <code>res_shrunk</code></li>
 <li><b>MA plot</b>: log2FC contro espressione media. <b>Arricchimento</b>: quali categorie funzionali (GO) sono più frequenti del previsto fra i geni differenziali</li></ul>`);
  RBS("rna_visualization",0,"Stabilizzare la varianza per grafici e clustering",`<p>Nei conteggi la variabilità cresce con il valore. Per fare grafici si usa una trasformazione che la rende circa costante (la <b>stabilizza</b>):</p>
 <ul><li>per la Poisson basta la radice quadrata, per errori proporzionali al valore il logaritmo</li>
@@ -14333,8 +14333,8 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>picco vicino a 1 o forma a U: test mal tarato (modello sbagliato, conteggi bassi)</li>
 <li>tutto piatto: nessun segnale</li></ul>`);
  RBS("pvaldiag",1,"Togliere i test senza speranza",`<p>I geni con conteggi bassissimi non hanno quasi nessuna possibilità di risultare significativi, ma pesano nella correzione di Benjamini-Hochberg. Il <b>filtraggio indipendente</b> li toglie con un criterio che <b>non dipende dal risultato del test</b> quando non c'è effetto (per esempio la media dei conteggi su tutti i campioni, senza guardare i gruppi), e così aumenta la potenza. DESeq2 lo fa da solo in <code>results()</code>.</p>
-<div class="warn">⚠️ Filtrare guardando il fold change o la differenza fra gruppi NON è indipendente: rende falso l'FDR.</div>`);
- RBS("pvaldiag",2,"Local FDR e pesi per ipotesi",`<ul><li><b>Local FDR</b>: per ogni gene, la probabilità che non abbia effetto dato il suo p-value, secondo un modello che vede i p-value come una <b>miscela</b> di geni senza effetto e con effetto. Si stima separando nell'istogramma la parte piatta (senza effetto) dal picco vicino a zero</li>
+<div class="warn">⚠️ Filtrare guardando il fold change o la differenza fra gruppi NON è indipendente: può far saltare il controllo dell'FDR.</div>`);
+ RBS("pvaldiag",2,"Local FDR e pesi per ipotesi",`<ul><li><b>Local FDR</b>: per ogni gene, la probabilità che la sua espressione non differisca fra le condizioni, dato il suo p-value, secondo un modello che vede i p-value come una <b>miscela</b> di geni senza effetto e con effetto. Si stima separando nell'istogramma la parte piatta (senza effetto) dal picco vicino a zero</li>
 <li><b>IHW</b> (pesi indipendenti per ipotesi): usa una variabile che non dipende dal p-value quando non c'è effetto (per esempio l'espressione media) per dare più peso ai test più informativi, tenendo sempre sotto controllo l'FDR</li>
 <li>Filtrare su una variabile è lecito solo se, per i geni senza effetto, quella variabile non dipende dal p-value</li></ul>`);
  RBS("highdim",0,"Quando p ≫ n",`<p>Nelle omiche hai 30.000 geni (p, i predittori) e 24 campioni (n): p è molto più grande di n. ISLR2 (§6.4) avverte che in questa situazione:</p>
@@ -14359,7 +14359,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>Una tabella di <b>parentela</b> fra individui entra in un modello misto e dice quanto si somigliano gli effetti casuali di due individui</li>
 <li>Si valuta l'associazione dentro i gruppi in cui il marcatore segrega e c'è abbastanza informazione. Tenere fuori intere famiglie misura invece quanto la previsione funziona su famiglie nuove</li>
 <li>Con migliaia di marcatori resta il problema dei test multipli</li></ul>`);
- RBS("pop_structure",2,"Struttura, parentela, inflazione",`<ul><li>Modello: fenotipo = SNP + componenti principali (struttura, la «Q») + effetto genetico casuale che si somiglia secondo la parentela (la «K») + errore</li>
+ RBS("pop_structure",2,"Struttura, parentela, inflazione",`<ul><li>Modello: fenotipo = SNP + componenti principali (struttura, la «Q») + effetti genetici casuali (quelli di due individui si somigliano tanto più quanto sono imparentati: la loro covarianza è proporzionale alla parentela, la matrice «K») + errore</li>
 <li><b>QQ-plot</b> dei p-value: se i punti si staccano dalla diagonale già dai p moderati, c'è confondimento residuo. Se si staccano solo in fondo alla coda, sono probabilmente segnali veri</li>
 <li><b>Fattore di inflazione λ</b>: mediana dei χ² osservati / mediana attesa (0,455). Vicino a 1 va bene</li>
 <li>Soglie: Bonferroni sul numero di SNP (prudente quando gli SNP sono in linkage), una soglia tarata sulla dipendenza (rimescolamenti o numero effettivo di test) oppure FDR</li>
@@ -14379,7 +14379,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><b>Profondità</b>: i campioni con più letture mostrano più ASV rare. Prima di confrontare la ricchezza si rarefà a una profondità comune o si usano modelli che ne tengono conto</li>
 <li><b>Relative o assolute</b>: le letture danno proporzioni. Se un taxon passa dal 10% al 20% ma la carica batterica totale si dimezza (da 1.000 a 500 unità), la sua abbondanza assoluta resta 100</li>
 <li>Per le abbondanze assolute servono misure esterne (qPCR del 16S, spike-in)</li></ul>`);
- RBS("asv_to_community",1,"Le proporzioni si muovono insieme",`<p>I dati di proporzioni si chiamano <b>composizionali</b>.</p>
+ RBS("asv_to_community",1,"Le proporzioni si muovono insieme",`<p>Proporzioni che sono parti dello stesso totale e sommano a 1 formano dati <b>composizionali</b>.</p>
 <ul><li>Le abbondanze relative sommano a 1: se un taxon cresce, gli altri sembrano calare anche se in assoluto non cambiano</li>
 <li>Le analisi composizionali lavorano sui <b>log-rapporti</b>. La trasformazione CLR divide ogni abbondanza per la media geometrica del campione e ne prende il logaritmo</li>
 <li>Gli zeri richiedono un piccolo valore aggiunto (pseudoconteggio) prima del logaritmo, e la scelta cambia i risultati</li>
@@ -14426,7 +14426,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <ul><li><b>trend</b>: l'andamento di lungo periodo</li>
 <li><b>stagionalità</b>: i cicli regolari (giorno, anno)</li>
 <li><b>resto</b>: quello che rimane</li></ul>`);
- RBS("temporal_dependence",1,"Trend, stagione e rumore bianco",`<p>L'<b>ACF</b> (funzione di autocorrelazione) è un grafico a barre: per ogni distanza nel tempo (<b>lag</b>: 1 giorno, 2 giorni…) mostra quanto la serie somiglia a sé stessa spostata.</p>
+ RBS("temporal_dependence",1,"Trend, stagione e rumore bianco",`<p>L'<b>ACF</b> (funzione di autocorrelazione) misura, per ogni distanza nel tempo (<b>lag</b>: 1 giorno, 2 giorni…), quanto la serie è correlata con sé stessa spostata. Di solito si mostra con un grafico a barre.</p>
 <ul><li><b>Persistenza</b>: l'ACF parte alta e scende lentamente, senza picchi. Può venire da un trend (serie non stazionaria) o da un processo stabile ma molto persistente: guarda il grafico della serie</li>
 <li><b>Stagionalità</b> in dati mensili: picchi a lag 12, 24, …</li>
 <li><b>Rumore bianco</b> (nessuna autocorrelazione): circa il 95% delle barre dentro le bande, che valgono lag per lag. Qualche barra fuori per caso è normale</li>
@@ -14501,7 +14501,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li>La <b>finestra</b> (l'area osservata) conta: se è troppo grande, i punti sembrano raggruppati. MSMB usa anche il contorno convesso dei punti</li>
 <li>Se la densità non è costante, l'aggregazione apparente può venire dalle differenze del suolo: usa <code>Kinhom</code></li>
 <li>Guardando tante distanze r insieme, la banda calcolata punto per punto non è un test unico: usa <code>global = TRUE</code></li></ul>`);
- RBS("spatial",2,"Leggere bene un'analisi spaziale",`<ul><li><b>L(r) = √(K(r)/π)</b>: se i punti sono a caso vale r, quindi L(r) − r oscilla intorno a 0. È più facile da leggere della K</li>
+ RBS("spatial",2,"Leggere bene un'analisi spaziale",`<ul><li><b>L(r) = √(K(r)/π)</b>: con casualità spaziale completa (punti indipendenti e densità costante) vale r, quindi L(r) − r oscilla intorno a 0. È più facile da leggere della K</li>
 <li>I punti vicino ai bordi della finestra hanno vicini che non vedi: serve una <b>correzione di bordo</b></li>
 <li>Se la densità cambia nello spazio (un gradiente di fertilità), la K sembra indicare aggregazione anche quando i punti sono indipendenti: si usa la K disomogenea</li>
 <li>Le bande si ottengono simulando punti a caso. Le bande punto per punto, guardate su molti r, non sono un test unico: esistono bande globali</li></ul>`);
@@ -14513,7 +14513,7 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
 <li><code>set.seed()</code> per rendere ripetibili i numeri casuali, e <code>sessionInfo()</code> per registrare le versioni usate</li></ul>`);
  RBS("reproducible_notebooks",4,"Un documento minimo",`<ul><li>Un documento R Markdown ha un'intestazione (YAML) con titolo e formato, un primo blocco di codice che carica pacchetti e dati, e il testo, che può contenere numeri calcolati dal codice</li>
 <li>Il documento si rigenera da zero con un clic: niente copia e incolla di risultati</li></ul>`);
- RBS("reproducible_notebooks",5,"Cartelle, nomi, storia",`<ul><li>Cartelle separate per dati grezzi (da non toccare), dati derivati, codice, risultati e report</li>
+ RBS("reproducible_notebooks",5,"Cartelle, nomi, storia",`<ul><li>Cartelle separate per dati grezzi (a sola lettura: le versioni pulite si creano con uno script e si salvano altrove), dati derivati, codice, risultati e report</li>
 <li>Script numerati nell'ordine in cui si eseguono, e percorsi relativi alla cartella del progetto, mai assoluti</li>
 <li>Il controllo di versione (git) registra ogni modifica con un messaggio: si può tornare indietro e vedere chi ha cambiato che cosa</li>
 <li>Dati in formato ordinato (una riga per osservazione, una colonna per variabile) e un file che descrive le colonne</li></ul>`);
@@ -14541,18 +14541,18 @@ const RBS=(id,k,h,html,nh)=>{const st=RV.G(id,k);if(st.t!=="teach"||st.h!==h)thr
  RBS("meta_effect_sizes",2,"lnRR, d di Cohen e g di Hedges",`<ul><li>Varianza del lnRR: SD<sub>t</sub>² / (n<sub>t</sub> · m<sub>t</sub>²) + SD<sub>c</sub>² / (n<sub>c</sub> · m<sub>c</sub>²), con m le medie e n le repliche di trattato (t) e controllo (c). Gli studi con molte repliche e poca variabilità hanno varianza piccola e pesano di più</li>
 <li><b>d</b> = differenza delle medie / DS comune. Con pochi campioni d è un po' gonfiata: la <b>g di Hedges</b> la corregge moltiplicandola per J = 1 − 3 / (4(n<sub>1</sub> + n<sub>2</sub>) − 9)</li>
 <li>Esiti sì/no: log odds ratio o log rischio relativo</li>
-<li>Tutti gli studi devono usare la stessa misura. Alla fine si torna alla scala originale: e<sup>lnRR</sup> − 1 = variazione percentuale</li></ul>`);
+<li>Tutti gli studi devono usare la stessa misura. Alla fine si torna alla scala originale: 100 × (e<sup>lnRR</sup> − 1) = variazione percentuale</li></ul>`);
  RBS("meta_heterogeneity",0,"Effetto fisso, casuale, predizione",`<ul><li>Peso con effetto fisso: 1/v<sub>i</sub> (v = varianza dello studio). Con effetti casuali: 1/(v<sub>i</sub> + τ²), quindi gli studi grandi pesano un po' meno, in proporzione</li>
 <li><b>Q</b>: test dell'<b>eterogeneità</b> (gli studi sono più diversi di quanto spiegherebbe il caso?). <b>τ²</b>: varianza degli effetti veri. <b>I²</b>: stima della quota di variabilità osservata dovuta a differenze vere (dipende anche da quanto sono precisi gli studi)</li>
 <li><b>Intervallo di confidenza</b> della media: dove sta l'effetto medio. <b>Intervallo di predizione</b>: dove cadrà l'effetto vero di un nuovo studio simile, ed è più largo</li>
 <li>Più effetti presi dallo stesso studio non sono indipendenti: servono modelli a più livelli (<code>rma.mv</code>)</li></ul>`);
- RBS("meta_heterogeneity",1,"Due numeri che dicono cose diverse",`<ul><li><b>I² = (Q − gl) / Q</b>, con gl = k − 1 e k studi. Dice quale parte della variabilità osservata è dovuta a differenze vere, non quanto sono grandi</li>
+ RBS("meta_heterogeneity",1,"Due numeri che dicono cose diverse",`<ul><li><b>I² = (Q − gl) / Q</b>, con gl = k − 1 e k studi. Se Q è minore di gl si pone I² = 0. Moltiplica per 100 per averlo in percentuale. Dice quale parte della variabilità osservata è dovuta a differenze vere, non quanto sono grandi</li>
 <li><b>τ</b> è la deviazione standard degli effetti veri, nelle unità dell'effetto</li>
 <li><b>Intervallo di predizione</b>: μ ± t · √(τ² + SE(μ)²). Dice dove cadrà probabilmente l'effetto vero di un nuovo studio</li>
 <li>Con pochi studi τ² è molto incerto: conviene riportarne l'intervallo di confidenza</li></ul>`);
  RBS("meta_heterogeneity",2,"Sottogruppi e meta-regressione",`<ul><li><b>Sottogruppi</b>: l'effetto cambia fra specie, suoli o tipi di stress?</li>
 <li><b>Meta-regressione</b>: l'effetto dipende da una caratteristica numerica dello studio (durata dello stress, temperatura media)?</li>
-<li>Con pochi studi la potenza è bassa e il rischio di sovradattamento alto: poche variabili, decise nel protocollo</li>
+<li>Con pochi studi la potenza è bassa e il rischio di sovradattamento alto: pochi <b>moderatori</b> (le caratteristiche degli studi usate per spiegare le differenze), decisi nel protocollo</li>
 <li>Un legame che si vede fra studi non vale per forza dentro ogni studio (fallacia ecologica)</li></ul>`);
  RBS("meta_evidence_quality",0,"Protocollo, ricerca e selezione",`<ul><li><b>Protocollo</b>: domanda, criteri per includere ed escludere studi, esiti e analisi scritti prima di cercare gli studi</li>
 <li><b>Ricerca sistematica</b>: più banche dati, stringhe di ricerca documentate, data della ricerca</li>
