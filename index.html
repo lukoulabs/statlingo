@@ -462,6 +462,14 @@ html[data-skin="cyber"] .daily,html[data-skin="cyber"] .reward{background:var(--
 html[data-skin="cyber"] .daily{border-color:var(--line2)}
 html[data-skin="cyber"] .daily.ok,html[data-skin="cyber"] .reward{border-color:var(--orange);box-shadow:0 0 18px rgba(255,150,0,.25)}
 
+/* ---------- revisione 18/12: aiuto a richiesta, punti indispensabili, esito non solo a colori ---------- */
+.hintb{display:block;margin:10px 0 0;background:none;border:2px dashed var(--line2);border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+.oreq{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:8px;background:var(--orange);color:#fff;font-size:.72rem;font-weight:900;vertical-align:middle}
+.vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opt.correct:after,.mi.ok:after{content:"✓";float:right;padding-left:10px;font-weight:900}
+.opt.wrong:after,.mi.bad:after{content:"✗";float:right;padding-left:10px;font-weight:900}
+html[data-skin="cyber"] .hintb{border-color:var(--line2);color:var(--mut)}
+
 </style>
 </head>
 <body>
@@ -11495,6 +11503,126 @@ BANK(10,[
  {"u": "capstone_rna", "t": "quiz", "ai": {"say": "Ho confermato 10 geni con la qPCR sugli stessi RNA usati per il sequenziamento: i risultati concordano, quindi la scoperta è validata biologicamente."}, "q": "Che cosa precisi nel testo?", "opts": ["È una conferma tecnica: per quella biologica servono piante nuove", "È una conferma biologica, ma solo per i 10 geni esaminati", "Non è una conferma: la qPCR è meno precisa del sequenziamento", "Non è una conferma: servono almeno 100 geni in qPCR"], "why": "Lo stesso RNA contiene le stesse piante e gli stessi eventuali errori di campionamento. La concordanza dice che la misura è buona, non che l'effetto si ripete in altre piante.", "a": 0, "ref": "MSMB cap.8, cap.13 · ISLR2 cap.13"}
 ]);
 
+/* ===== v12.1 (18/12): revisione di Codex con GPT-6.3-Astra (coverage/revisione_codex_2026-12-18_astra.md).
+   A = errori di contenuto, B = esercizi ambigui o non risolvibili da soli. Indici come nel dump del 18/12.
+   Gira dopo i ripassi (r11) e prima di zz_refs. Scartati, con motivo:
+   A2 (il residuo di −4 t/ha è proprio l'anomalia da riconoscere), A7 (la risposta parla già di dati mancanti non a caso),
+   A17 (lfcThreshold in DESeq2 è già un test con soglia, la scheda non dice che basta un padj alto). ===== */
+(function(){
+ const {G,P,S}=RV;
+ const AI=(id,k,o)=>{const st=G(id,k);st.ai=Object.assign({},st.ai,o);};
+ const B=(sez,k,o)=>{const st=RBANK[sez-1][k];if(!st)throw new Error("banca "+sez+"#"+k);Object.assign(st,o);};
+
+ /* ---------- A. casi di studio ---------- */
+ AI("case_inference",4,{say:"Passo 4. Analisi preliminare: test di Welch sulle medie per vaso, senza ancora il bancone. Il risultato definitivo verrà dal modello con il bancone come blocco."});
+ P("case_inference",8,{model:"Il sale ha ridotto la lunghezza media della radice di 3,3 mm (IC 95% da 0,9 a 5,7 mm), sulle medie di 12 vasi per gruppo (Welch, t = 2,89, gl = 17,9, p = 0,010). L'effetto è grande (d di Cohen = 1,18). È un'analisi preliminare: la stima definitiva viene dal modello con il bancone come blocco e varianze diverse fra i gruppi.",
+  check:["riporto la differenza in mm con il suo intervallo","dico che l'analisi usa le medie per vaso (12 per gruppo)","riporto test e p-value come informazione di contorno, non come unico risultato","dico che il bancone va nel modello definitivo, o aggiungo la grandezza dell'effetto"]});
+ P("case_anova",7,{opts:["Con irrigazione ridotta B ha la resa più alta (9,9 t/ha) e perde solo 0,9 t/ha: è la prima candidata, da confermare con i confronti fra varietà in quel regime","La varietà A è la migliore: ha la resa più alta della prova (11,2 t/ha) ed è quindi da consigliare a tutte le aziende","L'irrigazione ridotta riduce la resa di circa 2 t/ha in tutte le varietà, quindi la scelta della varietà non conta","Le varietà non differiscono, perché l'interazione significativa rende inutili gli effetti principali della tabella"],a:0,
+  why:"La conclusione utile risponde alla domanda pratica con gli effetti semplici. L'interazione dice che le varietà rispondono in modo diverso all'acqua, non che B batte le altre: per quello servono i confronti fra varietà dentro il regime ridotto. A vince solo con acqua piena."});
+
+ { const st=G("case2_explore",3);st.ai.say=st.ai.say.replace("B misurava dal bordo del vaso, A dal terriccio.","B misurava dalla base del vaso, A dalla superficie del terriccio."); }
+ P("case2_explore",7,{model:"La differenza iniziale a favore di V2 (1,1 cm) dipendeva dagli operatori: B misurava dalla base del vaso, 3,2 cm più di A, e ha misurato quasi tutte le piante di V2. Dopo la correzione V1 supera V2 di 0,81 cm fra le sopravvissute, una differenza piccola: per dire quanto è incerta serve il confronto sui dati corretti, che tenga conto anche dell'incertezza della correzione. Per le prossime prove servono un protocollo di misura unico e operatori assegnati a caso alle piante."});
+ P("case_explore",2,{why:"La perdita è concentrata in C nel 2023: la precisione di quella media crolla e, se le parcelle rimaste stanno in posizioni diverse o hanno subito danni, il confronto può essere distorto. Imputare con l'altra annata nasconderebbe l'effetto dell'annata."});
+ P("case2_probability",7,{model:"La media di 3,1 spore per disco mescola due componenti. Il modello stima che circa il 38% dei dischi stia nella componente sempre a zero e che gli altri abbiano in media 5 spore. Leggerle come dischi sani e infetti è un'ipotesi da verificare con un controllo biologico indipendente. Per valutare il fungicida conviene guardare due cose: quanti dischi si infettano e quanto si infettano.",
+  check:["dico che la media mescola due componenti (dischi a zero e dischi con spore)","riporto la quota della componente a zero (circa 38%)","riporto la media dell'altra componente (circa 5)","propongo di valutare separatamente frequenza e intensità, o di verificare le componenti"]});
+ P("case_ml",1,{opts:["Una divisione per pianta (tutte le foglie di una pianta nello stesso insieme) e, se il modello andrà in altre serre, un test con serre intere tenute da parte","Va bene così: 120 spettri di test sono tanti e la divisione casuale è il modo più semplice per avere un test indipendente","Una divisione 50/50, per avere un test più grande e quindi una stima della prestazione più precisa","Una divisione stratificata per malattia: così training e test hanno la stessa quota di foglie malate, ed è quello che conta"],a:0,
+  why:"Foglie della stessa pianta si somigliano: se finiscono in training e test il modello riconosce la pianta e la stima è ottimista per piante nuove. Se l'obiettivo è usarlo in serre nuove, il test deve contenere serre che il modello non ha visto."});
+ P("case_ml",2,{why:"Ogni passo che stima qualcosa dai dati (la normalizzazione, se usa medie o scale calcolate sul campione, e soprattutto la scelta delle bande, che guarda la risposta) deve stare dentro il ricampionamento. Altrimenti i fold di validazione hanno già influenzato le scelte e la CV è ottimista."});
+ P("case_ml",5,{opts:["La prestazione sul test esterno di piante, e se possibile di serre, mai usate (o una CV annidata): 0,93 è il massimo su 60 tentativi, quindi ottimista","0,93: è una stima di cross-validation per gruppi, quindi è già calcolata su piante che il modello non ha mai visto","La media delle 60 AUC ottenute in cross-validation, che tiene conto di tutte le configurazioni provate","La AUC sul training, perché usa tutti i dati disponibili e quindi è la stima più stabile"],a:0});
+ P("case_ml",8,{model:"Il modello ha imparato da spettri presi con un'altra telecamera e in un'altra serra: nelle nuove condizioni i dati sono diversi, e la sensibilità scende da 0,78 a 0,55. Con spettri etichettati della nuova serra verifichiamo discriminazione, calibrazione e prestazioni alle diverse soglie. In base ai risultati scegliamo se cambiare la soglia, ricalibrare o riaddestrare, poi rivalidiamo e riportiamo la prestazione separatamente per ogni sito.",
+  check:["spiego che i dati nuovi sono diversi da quelli di addestramento (telecamera, serra)","dico che servono dati etichettati delle nuove condizioni","propongo di verificare e poi scegliere fra soglia, ricalibrazione o riaddestramento","chiedo di valutare la prestazione per sito"]});
+ P("case2_glm",6,{model:"V3 non ha piante malate e le piante stanno in 4 parcelle per varietà: serve un'analisi che gestisca insieme la separazione e le parcelle. Usa una logistica gerarchica con la parcella come effetto casuale e prior debolmente informative sui coefficienti (per esempio con brms o blme). Riporta per ogni varietà la probabilità di malattia con un intervallo e verifica quanto il limite superiore di V3 dipenda dalle prior.",
+  check:["nomino il problema della separazione","chiedo un modello gerarchico con prior deboli, che gestisca insieme separazione e parcelle","chiedo probabilità o odds ratio con intervalli","chiedo il limite superiore per V3 e quanto dipende dalle prior"]});
+ P("case_rnaseq",4,{q:"Di quante volte il fold change della siccità in T supera quello in S? (due decimali)",
+  why:"2^1,5 = 2,83: il fold change in T diviso quello in S vale 2,83. Per sapere se il gene aumenta davvero anche in S serve l'effetto della siccità in S, non solo l'interazione."});
+ P("capstone_rna",11,{opts:["Parlare di geni associati alla risposta: l'espressione differenziale non dimostra un ruolo causale. La qPCR conferma la variazione, per la causalità servono mutanti o altre perturbazioni","Niente: 230 geni differenziali con FDR controllata dimostrano che sono loro a causare la tolleranza alla siccità","Togliere il volcano plot, perché con la heatmap e l'arricchimento è un grafico ridondante","Aggiungere più geni alla heatmap, così la figura rappresenta meglio la risposta causale"],a:0,
+  why:"L'RNA-seq descrive che cosa cambia, non perché. La qPCR misura di nuovo l'espressione, quindi conferma la variazione ma non il ruolo. La causalità richiede esperimenti che modificano il gene e misurano la tolleranza."});
+ P("capstone_traits",11,{opts:["Di controllare quale carattere era dichiarato primario nel piano. Se nessuno, di riportare tutti e sei con correzione per molteplicità (o un test multivariato) oppure di presentarli come esplorativi","Niente: ogni ANOVA ha il suo 5%, e riportare solo i caratteri significativi rende il messaggio più chiaro per chi legge","Di aggiungere altri caratteri fisiologici, così il quadro della risposta alla siccità è più completo","Di usare α = 0,10, perché con sei caratteri la potenza di ciascun test è più bassa"],a:0,
+  why:"Con 6 test indipendenti il rischio di almeno un falso positivo sarebbe circa il 26% (1 − 0,95^6). Scegliere il carattere primario dopo aver visto i risultati è una selezione a posteriori: vale solo quello dichiarato prima."});
+ AI("capstone_traits",12,{out:"Type III Analysis of Variance Table\n                  NumDF DenDF F value    Pr(>F)\ngenotipo              3    21    2.10  0.130635\nirrigazione           1    21   38.40 0.0000038 ***\ngenotipo:irrigaz      3    21    4.85  0.010214 *  "});
+
+ /* ---------- A. inferenza e test ---------- */
+ S("multiple",2,"FDR al 5% vuol dire: fra le scoperte dichiarate, in media il 5% sono false","FDR al 5% vuol dire: ripetendo molte volte l'esperimento, la quota media di false fra le scoperte dichiarate è al massimo il 5%. Quante siano false nella lista che hai in mano resta sconosciuto");
+ P("multiple",13,{opts:["Nelle condizioni del metodo, la quota attesa di falsi fra le scoperte è al massimo il 5%: in media fino a circa 9 su 180, ma quanti siano in questa lista non si sa","Ogni gene della lista ha il 5% di probabilità di essere un falso positivo","Nessuno dei 180 geni è un falso positivo, perché la correzione li ha eliminati","Il 5% dei 20.000 geni è differenziale, cioè circa 1.000 geni"],a:0});
+ S("ttest",2,"dà lo stesso t (con varianze uguali)","dà lo stesso valore assoluto di t e lo stesso p bilaterale (con varianze uguali). Il segno dipende da quale gruppo viene sottratto");
+ P("clt",10,{opts:["Il TLC riguarda la media campionaria: con 80 piante indipendenti l'approssimazione può essere buona, ma dipende dalle code. Un bootstrap lo verifica","Ha ragione: un intervallo t richiede che i singoli dati siano normali, quindi con biomassa asimmetrica servono solo test non parametrici","Bisogna prima rendere normali i dati togliendo gli estremi, poi calcolare l'intervallo","Il TLC vale solo per i dati di conteggio, quindi qui non si può usare"],a:0,
+  why:"Il TLC riguarda la distribuzione della media campionaria, non quella dei dati. Quanto n serva dipende dalla forma: con code molto pesanti anche 80 può non bastare, e un bootstrap lo controlla."});
+ S("nonparam2",2,"Mann-Whitney verifica se un valore preso a caso da un gruppo tende a superare uno preso dall'altro. Diventa un test sulle mediane solo se le due distribuzioni hanno la stessa forma",
+  "Mann-Whitney verifica l'ipotesi che le due distribuzioni siano uguali, ed è sensibile soprattutto alla tendenza di un gruppo a superare l'altro. Con forme simili e uno spostamento di posizione si legge come confronto delle mediane. Con forme diverse il test classico non è un test esatto della sola probabilità di superiorità: guarda le distribuzioni");
+ P("nonparam2",8,{opts:["Le distribuzioni differiscono, con valori di un gruppo tendenzialmente più alti, ma non per forza una mediana più alta","Le mediane dei due genotipi sono certamente diverse","Le medie dei due genotipi sono diverse","Le varianze dei due genotipi sono diverse"],a:0,
+  why:"Il test rifiuta l'uguaglianza delle distribuzioni. Solo se le forme sono uguali questo si traduce in una differenza di posizione (mediane). Con forme molto diverse conviene mostrare le distribuzioni."});
+ P("permutation",10,{opts:["Le permutazioni devono rispettare il disegno: qui si permuta il trattamento fra i 5 blocchi interi, tenendo insieme le 8 piante di ogni blocco","Niente: in un test di permutazione si permutano sempre tutte le osservazioni, il disegno non conta","Servono più permutazioni: con 40 piante 9999 permutazioni bastano solo se si mescolano tutte le etichette insieme","Bisogna usare un t-test sulle 40 piante, che non richiede di permutare nulla"],a:0,
+  why:"Si permuta solo ciò che la randomizzazione avrebbe potuto scambiare. Il trattamento è stato assegnato ai blocchi, quindi le unità da rimescolare sono i blocchi interi, rispettando quanti blocchi erano trattati."});
+ P("partialcor",11,{why:"(0,60 − 0,80 × 0,75)/√((1 − 0,64)(1 − 0,5625)) = (0,60 − 0,60)/… = 0. Dopo aver tolto linearmente l'azoto non resta correlazione lineare fra clorofilla e resa. Da solo questo non dice quale sia il meccanismo causale."});
+ AI("effect",11,{say:"Medie 21,0 e 20,4 cm, DS comune 3,0 cm, 2.000 piante indipendenti per gruppo. Il test t bilaterale dà p < 0,0001."});
+ P("hypothesis_tests",10,{opts:["Un p grande non prova l'uguaglianza: guarda l'intervallo di confidenza e confrontalo con la differenza minima che conta biologicamente","È corretto: con p > 0,05 l'ipotesi nulla è accettata, e accettare H0 vuol dire che le medie vere sono uguali","Bisogna ripetere il test con più piante finché il p scende sotto 0,05","Bisogna dire che le varietà differiscono del 21%, perché p = 0,21"],a:0});
+ P("proportions",10,{opts:["Wald fallisce con proporzioni estreme e n piccolo: l'IC 95% di Wilson va da circa 0,44 a 1, quello esatto da circa 0,29 a 1","È corretto: se tutti i semi germinano, la germinazione è certa e l'intervallo di confidenza non può che essere da 1 a 1","Serve un intervallo al 99%, che con tre semi diventa più largo e quindi sensato","Basta aggiungere un seme non germinato, così la formula di Wald funziona"],a:0,
+  why:"Con p̂ = 1 la formula di Wald dà SE = 0. Wilson (da 0,44) e Clopper-Pearson, l'esatto (da 0,29), danno intervalli sensati: con 3 semi la germinazione vera potrebbe essere anche intorno al 30–40%."});
+
+ /* ---------- A. modelli e multivariata ---------- */
+ AI("manova",11,{out:"          Df Pillai approx F num Df den Df   Pr(>F)\ngruppo     2 0.4210   3.644      6     82 0.002955 **\nResiduals 42                                          "});
+ P("nonlinear",12,{opts:["La curva stimata usa circa 3,8 gradi di libertà effettivi: suggerisce curvatura (edf = 1 sarebbe una retta), da confermare confrontandola con una retta","Ci sono 3,82 temperature diverse nei dati usati per stimare la curva","La curva ha circa 4 picchi lungo l'intervallo di temperatura, uno per ogni grado di libertà effettivo","Il modello ha 3,82 parametri in tutto, compresa l'intercetta"],a:0,
+  why:"I gradi di libertà effettivi misurano la flessibilità della curva stimata: vicino a 1 la relazione è quasi lineare. Il p del termine smooth dice che la curva serve, ma non è un test specifico della non linearità: per quello si confronta il GAM con il modello lineare."});
+ P("matrix_completion",11,{opts:["3, con l'errore più basso sui valori nascosti (0,58). Il 2 è un'alternativa più semplice da valutare ripetendo la validazione","5, il più flessibile: un rango alto cattura più struttura e quindi ricostruisce meglio","1, il più semplice: con dati mancanti conviene sempre il modello più parsimonioso","Non si può scegliere: l'errore di ricostruzione non dice nulla sul rango giusto"],a:0});
+ P("lda_nb",10,{opts:["Non necessariamente: conta la dipendenza fra predittori dentro ciascuna classe. Classificazione e calibrazione si valutano su dati nuovi","Sì, va scartato: con predittori correlati il naive Bayes dà sempre classi sbagliate","Sì, a meno di usare k = 1, che elimina l'effetto della correlazione","No, perché la correlazione fra predittori non conta mai in nessun classificatore"],a:0,
+  why:"L'ipotesi ingenua riguarda l'indipendenza dentro ogni classe: una correlazione nei dati aggregati può venire solo dalle differenze fra classi. Anche quando l'ipotesi è violata, la classe prevista può restare buona mentre le probabilità sono mal calibrate: lo dice la validazione."});
+ P("case2_categorical",6,{opts:["40 piastre da 25: con correlazione positiva entro piastra, a parità di semi più piastre indipendenti rendono più precisa la stima dell'effetto","20 piastre da 50: più semi per piastra stimano meglio ogni piastra e quindi anche l'effetto del trattamento","È uguale: per la precisione dell'effetto conta solo il numero totale di semi seminati","10 piastre da 100, così si riduce il lavoro e la variabilità fra piastre pesa meno"],a:0});
+ P("case2_anova",5,{q:"L'esponenziale della differenza fra le medie dei logaritmi è il rapporto fra le medie geometriche. Di quale percentuale B aumenta la biomassa tipica rispetto ad A? (numero intero, in %)"});
+ P("case2_describe",2,{why:"Le righe doppie vengono quasi sempre da un copia-incolla durante l'unione dei fogli. Se sono copie identiche si tolgono, se differiscono vanno capite. Tenendole, il peso di B nella media complessiva passa dal 33,3% (20 mele su 60) al 46,7% (35 su 75)."});
+ S("spread",2,"<b>MAD</b> (deviazione assoluta mediana): mediana delle distanze dalla mediana. Robusta come l'IQR",
+  "<b>MAD</b> (deviazione assoluta mediana): mediana delle distanze assolute dalla mediana. Robusta come l'IQR. In R <code>mad()</code> la moltiplica per circa 1,4826, così è confrontabile con la DS se i dati sono normali");
+ S("correlation",1,"<b>monotone</b> (sempre crescenti, anche curve)","<b>monotone</b> (sempre crescenti o sempre decrescenti, anche curve)");
+
+ /* ---------- A. ripassi di sezione ---------- */
+ B(10,19,{opts:["Non emerge un contributo aggiuntivo chiaro del pH dopo il calcio: vanno viste la quota esclusiva, quella condivisa e la loro incertezza","Il pH non ha alcun legame con la composizione delle comunità","Il calcio non conta: il suo effetto sparirebbe inserendolo dopo il pH","I due contributi sono indipendenti e vanno semplicemente sommati"],a:0});
+ B(11,14,{why:"Senza effetti ci si aspettano 18.000 × 0,05 = 900 p-value sotto 0,05. Trovarne 1.800 è il doppio: è un segnale da approfondire, per esempio con altre prove nulle, tenendo conto che i geni non sono indipendenti. Può indicare un test mal calibrato o campioni non indipendenti, da capire prima di usarlo sui dati veri."});
+ B(3,3,{ref:"ISLR2 §6.1.3"});
+ B(3,9,{ref:"ModernDive §8.4, app.B.3"});
+ B(2,7,{ref:"Field §6.3.2"});
+ B(10,5,{ref:"metan — Yan & Tinker 2006 (valutazione degli ambienti nel biplot GGE)"});
+ B(11,17,{ref:"MSMB §13.4.1, §13.4.4"});
+
+ /* ---------- B. esercizi che devono reggersi da soli (anche in allenamento e nel ripasso errori) ---------- */
+ P("dummy_inter",7,{q:"Per la varietà B l'intercetta è 3,5 e la pendenza è 0,03. Quale resa in t/ha prevedi con 100 kg/ha di azoto?"});
+ P("survival_competing_risks",4,{q:"Cinque piante sono seguite fino al giorno 20. Tre fioriscono ai giorni 10, 14 e 18, una muore al giorno 12 senza fiorire e una è censurata al giorno 20. Quanto vale l'incidenza cumulativa di fioritura al giorno 20? (numero fra 0 e 1, due decimali)"});
+ P("multiple",8,{q:"I p ordinati sono 0,001, 0,008, 0,039, 0,041 e 0,6. Quanto vale il p aggiustato BH del secondo (p = 0,008)?"});
+ P("case2_anova",3,{q:"Per il concime D la media è 40,6 g e la DS è 6,22 g. Quanto vale il CV come rapporto decimale? (due decimali)"});
+ P("case2_ml",4,{q:"Con soglia 0,1 hai 7 infestanti non trovati e 120 falsi allarmi. Con i costi indicati, quanti euro spendi sui 2.000 semi?"});
+ P("case_inference",6,{q:"La differenza controllo meno sale è 3,3 mm e la DS combinata è √7,85 mm. Quanto vale la d di Cohen? (due decimali)"});
+ AI("case2_regression",7,{say:"Passo 7. Un'azienda su suolo sabbioso semina a 450 piante/m² e chiede la resa prevista. Nei suoli sabbiosi abbiamo osservato densità comprese fra 162 e 293 piante/m²."});
+ AI("case2_regression",6,{say:"Passo 6. Scrivi tu la risposta all'associazione. A parità di suolo, per 50 piante/m² in più la resa cambia di −0,28 t/ha (IC 95% da −0,47 a −0,09)."});
+ AI("case_explore",7,{say:"Passo 7. Separando le annate, la distribuzione del 2023 è centrata intorno a 4 t/ha e quella del 2024 intorno a 7 t/ha. Propongo il messaggio da mandare al collega."});
+ P("case_describe",1,{q:"Quale piano garantisce esattamente 20 piante per serra, senza preferire le zone vicine alle porte?"});
+ P("case2_inference",4,{q:"Il prodotto si può applicare a ogni bancale separatamente. Quale disegno sfrutta meglio i 24 bancali, controllando le differenze fra scompartimenti?"});
+ P("permutation",9,{q:"In quattro blocchi hai assegnato a caso i trattamenti alle parcelle dentro ciascun blocco. Come rimescoli le etichette?"});
+ P("permutation",7,{q:"Fai B = 999 permutazioni con la correzione +1 e nessuna dà una statistica maggiore o uguale a quella osservata. Quanto vale il p? (tre decimali)"});
+ P("one_test",7,{q:"Test bilaterale con 1000 permutazioni: 18 differenze sono ≥ di quella osservata (+0,9) e 22 sono ≤ −0,9. Quanto vale il p-value se conti le differenze estreme in valore assoluto (|differenza| ≥ 0,9), come semplice proporzione sulle 1000 permutazioni, senza la correzione +1? (tre decimali)"});
+ P("test_errors",7,{q:"Nel 10% degli esperimenti esiste davvero un effetto. La potenza è 80% e α = 0,05. Quale frazione dei risultati significativi corrisponde a effetti reali? (decimale, due cifre)"});
+ B(4,18,{q:"Due gruppi indipendenti e numerosi hanno IC 95% da 4,0 a 5,0 e da 4,8 a 5,8 t/ha. La semiampiezza dell'IC della differenza è la radice della somma dei quadrati delle due semiampiezze. Quanto vale il limite inferiore dell'IC della differenza seconda media meno prima media, in t/ha? (due decimali)"});
+ P("temporal_dependence",6,{q:"Serie di T = 100 osservazioni. Quanto vale il limite positivo approssimato delle bande al 95% dell'ACF per un rumore bianco?"});
+ P("case_regression",4,{q:"A quale dose di azoto (kg/ha) il modello prevede la resa massima? Per una parabola a + bN + cN² con c negativo, il massimo sta in N = −b/(2c)."});
+ AI("case_categorical",4,{say:"Passo 4. Test stratificato per azienda (Mantel-Haenszel). Il metodo combina le tabelle delle aziende in un unico odds ratio aggiustato per azienda, ragionevole se l'effetto è simile nelle aziende."});
+
+ /* B19-B20: nessun esercizio di codice in StatLingo. La scelta della formula diventa una scelta statistica. */
+ P("case_anova",2,{ai:{say:"Passo 2. Prima di scrivere il modello misto, quali fonti di variabilità deve distinguere?"},q:"Quali livelli di variabilità deve distinguere il modello?",
+  opts:["Il blocco, la parcella grande dentro il blocco (errore dell'irrigazione) e l'errore delle sottoparcelle (errore delle varietà)","Solo l'errore delle sottoparcelle: blocco e parcella grande sono già nel disegno e non vanno modellati","Il blocco e l'errore delle sottoparcelle: la parcella grande non aggiunge variabilità propria","La varietà come effetto casuale dentro il blocco, perché le 4 varietà sono un campione di varietà possibili"],a:0,
+  why:"In uno split-plot l'irrigazione è assegnata alle parcelle grandi, che sono le sue unità sperimentali: il suo errore è la variabilità fra parcelle grandi dentro il blocco. Le varietà sono assegnate alle sottoparcelle e si confrontano con l'errore delle sottoparcelle. In R è (1 | blocco/parcella)."});
+ P("case2_categorical",4,{ai:{say:"Passo 4. I semi della stessa piastra si somigliano. Come rifaccio l'analisi?"},q:"Come rispetti il fatto che i semi della stessa piastra si somigliano?",
+  opts:["Analizzo i germinati sul totale di ogni piastra, includendo la variabilità fra piastre (la piastra come effetto casuale)","Tratto i 500 semi come prove indipendenti: con tanti semi la dipendenza dentro la piastra si annulla","Faccio un test chi quadro sulla tabella complessiva dei semi, con la correzione di Yates","Metto la piastra come effetto fisso insieme al trattamento, così ogni piastra ha la sua media"],a:0,
+  why:"La piastra è l'unità a cui il trattamento è assegnato: un effetto casuale della piastra porta nel modello la variabilità fra piastre. Con la piastra fissa il trattamento sarebbe confuso con essa. In R è un modello logistico misto (glmer con family = binomial), che vedrai nella sezione dei modelli lineari generalizzati."});
+
+ /* B22-B25: nelle risposte aperte alcuni punti sono indispensabili (req = indici dei punti da spuntare per forza) */
+ P("case_glmm",8,{check:["chiedo un modello per conteggi con sovradispersione (binomiale negativa)","includo l'offset del numero di foglie","identifico la parcella come unità sperimentale e chiedo di modellare la dipendenza fra piante della stessa parcella","chiedo di riportare il rapporto fra tassi con l'intervallo"],req:[2]});
+ P("case2_inference",7,{check:["spiego che l'unità sperimentale è lo scompartimento, una per gruppo","spiego perché il p-value sulle 80 piantine non identifica un effetto del trattamento","uso il dato dell'anno scorso per mostrare il confondimento","propongo un disegno con blocchi e randomizzazione dei bancali"],req:[0]});
+ P("case_rnaseq",8,{check:["descrivo il bilanciamento del giorno di preparazione","indico che si testa l'interazione genotipo × condizione, includendo il giorno di preparazione nel modello","dico quale correzione per test multipli e quale soglia","indico l'universo usato per il GO"],req:[1]});
+ P("case2_survival",6,{check:["chiedo di tenere le piantine vive come censurate","chiedo le curve di Kaplan-Meier per substrato","chiedo la sopravvivenza a tempi fissati","chiedo una sintesi che descriva separatamente la prima settimana e il periodo successivo, perché i rischi non sono proporzionali"],req:[3]});
+
+ /* D10: il codice nelle schede aggiunte dopo il 12/12 torna nel riquadro «In R (facoltativo)» */
+ const IN=/<details class="inr"><summary>In R \(facoltativo\)<\/summary>(<pre class="code">[\s\S]*?<\/pre>)<\/details>/g;
+ const WRAP=h=>h.replace(IN,"$1").replace(/<pre class="code">[\s\S]*?<\/pre>/g,m=>`<details class="inr"><summary>In R (facoltativo)</summary>${m}</details>`);
+ SECTIONS.forEach(s=>s.units.forEach(u=>u.steps.forEach(st=>{if(st.t==="teach"&&st.body)st.body=WRAP(st.body);})));
+})();
+
 /* ===== Garanzia riferimenti StatLingo ===== */
 (function(){const ids=APP.books.map(b=>b.id);
  SECTIONS.forEach(sec=>sec.units.forEach(u=>{const bl=Object.entries(u.bk||{}).map(([k,v])=>`<b>${k}</b> ${v}`).join(" · ");
@@ -11540,7 +11668,7 @@ function nowD(){return new Date()}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dayPlus(n){const d=nowD();return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))}
 function today(){return dayPlus(0)}
-function regen(){const n=Date.now();if(S.hearts>=5){S.heartsTs=n;return}const g=Math.floor((n-(S.heartsTs||n))/12e5);if(g>0){S.hearts=Math.min(5,S.hearts+g);S.heartsTs=n;save()}}
+function regen(){const n=Date.now();if(S.hearts>=5){S.heartsTs=n;return}const g=Math.floor((n-(S.heartsTs||n))/12e5);if(g>0){S.hearts=Math.min(5,S.hearts+g);S.heartsTs=S.hearts>=5?n:(S.heartsTs||n)+g*12e5;save()}}
 /* scia giornaliera. Con APP.daily conta solo una tappa (o un ripasso di sezione) superata, altrimenti qualunque attività. */
 function streakNow(){return S.lastDay&&S.lastDay>=dayPlus(-1)?S.streak:0}
 function dayDone(){return !!S.lastDay&&S.lastDay>=today()}
@@ -11705,6 +11833,7 @@ let C=null;
 function startUnit(i){const u=FLAT[i].u;C={i,old:!!S.done[u.id],id:u.id,title:u.title,steps:u.steps,s:0,correct:0,quiz:0,practice:false};show("lesson");renderStep();}
 function startPractice(){
   const pool=[];FLAT.forEach(f=>{if(S.done[f.u.id])f.u.steps.forEach(st=>{if(st.t!=="teach"&&!st.caso)pool.push(st)})});
+  if(pool.length<4){const f=FLAT[Math.min(currentIdx(),FLAT.length-1)];f.u.steps.forEach(st=>{if(st.t!=="teach"&&!st.caso&&!pool.includes(st))pool.push(st)});}
   if(pool.length<4){toast("L'allenamento usa gli esercizi delle tappe già completate: completane almeno una!");return;}
   C={i:-1,id:"_practice",title:"Allenamento",steps:shuffle(pool).slice(0,8),s:0,correct:0,quiz:0,practice:true};show("lesson");renderStep();
 }
@@ -11809,7 +11938,8 @@ function renderStep(){
       finish(ok,fb);};
   }
   if(st.t==="type"){
-    stage.innerHTML=`${header(typeKick,st.ai?"purple":null)}${scen(st)}${aiBox(st.ai)}<div class="q">${st.q}</div>${st.fig||""}<input class="tin" id="tin" autocomplete="off" enterkeyhint="done" placeholder="${st.ph||(st.num!=null?"Scrivi il numero, es. 0,25":"Scrivi qui…")}">${st.hint?`<div class="hint">💡 ${st.hint}</div>`:""}<div class="tmsg" id="tmsg"></div>`;
+    stage.innerHTML=`${header(typeKick,st.ai?"purple":null)}${scen(st)}${aiBox(st.ai)}<div class="q">${st.q}</div>${st.fig||""}<input class="tin" id="tin" autocomplete="off" enterkeyhint="done" placeholder="${st.ph||(st.num!=null?"Scrivi il numero, es. 0,25":"Scrivi qui…")}">${st.hint?`<button class="hintb" id="hintb" type="button">💡 Mostra un aiuto</button><div class="hint" id="hintx" hidden>💡 ${st.hint}</div>`:""}<div class="tmsg" id="tmsg"></div>`;
+    if(st.hint)$("hintb").onclick=()=>{$("hintx").hidden=false;$("hintb").remove();C.hinted=(C.hinted||0)+1;};
     setFoot(`<button class="btn ghost skip" id="idk">Non lo so</button><button class="btn" id="check" disabled>Verifica</button>`);const tin=$("tin");
     if(!matchMedia("(pointer:coarse)").matches)tin.focus();
     tin.onfocus=()=>setTimeout(()=>tin.scrollIntoView({block:"center",behavior:"smooth"}),300);
@@ -11837,10 +11967,10 @@ function renderStep(){
     $("idk").onclick=()=>{oin.disabled=true;$("check").disabled=true;$("idk").disabled=true;finish(false,Object.assign({},st,{why:model+(st.why||"")}));};
     $("check").onclick=()=>{const txt=oin.value.trim();if(txt.length<MIN)return;oin.disabled=true;if(key){S.otx=S.otx||{};S.otx[key]=txt.length>2000?txt.slice(0,2000)+" […]":txt;save();}
       $("tmsg").textContent="";
-      $("ocmp").innerHTML=`${model}<div class="ochk"><div class="omh">La tua risposta… (spunta quello che hai scritto davvero)</div>${st.check.map((c,i)=>`<label class="oci"><input type="checkbox" data-i="${i}"> <span>${c}</span></label>`).join("")}<p class="hint">Per superarlo servono almeno ${need} punti su ${st.check.length}.</p></div>`;
+      $("ocmp").innerHTML=`${model}<div class="ochk"><div class="omh">La tua risposta… (spunta quello che hai scritto davvero)</div>${st.check.map((c,i)=>`<label class="oci"><input type="checkbox" data-i="${i}"> <span>${c}${(st.req||[]).includes(i)?' <b class="oreq">indispensabile</b>':""}</span></label>`).join("")}<p class="hint">Per superarlo servono almeno ${need} punti su ${st.check.length}${(st.req||[]).length?", compresi quelli indispensabili":""}.</p></div>`;
       setFoot(`<button class="btn" id="oval">Valuta</button>`);$("ocmp").scrollIntoView({block:"start",behavior:"smooth"});
-      $("oval").onclick=()=>{const n=$("ocmp").querySelectorAll("input:checked").length;$("ocmp").querySelectorAll("input").forEach(x=>x.disabled=true);$("oval").disabled=true;
-        finish(n>=need,st,`(${n}/${st.check.length} punti)`);};};
+      $("oval").onclick=()=>{const n=$("ocmp").querySelectorAll("input:checked").length,reqOk=(st.req||[]).every(i=>$("ocmp").querySelector(`input[data-i="${i}"]`).checked);$("ocmp").querySelectorAll("input").forEach(x=>x.disabled=true);$("oval").disabled=true;
+        finish(n>=need&&reqOk,st,`(${n}/${st.check.length} punti${reqOk?"":", manca un punto indispensabile"})`);};};
   }
 }
 /* numeri scritti in modi diversi: 1,5 · 1.5 · 20.000 · 20 000 · −3 · 18/24 · 84% · 1,1e3 · "1,5 t/ha".
@@ -11878,7 +12008,7 @@ function endUnit(done){
   else if(done&&C.srs){earned=got*8+10;S.xp+=earned;if(!APP.daily)bump();save();const r=srsDue().length;msg=r?` · ancora ${r} da ripassare oggi`:" · coda di oggi finita";}
   else if(done&&C.practice){earned=got*5+5;S.xp+=earned;const h=S.hearts;S.hearts=Math.min(5,S.hearts+1);msg=S.hearts>h?" · +1 ❤️":"";if(!APP.daily)bump();save();}
   else if(done){earned=got*10+(perfect?20:0)+15;S.xp+=earned;if(tot===0||got>=Math.ceil(tot*.6)){S.done[C.id]=true;if(APP.daily)rew=dailyReward();else bump();}S.best[C.id]=Math.max(S.best[C.id]||0,tot?got/tot:1);save();}
-  const passed=done&&(C.ck!=null?ckOk:(C.practice||C.srs||S.done[C.id]));
+  const passed=done&&(C.ck!=null?ckOk:(C.practice||C.srs||tot===0||got>=Math.ceil(tot*.6)));
   if(done&&!C.srs&&C.err)msg+=` · 🧠 ${C.err} ${C.err>1?"errori tornano":"errore torna"} domani nel ripasso`;
   if(passed)setTimeout(sndDone,150);if(rew)setTimeout(()=>sndWin(.02),1100);
   stage.innerHTML=`<div class="center"><div class="mascot bob" style="display:flex;justify-content:center">${masc(passed?"happy":"sad")}</div>
@@ -11895,13 +12025,13 @@ function showSheet(ok,st,extra){let sh=$("sheet");if(!sh){sh=document.createElem
   hideFoot();
   const thU=(!ok&&(C.srs||C.practice||C.ck!=null))?STU.get(C.steps[C.s]):null;
   const deep=(ok&&st.deep)?`<div class="deep"><div class="dk">📚 Approfondimento sbloccato</div>${st.deep}</div>`:(!ok&&st.deep?`<p class="ref">🔒 Rispondi giusto per sbloccare l'approfondimento.</p>`:"");
-  sh.className="sheet "+(ok?"ok":"no");
-  sh.innerHTML=`<div class="in"><div class="shead"><div class="mrow">${masc(ok?"happy":"sad")}<div class="say">${ok?pick(CHEER):pick(SAD)} ${extra}</div></div><button class="peek" id="peek" title="Riduci per rivedere la domanda">▾ vedi la domanda</button></div><div class="sbody"><p>${st.why||""}</p>${st.ref?`<p class="ref">${APP.refIcon||"📖"} ${st.ref}</p>`:""}${deep}</div>
+  sh.className="sheet "+(ok?"ok":"no");sh.setAttribute("role","status");sh.setAttribute("aria-live","polite");
+  sh.innerHTML=`<div class="in"><div class="shead"><div class="mrow">${masc(ok?"happy":"sad")}<div class="say"><span class="vis">${ok?"✓ Risposta giusta.":"✗ Risposta sbagliata."}</span> ${ok?pick(CHEER):pick(SAD)} ${extra}</div></div><button class="peek" id="peek" title="Riduci per rivedere la domanda">▾ vedi la domanda</button></div><div class="sbody"><p>${st.why||""}</p>${st.ref?`<p class="ref">${APP.refIcon||"📖"} ${st.ref}</p>`:""}${deep}</div>
     ${thU?'<button class="btn ghost thb" id="theory">📖 Rivedi la teoria</button>':""}<button class="btn" id="cont">Continua</button></div>`;
-  requestAnimationFrame(()=>{sh.classList.add("show");setTimeout(fitSheet,280);});
+  requestAnimationFrame(()=>{sh.classList.add("show");setTimeout(()=>{fitSheet();const c=$("cont");if(c)c.focus({preventScroll:true});},280);});
   $("peek").onclick=()=>{sh.classList.toggle("mini");$("peek").textContent=sh.classList.contains("mini")?"▴ mostra la spiegazione":"▾ vedi la domanda";fitSheet();};
   if(thU)$("theory").onclick=()=>showTheory(thU);
-  $("cont").onclick=()=>{hideSheet();if(S.hearts<=0&&!C.practice&&C.ck==null&&!C.srs){endUnit(false);return;}C.s++;adv();};
+  $("cont").onclick=()=>{hideSheet();if(S.hearts<=0&&!C.practice&&C.ck==null&&!C.srs&&C.s+1<C.steps.length){endUnit(false);return;}C.s++;adv();};
 }
 /* lascia spazio sotto il contenuto e porta in vista le risposte colorate sopra il riquadro */
 function fitSheet(){const sh=$("sheet"),stage=$("stage");if(!sh||!sh.classList.contains("show"))return;
